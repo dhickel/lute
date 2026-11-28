@@ -349,16 +349,19 @@ public final class AwarenessSystemTest {
         engine.update(0);
         check(!combat.hasAttackRequest() && ActorAi.MAPPER.get(enemy).mode() == Mode.INVESTIGATE,
             "A dead player cannot be targeted for melee; the enemy can only investigate its remembered position");
-        Health.MAPPER.get(enemy).damage(100);
-        engine.update(0);
-        check(Move.MAPPER.get(enemy).getDirection().isZero() && ActorAi.MAPPER.get(enemy).mode() == Mode.WANDER,
-            "Dead enemy stops moving and clears its memory");
+        check(awareness.inRange(enemy, Actor.Role.PLAYER).isEmpty(), "An active corpse is not a target");
         engine.removeEntity(player);
         check(awareness.inRange(enemy, Actor.Role.PLAYER).isEmpty(), "Removed entity isn't returned even before body cleanup");
         world.destroyBody(body(player));
         check(awareness.inRange(enemy, Actor.Role.PLAYER).isEmpty(), "Destroyed target body isn't returned");
         body(npc).setTransform(22, 20, 0);
         check(awareness.inRange(enemy, Actor.Role.NPC).equals(List.of(npc)), "Moved NPC is detected immediately");
+        var enemyHealth = Health.MAPPER.get(enemy);
+        enemyHealth.damage(100);
+        engine.update(0);
+        check(Move.MAPPER.get(enemy).getDirection().isZero() && ActorAi.MAPPER.get(enemy).mode() == Mode.WANDER
+            && awareness.inRange(enemy, Actor.Role.NPC).isEmpty(), "Dead enemy stops moving, clears memory and cannot query");
+        enemyHealth.restore();
         var sensor = body(enemy).getFixtureList().peek();
         body(enemy).destroyFixture(sensor);
         check(awareness.inRange(enemy, Actor.Role.NPC).isEmpty(), "Removed fixture can't query");

@@ -154,7 +154,8 @@ public final class AwarenessSystem extends IteratingSystem {
     static void guardBodyContact(Fixture a, Fixture b) {
         if (a.isSensor() || b.isSensor()
             || !(a.getBody().getUserData() instanceof Entity first)
-            || !(b.getBody().getUserData() instanceof Entity second)) { return; }
+            || !(b.getBody().getUserData() instanceof Entity second)
+            || DeathSystem.isDeadActor(first) || DeathSystem.isDeadActor(second)) { return; }
         endGuardPursuit(first, second);
         endGuardPursuit(second, first);
     }
@@ -221,9 +222,8 @@ public final class AwarenessSystem extends IteratingSystem {
 
     /** Snapshot of matching actors whose physical feet centers lie in the owner's circle, including its edge. */
     public List<Entity> inRange(Entity owner, Actor.Role role) {
-        if (!getEntities().contains(owner, true)) { return List.of(); }
+        if (!livingActor(owner)) { return List.of(); }
         var body = Physic.MAPPER.get(owner).getBody();
-        if (body.getUserData() != owner || !body.isActive()) { return List.of(); }
         for (var fixture : body.getFixtureList()) {
             if (fixture.getUserData() != SENSOR_TAG) { continue; }
             var shape = (CircleShape) fixture.getShape();
@@ -234,7 +234,7 @@ public final class AwarenessSystem extends IteratingSystem {
             world.QueryAABB(candidate -> {
                 // The feet center is inside its solid fixture, so its proxy cannot be missed by this AABB.
                 if (!candidate.isSensor() && candidate.getBody().getUserData() instanceof Entity actor
-                    && actor != owner && getEntities().contains(actor, true)
+                    && actor != owner && livingActor(actor)
                     && Actor.MAPPER.get(actor).role() == role && !result.contains(actor)) {
                     var point = feet(actor);
                     double dx = (double) point.x - center.x;

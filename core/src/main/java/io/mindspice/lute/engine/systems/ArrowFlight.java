@@ -216,6 +216,7 @@ final class ArrowFlight {
                 if (body.getUserData() == owner) { return true; }
                 if (body.getUserData() instanceof Entity entity) {
                     var health = Health.MAPPER.get(entity);
+                    // On master, corpses are neither arrow cover nor damage targets.
                     if (health != null && !health.isAlive()) { return true; }
                 }
                 if (fixture.getUserData() != Hurtbox.INSTANCE) {

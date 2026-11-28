@@ -9,6 +9,7 @@ import io.mindspice.lute.engine.behaviorgraph.BehaviorGraphs;
 import io.mindspice.lute.engine.components.Move;
 import io.mindspice.lute.engine.components.Physic;
 import io.mindspice.lute.engine.components.Controller;
+import io.mindspice.lute.engine.components.Health;
 
 public class PhysicMoveSystem extends IteratingSystem {
     private final Vector2 normalizedDir = new Vector2();
@@ -23,6 +24,8 @@ public class PhysicMoveSystem extends IteratingSystem {
     }
 
     void applyMovement(Entity entity, float speedMultiplier) {
+        var health = Health.MAPPER.get(entity);
+        if (health != null && !health.isAlive()) { return; }
         Move move = Move.MAPPER.get(entity);
         Body body = Physic.MAPPER.get(entity).getBody();
         if (move.isRooted() || move.getDirection().isZero()

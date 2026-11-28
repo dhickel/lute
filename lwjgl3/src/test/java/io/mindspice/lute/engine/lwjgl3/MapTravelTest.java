@@ -229,7 +229,7 @@ public final class MapTravelTest extends ApplicationAdapter {
         var remountedEnemy = actor(Actor.Role.ENEMY);
         require(rebuiltNpc != npcCorpse && Health.MAPPER.get(rebuiltNpc).isAlive(), "Expired NPC rebuilds on a fresh runtime");
         require(remountedEnemy != survivor && !Health.MAPPER.get(remountedEnemy).isAlive()
-            && !body(remountedEnemy).isActive(), "Only the in-progress enemy corpse resumes on remount");
+            && body(remountedEnemy).isActive(), "Only the in-progress enemy corpse resumes on remount");
         verifyDeathPose(remountedEnemy);
         require(actualActors.size() == 1 && actualActors.first() == rebuiltNpc, "Remounted enemy corpse expires in place");
         screens.unloadScreen("GameScreen");
@@ -419,10 +419,15 @@ public final class MapTravelTest extends ApplicationAdapter {
         enter("local");
         var outgoingNpc = actor(Actor.Role.NPC);
         kill(outgoingNpc);
+        var outgoingBody = body(outgoingNpc);
+        var beforeImpulse = outgoingBody.getPosition().cpy();
+        outgoingBody.applyLinearImpulse(new Vector2(.5f * outgoingBody.getMass(), 0), outgoingBody.getWorldCenter(), true);
         for (int i = 0; i < 8; i++) { screen.render(1f / 32f); }
+        require(!outgoingBody.getPosition().equals(beforeImpulse), "A dying NPC responds to an external impulse");
         int outgoingFrame = Animation2D.MAPPER.get(outgoingNpc).getFrameIndex();
-        var corpseLocation = body(outgoingNpc).getPosition().cpy();
         enterNamed("back");
+        // The corpse can still move in the final source tick; travel snapshots its interpolated pose.
+        var corpseLocation = Transform.MAPPER.get(outgoingNpc).getPosition().cpy();
         atPoint(player(), "PlayerSpawn");
         require(!GAME.getEngine().getEntities().contains(outgoingNpc, true), "Travel retires an in-progress corpse");
         require(GAME.getAssetService().isLoaded(TiledMap.class, A) && !GAME.getAssetService().isLoaded(Sound.class, "TRAVEL_B"),
@@ -432,9 +437,9 @@ public final class MapTravelTest extends ApplicationAdapter {
         var returnedCorpse = actor(Actor.Role.NPC);
         var returnedAnimation = Animation2D.MAPPER.get(returnedCorpse);
         require(returnedCorpse != outgoingNpc && !Health.MAPPER.get(returnedCorpse).isAlive()
-            && !body(returnedCorpse).isActive() && body(returnedCorpse).getPosition().equals(corpseLocation)
+            && body(returnedCorpse).isActive() && body(returnedCorpse).getPosition().equals(corpseLocation)
             && returnedAnimation.getFrameIndex() >= outgoingFrame && returnedAnimation.getDeathSeconds() > .25,
-            "Quick return restores the corpse at its death position without replaying from frame zero");
+            "Quick return restores the corpse at its departure pose without replaying from frame zero");
         enter("local");
         enterNamed("back");
         int offMapTicks = (int) Math.ceil(32d * (returnedAnimation.getPlaybackDuration() + 5d));
@@ -450,7 +455,7 @@ public final class MapTravelTest extends ApplicationAdapter {
         screen.show();
         var remountedCorpse = player();
         require(remountedCorpse != interrupted && !health.isAlive() && !Controller.MAPPER.has(remountedCorpse)
-            && !body(remountedCorpse).isActive() && body(remountedCorpse).getPosition().equals(interruptedPosition)
+            && body(remountedCorpse).isActive() && body(remountedCorpse).getPosition().equals(interruptedPosition)
             && Animation2D.MAPPER.get(remountedCorpse).getDeathSeconds() == 0d,
             "Remount resumes the player corpse without aging it while hidden or reattaching input");
         verifyDeathPose(remountedCorpse);
@@ -790,9 +795,9 @@ public final class MapTravelTest extends ApplicationAdapter {
         DamageFeedbackProbe.hit(entity, 2 * Health.MAPPER.get(entity).getMaximum(), Facing.Direction.DOWN);
         screen.render(0f);
         var animation = Animation2D.MAPPER.get(entity);
-        require(!body(entity).isActive() && !Combat.MAPPER.get(entity).isAttacking()
+        require(body(entity).isActive() && !Combat.MAPPER.get(entity).isAttacking()
             && animation.getType() == Animation2D.AnimationType.DEATH && animation.getFrameIndex() == 0,
-            "Death immediately disables the body/combat and publishes authored frame zero without a physics tick");
+            "Death keeps the body active, cancels combat and publishes authored frame zero without a physics tick");
     }
 
     private void verifyDeathPose(Entity corpse) {
@@ -1075,7 +1080,7 @@ public final class MapTravelTest extends ApplicationAdapter {
             }
         });
         require(world.getBodyCount() == bodies && player() == corpse && body(corpse) == corpseBody
-            && !corpseBody.isActive() && !Controller.MAPPER.has(corpse) && !health.isAlive(),
+            && corpseBody.isActive() && !Controller.MAPPER.has(corpse) && !health.isAlive(),
             "Failed respawn destroys only the staged body and leaves the corpse registered");
         death.update(0f);
         tiled.applyPendingRespawn();
