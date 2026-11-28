@@ -12,6 +12,7 @@ import io.mindspice.lute.engine.singletons.GameConsts;
 
 final class ArrowFlight {
     private static final float MAX_LIFT_RATIO = .15f;
+    private static final double POST_AIM_SECONDS = .5;
 
     final Entity owner;
     final Projectile type;
@@ -22,7 +23,7 @@ final class ArrowFlight {
     private final AttackDamage damage;
     private final float drawScale;
     private final Facing.Direction launchFacing;
-    private final double span, rise, bend, sweepStep, endProgress;
+    private final double span, rise, bend, sweepStep, arrivalTime, despawnTime;
     private final Vector2[] vertices;
     private final float collisionPad;
     private double elapsed, progress;
@@ -44,10 +45,11 @@ final class ArrowFlight {
             case RIGHT -> new Vector2(1, 0);
         } : aimPoint.cpy().sub(start);
         span = travel.len();
-        double blend = northBlend(travel.x, travel.y);
-        double lift = lift(type, distance * MAX_LIFT_RATIO, blend);
+        double lift = lift(type, distance);
         rise = travel.y + 4 * lift;
         bend = 8 * lift;
+        arrivalTime = distance == 0 ? 0 : distanceAt(1) / type.speed();
+        despawnTime = arrivalTime <= type.lifetime() ? arrivalTime + POST_AIM_SECONDS : type.lifetime();
         // Keep the parabola within a quarter sprite pixel of each collision chord.
         sweepStep = bend == 0 ? Double.POSITIVE_INFINITY : Math.sqrt(2 * GameConsts.UNIT_SCALE / bend);
         direction = travel.cpy().nor();
@@ -63,19 +65,10 @@ final class ArrowFlight {
             pad = Math.max(pad, vertex.len());
         }
         collisionPad = pad;
-        // A near-north shot that hasn't cleared the launch strip ends at its apex.
-        double apex = bend > 0 ? rise / bend : Double.POSITIVE_INFINITY;
-        endProgress = blend > 0 && blend < 1 && Math.abs(travel.x) * apex < 32 * GameConsts.UNIT_SCALE + collisionPad
-            ? apex : Double.POSITIVE_INFINITY;
     }
 
-    private static double northBlend(double x, double y) {
-        double angle = Math.toDegrees(Math.atan2(Math.abs(x), y));
-        return Math.max(0, Math.min(1, (angle - 10) / 15));
-    }
-
-    private static double lift(Projectile type, double distanceLimit, double blend) {
-        return Math.min(type.arcHeight(), distanceLimit) * blend * blend * (3 - 2 * blend);
+    private static double lift(Projectile type, double distance) {
+        return Math.min(type.arcHeight(), distance * MAX_LIFT_RATIO);
     }
 
     // Find the first intercept after release. If none fits within the lifetime, aim directly.
@@ -102,9 +95,8 @@ final class ArrowFlight {
         if (low > high) { return center.cpy(); }
 
         double time = low;
-        if (type.arcHeight() > 0 && northBlend(x + vx * low, y + vy * low) > 0) {
-            // Arc length changes by at most 3 times aim displacement: the chord contributes
-            // at most 1, and lift is < 1-Lipschitz (including the north taper) and contributes at most 2.
+        if (type.arcHeight() > 0) {
+            // Arc length changes by at most chord displacement plus twice the change in lift.
             double rate = speed + 3 * Math.hypot(vx, vy);
             time = firstReachable(type, x, y, vx, vy, low, high,
                 reachGap(type, x, y, vx, vy, low), reachGap(type, x, y, vx, vy, high), rate);
@@ -130,7 +122,7 @@ final class ArrowFlight {
         x += vx * time;
         y += vy * time;
         double distance = Math.hypot(x, y);
-        double lift = lift(type, distance * MAX_LIFT_RATIO, northBlend(x, y));
+        double lift = lift(type, distance);
         return distanceAt(1, distance, x, y + 4 * lift, 8 * lift) - time * type.speed();
     }
 
@@ -144,20 +136,22 @@ final class ArrowFlight {
 
     boolean finished(World world, float dt) {
         if (dt <= 0) { return false; }
-        elapsed = Math.min(elapsed + dt, type.lifetime());
-        double end = Math.min(endProgress, progressAtDistance(elapsed * type.speed()));
+        elapsed = Math.min(elapsed + dt, despawnTime);
+        double end = progressAtDistance(elapsed * type.speed());
+        boolean reachedAim = arrivalTime > 0 && elapsed >= arrivalTime;
+        if (reachedAim) { end = Math.max(1, end); }
         while (progress < end) {
             double nextProgress = Math.min(end, progress + sweepStep);
-            // Preserve aim as an exact sweep boundary, not a trajectory change.
-            if (progress < 1) { nextProgress = Math.min(1, nextProgress); }
-            var next = nextProgress == 1 && !start.equals(aimPoint) ? aimPoint : new Vector2(
+            // Split at the exact aim point without changing the trajectory.
+            if (reachedAim && progress < 1) { nextProgress = Math.min(1, nextProgress); }
+            var next = nextProgress == 1 && arrivalTime > 0 ? aimPoint : new Vector2(
                 (float) (start.x + travel.x * nextProgress),
                 (float) (start.y + nextProgress * (rise - bend * nextProgress / 2)));
             if (advance(world, next)) { return true; }
             progress = nextProgress;
         }
         updateDirection(progress);
-        return progress >= endProgress || elapsed >= type.lifetime();
+        return elapsed >= despawnTime;
     }
 
     private double progressAtDistance(double distance) {

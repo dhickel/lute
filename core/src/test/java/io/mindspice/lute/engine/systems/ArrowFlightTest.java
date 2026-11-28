@@ -34,10 +34,12 @@ public final class ArrowFlightTest {
             verifyIntercept(world);
             verifySpeed(world, 1f, .15f);
             verifySpeed(world, 8f, .5f);
-            verifyNorthShots(world);
+            verifySteepShots(world);
             var centered = launch(TYPE, Vector2.Zero);
-            require(!centered.finished(world, .5f / TYPE.speed()) && centered.tip.equals(new Vector2(.5f, 0)),
-                "Centered aim uses facing and the configured speed");
+            require(!centered.finished(world, .125f) && centered.tip.equals(new Vector2(1.5f, 0)),
+                "Centered aim starts the despawn timer at launch and flies along facing");
+            require(centered.finished(world, .5f) && centered.tip.equals(new Vector2(6, 0)),
+                "Centered flight ends exactly half a second after launch");
 
             var target = hurtbox(world, aim);
             var arrow = launch(TYPE, aim);
@@ -72,7 +74,7 @@ public final class ArrowFlightTest {
         try {
             var target = hurtbox(world, new Vector2(2f, -1.2f));
             require(launch(TYPE, aim).finished(world, 6f) && oneHit(target),
-                "A long update hits a small hurtbox below the old straight extension");
+                "An arrow can still hit a target after crossing the aim point");
         } finally { world.dispose(); }
     }
 
@@ -217,40 +219,45 @@ public final class ArrowFlightTest {
     private static void verifySpeed(World world, float aimX, float lift) {
         var arrow = launch(TYPE, new Vector2(aimX, 0));
         float elapsed = 0;
-        for (float u : new float[]{.5f, 1f, 1.5f, 2f}) {
-            // Independent midpoint integration of distance along the expected curve.
-            double distance = 0;
-            for (int i = 0; i < 4096; i++) {
-                double sample = u * (i + .5) / 4096;
-                distance += Math.hypot(aimX, 4 * lift * (1 - 2 * sample)) * u / 4096;
-            }
-            float time = (float) (distance / TYPE.speed());
-            require(!arrow.finished(world, time - elapsed), "Arrow remains active across aim");
+        for (float u : new float[]{.5f, 1f, 1.5f}) {
+            float time = horizontalFlightTime(aimX, lift, u);
+            require(!arrow.finished(world, time - elapsed), "Arrow remains active through arrival");
             elapsed = time;
             require(Math.abs(arrow.tip.x - aimX * u) < .0001f
                 && Math.abs(arrow.tip.y - 4 * lift * u * (1 - u)) < .0001f,
-                "Configured speed follows the same parabola before and after aim: distance=" + aimX + ", progress=" + u);
+                "Configured speed follows the same parabola beyond aim: distance=" + aimX + ", progress=" + u);
             require(Math.abs(arrow.direction.y / arrow.direction.x - 4 * lift * (1 - 2 * u) / aimX) < .0001f,
-                "Sprite follows the same tangent through aim");
+                "Sprite follows the tangent through aim");
         }
+        float arrival = horizontalFlightTime(aimX, lift, 1);
+        require(!arrow.finished(world, arrival + .49f - elapsed), "Arrow is active just before post-aim expiry");
+        require(arrow.finished(world, .02f), "Arrow despawns half a second after arrival");
+        float progress = arrow.tip.x / aimX;
+        require(Math.abs(horizontalFlightTime(aimX, lift, progress) - arrival - .5f) < .0001f,
+            "A step across expiry only sweeps through the half-second follow-through");
     }
 
-    private static void verifyNorthShots(World world) {
-        for (float angle : new float[]{-5, 0, 5}) {
-            var aim = new Vector2(0, 1).rotateDeg(angle);
-            var arrow = launch(TYPE, aim);
-            require(!arrow.finished(world, .25f) && arrow.tip.epsilonEquals(aim.cpy().scl(3), .0001f),
-                "Near-north shots continue forward at configured speed");
+    private static float horizontalFlightTime(float aimX, float lift, float progress) {
+        // Independent midpoint integration of distance along the expected curve.
+        double distance = 0;
+        for (int i = 0; i < 4096; i++) {
+            double sample = progress * (i + .5) / 4096;
+            distance += Math.hypot(aimX, 4 * lift * (1 - 2 * sample)) * progress / 4096;
         }
-        for (float angle : new float[]{-17.5f, 17.5f}) {
-            var aim = new Vector2(0, 1).rotateDeg(angle);
-            var arrow = launch(TYPE, aim);
-            float apex = .5f + aim.y / .6f;
-            require(arrow.finished(world, 4f)
-                    && arrow.tip.epsilonEquals(new Vector2(aim.x * apex, aim.y * apex + .3f * apex * (1 - apex)), .0001f),
-                "A short transition shot uses half lift and expires at the apex without retracing");
-            var longArrow = launch(TYPE, aim.cpy().scl(4));
-            require(!longArrow.finished(world, 2f), "A longer transition shot can clear the launch strip");
+        return (float) (distance / TYPE.speed());
+    }
+
+    private static void verifySteepShots(World world) {
+        for (float y : new float[]{-1, 1}) {
+            for (float angle : new float[]{-17.5f, -5, 0, 5, 17.5f}) {
+                var aim = new Vector2(0, y).rotateDeg(angle);
+                var arrow = launch(TYPE, aim);
+                require(arrow.direction.epsilonEquals(new Vector2(aim.x, aim.y + .6f).nor(), .0001f),
+                    "Steep shots use full lift instead of the former angle taper");
+                require(!arrow.finished(world, .09375f) && !arrow.tip.epsilonEquals(aim, .001f),
+                    "Steep shots continue moving past arrival without a direction-specific expiry");
+                require(arrow.finished(world, .51f), "Steep shots despawn on the same arrival timer");
+            }
         }
     }
 

@@ -51,7 +51,7 @@ public final class TriggerDebugRenderSystemTest {
             installConstructorStubs();
             sensors();
             projectileBoundsAndLifetime();
-            projectilePassesCrosshair();
+            projectileContinuesAfterCrosshair();
             loadedMapGeometry();
             savedMapTriggers();
             mutableObjectTransforms();
@@ -187,10 +187,10 @@ public final class TriggerDebugRenderSystemTest {
         }
     }
 
-    private static void projectilePassesCrosshair() {
+    private static void projectileContinuesAfterCrosshair() {
         var world = new World(new Vector2(), true);
         try {
-            var definition = new Projectile("projectiles/test", 4, 1,
+            var definition = new Projectile("projectiles/test", 4, .4f,
                 new CollisionData(CollisionData.Shape.TRIANGLE, new CharacterBounds(0, 0, 12, 8), 0f), 0.3f, 0, 0, 0);
             var owner = new Entity().add(new Facing(Facing.Direction.LEFT));
             var start = new Vector2();
@@ -198,16 +198,12 @@ public final class TriggerDebugRenderSystemTest {
             var arrow = new ArrowFlight(owner, definition, start, aim, new Scalar(1), 1);
             check(!arrow.finished(world, 0.25f) && arrow.tip.x < 1,
                 "The curved path to the crosshair is longer than the straight line");
-            check(!arrow.finished(world, 0.5f) && arrow.tip.x > 1 && arrow.tip.y < 0,
-                "Arrow continues down the same curve past the crosshair");
-            check(arrow.finished(world, 1), "Unobstructed arrow expires by lifetime");
-
-            var centered = new ArrowFlight(owner, definition, start, start, new Scalar(1), 1);
-            check(!centered.finished(world, 0.25f), "Centered aim still fires");
-            near(centered.tip.x, -1, "Centered aim uses the owner's facing");
+            check(!arrow.finished(world, 0.5f) && arrow.tip.x > aim.x && arrow.tip.y < 0,
+                "An arrived arrow keeps flying beyond the in-flight lifetime cap");
+            check(arrow.finished(world, .05f), "Only time since arrival counts toward the half-second delay");
 
             var wallDef = new BodyDef();
-            wallDef.position.set(2, -1.2f);
+            wallDef.position.set(.5f, .15f);
             var wall = world.createBody(wallDef);
             var shape = new PolygonShape();
             try {
@@ -215,8 +211,8 @@ public final class TriggerDebugRenderSystemTest {
                 wall.createFixture(shape, 0);
             } finally { shape.dispose(); }
             var blocked = new ArrowFlight(owner, definition, start, aim, new Scalar(1), 1);
-            check(blocked.finished(world, 0.75f), "A long frame sweeps into a wall below the aim line");
-            check(blocked.tip.x > 1 && blocked.tip.x < 2, "Wall blocks the post-crosshair segment");
+            check(blocked.finished(world, 0.3f), "A wall on the arc ends flight without a despawn delay");
+            check(blocked.tip.x < 1, "Wall blocks flight before the crosshair");
         } finally { world.dispose(); }
     }
 
