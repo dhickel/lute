@@ -11,7 +11,11 @@ import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.graphics.glutils.HdpiUtils;
 import com.badlogic.gdx.utils.BufferUtils;
 import io.mindspice.lute.engine.GameCore;
+import io.mindspice.lute.engine.components.BowAim;
+import io.mindspice.lute.engine.components.Facing;
 import io.mindspice.lute.engine.components.Health;
+import io.mindspice.lute.engine.components.Loadout;
+import io.mindspice.lute.engine.components.Transform;
 import io.mindspice.lute.engine.components.Pickup;
 import io.mindspice.lute.engine.components.Player;
 import io.mindspice.lute.engine.data.json.DataLoader;
@@ -20,7 +24,9 @@ import io.mindspice.lute.engine.input.InputAction;
 import io.mindspice.lute.engine.input.InputSettings;
 import io.mindspice.lute.engine.input.GamepadControl;
 import io.mindspice.lute.engine.singletons.GameConsts;
+import io.mindspice.lute.engine.systems.ControllerSystem;
 import io.mindspice.lute.engine.systems.HoardSystem;
+import io.mindspice.lute.engine.systems.LoadoutSystem;
 import io.mindspice.lute.engine.systems.PhysicDebugRenderSystem;
 import io.mindspice.lute.engine.systems.RenderSystem;
 import io.mindspice.lute.engine.systems.TriggerDebugRenderSystem;
@@ -90,7 +96,23 @@ public final class MenuFlowTest extends ApplicationAdapter {
             require(GameConsts.DEBUG_LAYERS.assetValidation() && !prefs.contains("ASSET_VALIDATION"),
                 "asset validation starts enabled without a preference");
             tap(F8); tap(F7); // disable asset validation
-            tap(F8); tap(F9); tap(F8); tap(F7); // left then scroll down -> Key Bindings
+            tap(DOWN); tap(DOWN); tap(ENTER); // Options -> Bow Crosshair Sensitivity
+            float authoredSensitivity = GameConsts.BOW_CROSSHAIR_SENSITIVITY;
+            tap(ENTER);
+            float raisedSensitivity = Math.min(authoredSensitivity + .25f, GameConsts.MAX_BOW_CROSSHAIR_SENSITIVITY);
+            require(GAME.bowCrosshairSensitivity() == raisedSensitivity
+                && Float.parseFloat(prefs.getString("bowCrosshairSensitivity")) == raisedSensitivity,
+                "Sensitivity increase is applied and saved");
+            tap(DOWN); tap(ENTER);
+            require(GAME.bowCrosshairSensitivity() == Math.max(raisedSensitivity - .25f, GameConsts.MIN_BOW_CROSSHAIR_SENSITIVITY),
+                "Sensitivity decrease is applied");
+            tap(DOWN); tap(ENTER);
+            require(GAME.bowCrosshairSensitivity() == authoredSensitivity && !prefs.contains("bowCrosshairSensitivity"),
+                "Reset removes the override and restores the authored sensitivity");
+            tap(UP); tap(UP); tap(ENTER); // Keep an override to test the next session.
+            tap(ESCAPE);
+            for (int i = 0; i < 5; i++) { tap(DOWN); }
+            tap(ENTER); // Options -> Key Bindings
             require(prefs.getString("PHYSICS").equals("true") && prefs.getString("TRIGGERS").equals("true")
                 && prefs.contains("RAW_LIGHT_MAP") && prefs.contains("LIGHTING_OUTLINES"),
                 "all four independently persisted via logical GUI actions");
@@ -121,6 +143,7 @@ public final class MenuFlowTest extends ApplicationAdapter {
             button(3); button(0); // controller enters A
             type('x'); tap(BACKSPACE); type('d'); type('a'); type('!'); // name editing wins over shortcuts
             var first = startAndCheckDebugViewport();
+            verifyBowSteering(raisedSensitivity);
             require((GAME.getEngine().getSystem(PhysicDebugRenderSystem.class) != null) == physics, "options reach game renderer");
             var processor = Gdx.input.getInputProcessor();
             processor.keyDown(E);
@@ -151,10 +174,38 @@ public final class MenuFlowTest extends ApplicationAdapter {
             var disk = new Lwjgl3Preferences(new FileHandle(temp.resolve("lute-controls-v1").toFile()));
             var restart = new MenuSettings(disk, InputSettings.load(Gdx.files.internal("input.setting.json")), GameConsts.DEBUG_LAYERS);
             require(restart.layers().physics() == physics && !restart.layers().assetValidation()
+                && restart.bowCrosshairSensitivity() == raisedSensitivity
                 && restart.map.getKey(E) == InputAction.SPRINT
                 && restart.map.getGamepad(GamepadControl.LEFT_STICK_UP) == InputAction.SPRINT, "restart restores overrides");
             remappedBackControls(prefs, physics);
         } finally { GAME.dispose(); Gdx.app.exit(); }
+    }
+
+    private void verifyBowSteering(float sensitivity) {
+        var engine = GAME.getEngine();
+        var player = engine.getEntitiesFor(Family.all(Player.class).get()).first();
+        var loadouts = engine.getSystem(LoadoutSystem.class);
+        var previousWeapon = Loadout.MAPPER.get(player).getWeaponId();
+        require(loadouts.equipWeapon(player, "basic_bow"), "Equip the bow for the sensitivity check");
+        var transform = Transform.MAPPER.get(player);
+        var aim = BowAim.MAPPER.get(player);
+        var controller = engine.getSystem(ControllerSystem.class);
+        var input = Gdx.input.getInputProcessor();
+        aim.start(Loadout.MAPPER.get(player).getWeapon(), transform, Facing.Direction.RIGHT);
+        try {
+            float startX = aim.getTargetX();
+            float tileWidth = startX - transform.getPosition().x - transform.getSize().x / 2f;
+            input.keyDown(A); // This fixture remaps D to a menu command.
+            controller.update(0f); // The draw's first frame leaves the crosshair at its initial tile.
+            controller.update(1f / 6f);
+            require(Math.abs(aim.getTargetX() - startX + tileWidth * sensitivity) < .0001f,
+                "The mounted gameplay controller uses the sensitivity selected in Options");
+        } finally {
+            input.keyUp(A);
+            aim.cancel();
+            controller.update(0f);
+            loadouts.equipWeapon(player, previousWeapon);
+        }
     }
 
     private HoardRun startAndCheckDebugViewport() {

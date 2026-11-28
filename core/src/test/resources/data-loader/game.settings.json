@@ -5,6 +5,7 @@
   "physicInterval": 0.02,
   "physicScaling": { "x": 1, "y": 1 },
   "cameraSmoothFactor": 3,
+  "bowCrosshairSensitivity": 1.5,
   "startupMap": "fixture_map",
   "projectPath": "fixture.tiled-project",
   "mapsPath": "maps/",

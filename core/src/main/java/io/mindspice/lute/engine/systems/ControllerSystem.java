@@ -9,8 +9,13 @@ import io.mindspice.lute.engine.events.EventEmitter;
 import io.mindspice.lute.engine.data.json.WeaponsData.WeaponData.CollisionType;
 
 public class ControllerSystem extends IteratingSystem implements EventEmitter {
-    public ControllerSystem() {
+    private final float bowCrosshairSensitivity;
+
+    public ControllerSystem() { this(1f); }
+
+    public ControllerSystem(float bowCrosshairSensitivity) {
         super(Family.all(Controller.class).get());
+        this.bowCrosshairSensitivity = bowCrosshairSensitivity;
     }
 
     @Override
@@ -81,7 +86,7 @@ public class ControllerSystem extends IteratingSystem implements EventEmitter {
         });
         if (aim != null && aim.isAiming()) {
             controller.dash.cancel();
-            aim.steer(controller.getHeldDirection(), deltaTime);
+            aim.steer(controller.getHeldDirection(), deltaTime * bowCrosshairSensitivity);
             if (move != null) { move.getDirection().setZero(); }
         } else if (move != null) { move.getDirection().set(controller.getHeldDirection()); }
     }

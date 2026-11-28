@@ -20,7 +20,7 @@ import java.util.Locale;
 
 /** One focused row for all three input devices; capture never dispatches the captured action. */
 public final class MenuScreen extends InputAdapter implements Screen {
-    private enum Page { MAIN, OPTIONS, ACTIONS, BINDINGS, SLOT, CAPTURE, CONFLICT, NAME, RESULTS }
+    private enum Page { MAIN, OPTIONS, BOW_SENSITIVITY, ACTIONS, BINDINGS, SLOT, CAPTURE, CONFLICT, NAME, RESULTS }
     private record Row(String text, Runnable activate) { }
     private static final int WIDTH = 960, HEIGHT = 540, ROW = 33, VISIBLE = 9;
     private static final String LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_ ";
@@ -64,6 +64,7 @@ public final class MenuScreen extends InputAdapter implements Screen {
     }
 
     public GameConsts.DebugLayers layers() { return settings.layers(); }
+    public float bowCrosshairSensitivity() { return settings.bowCrosshairSensitivity(); }
 
     public void finish(HoardRun run) {
         result = HoardScores.Result.snapshot(name, run);
@@ -107,6 +108,14 @@ public final class MenuScreen extends InputAdapter implements Screen {
                     });
                 }
                 row("Key Bindings", this::openBindings);
+                row("Bow Crosshair Sensitivity    " + sensitivityLabel(), () -> open(Page.BOW_SENSITIVITY));
+                backRow();
+            }
+            case BOW_SENSITIVITY -> {
+                title = "Bow Crosshair Sensitivity: " + sensitivityLabel();
+                row("Increase", () -> adjustSensitivity(.25f));
+                row("Decrease", () -> adjustSensitivity(-.25f));
+                row("Reset to Default", () -> { settings.resetBowCrosshairSensitivity(); rebuild(); });
                 backRow();
             }
             case ACTIONS -> {
@@ -172,10 +181,20 @@ public final class MenuScreen extends InputAdapter implements Screen {
     private void row(String text, Runnable activate) { rows.add(new Row(text, activate)); }
     private void backRow() { row("Back", this::back); }
     private void openBindings() { bindingsParent = page; open(Page.ACTIONS); }
+    private String sensitivityLabel() {
+        return String.format(Locale.ROOT, "%.2fx", settings.bowCrosshairSensitivity());
+    }
+
+    private void adjustSensitivity(float delta) {
+        settings.adjustBowCrosshairSensitivity(delta);
+        rebuild();
+    }
+
     private void back() {
         switch (page) {
             case MAIN -> { }
             case NAME, OPTIONS, RESULTS -> open(Page.MAIN);
+            case BOW_SENSITIVITY -> open(Page.OPTIONS);
             case ACTIONS -> open(bindingsParent);
             case BINDINGS -> { open(Page.ACTIONS); selected = action.ordinal(); reveal(); }
             case SLOT, CAPTURE, CONFLICT -> open(Page.BINDINGS);

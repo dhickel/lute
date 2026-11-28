@@ -24,6 +24,9 @@ public final class GameConsts {
     public static float PHYSIC_INTERVAL = 1f / 60f;
     private static final double DEFAULT_DAY_LENGTH_MINUTES = 24.0;
     public static double DAY_LENGTH_MINUTES = DEFAULT_DAY_LENGTH_MINUTES;
+    public static final float MIN_BOW_CROSSHAIR_SENSITIVITY = .25f;
+    public static final float MAX_BOW_CROSSHAIR_SENSITIVITY = 3f;
+    public static float BOW_CROSSHAIR_SENSITIVITY;
     public static NightAmbient NIGHT_AMBIENT;
     public static DebugLayers DEBUG_LAYERS;
     private static Boolean visualLaunchOverride;
@@ -53,6 +56,7 @@ public final class GameConsts {
             VIEW_WIDTH = settings.viewWidth();
             PHYSIC_INTERVAL = settings.physicInterval();
             DAY_LENGTH_MINUTES = settings.dayLengthMinutes();
+            BOW_CROSSHAIR_SENSITIVITY = settings.bowCrosshairSensitivity();
             NIGHT_AMBIENT = settings.nightAmbient();
             DEBUG_LAYERS = applyVisualLaunchProfile(settings.debugLayers());
             PHYSIC_SCALING.set(settings.physicScaling().x(), settings.physicScaling().y());
@@ -127,7 +131,7 @@ public final class GameConsts {
                            Scaling physicScaling, float cameraSmoothFactor, String projectPath, String startupMap,
                            String mapsPath, String dataPath, String soundPath, String musicPath,
                            String objectPath, String atlasPath, Double dayLengthMinutes, NightAmbient nightAmbient,
-                           DebugLayers debugLayers) {
+                           DebugLayers debugLayers, float bowCrosshairSensitivity) {
         public Settings {
             dayLengthMinutes = dayLengthMinutes == null ? DEFAULT_DAY_LENGTH_MINUTES : dayLengthMinutes;
             positive(unitScale, "unitScale");
@@ -137,6 +141,7 @@ public final class GameConsts {
             positive(dayLengthMinutes, "dayLengthMinutes");
             positive(24 * 60 / dayLengthMinutes, "inGameSecondsPerSimulationSecond");
             positive(cameraSmoothFactor, "cameraSmoothFactor");
+            validateBowCrosshairSensitivity(bowCrosshairSensitivity);
             Objects.requireNonNull(physicScaling, "physicScaling");
             Objects.requireNonNull(nightAmbient, "nightAmbient");
             Objects.requireNonNull(debugLayers, "debugLayers");
@@ -171,7 +176,7 @@ public final class GameConsts {
             .with(JsonNodeFeature.USE_BIG_DECIMAL_FOR_FLOATS); // Preserve exact ambient brightness for validation.
         var root = DataLoader.mapper.createObjectNode();
         for (String key; (key = parser.nextName()) != null;) {
-            boolean strictSetting = key.equals("nightAmbient") || key.equals("debugLayers");
+            boolean strictSetting = key.equals("nightAmbient") || key.equals("debugLayers") || key.equals("bowCrosshairSensitivity");
             if (strictSetting && root.has(key)) { throw new IllegalArgumentException("Duplicate " + key + " setting"); }
             parser.nextToken();
             root.set(key, (strictSetting ? strict : subtree).readTree(parser));
@@ -186,7 +191,16 @@ public final class GameConsts {
         if (dayLength != null && (!dayLength.isNumber() || dayLength.isNull())) {
             throw new IllegalArgumentException("dayLengthMinutes must be a JSON number");
         }
+        if (!root.path("bowCrosshairSensitivity").isNumber()) {
+            throw new IllegalArgumentException("bowCrosshairSensitivity must be a JSON number");
+        }
         return DataLoader.mapper.treeToValue(root, Settings.class);
+    }
+
+    public static void validateBowCrosshairSensitivity(float value) {
+        if (!(value >= MIN_BOW_CROSSHAIR_SENSITIVITY && value <= MAX_BOW_CROSSHAIR_SENSITIVITY)) {
+            throw new IllegalArgumentException("bowCrosshairSensitivity must be between 0.25 and 3.0");
+        }
     }
 
     private static void positive(float value, String name) {

@@ -51,6 +51,13 @@ public final class WorldTimeSystemTest {
 
         var custom = GameConsts.parseSettings(settingsJson("7.5"));
         near(custom.dayLengthMinutes(), 7.5, "Settings preserve fractional day lengths");
+        near(custom.bowCrosshairSensitivity(), 1.75, "Settings preserve a fractional bow sensitivity");
+        var prefix = settingsJson(null).replace(",\"bowCrosshairSensitivity\":1.75}", "");
+        rejects(() -> GameConsts.parseSettings(prefix + "}"), "missing bow sensitivity");
+        for (var invalid : new String[]{"null", "\"1\"", "0.24", "3.01", "1e309"}) {
+            rejects(() -> GameConsts.parseSettings(prefix + ",\"bowCrosshairSensitivity\":" + invalid + "}"),
+                "invalid bow sensitivity: " + invalid);
+        }
 
         rejects(() -> GameConsts.parseSettings(settingsJson("1e-323")),
             "day length with a nonfinite clock rate");
@@ -71,7 +78,8 @@ public final class WorldTimeSystemTest {
             + "\"cameraSmoothFactor\":4,\"startupMap\":\"test_tiled\",\"projectPath\":\"game.tiled-project\","
             + "\"mapsPath\":\"maps/\",\"dataPath\":\"data/\",\"soundPath\":\"audio/\","
             + "\"musicPath\":\"audio/\",\"objectPath\":\"objects/\",\"atlasPath\":\"atlases/\""
-            + (dayLengthMinutes == null ? "" : ",\"dayLengthMinutes\":" + dayLengthMinutes) + "}";
+            + (dayLengthMinutes == null ? "" : ",\"dayLengthMinutes\":" + dayLengthMinutes)
+            + ",\"bowCrosshairSensitivity\":1.75}";
     }
 
     private static final class ObservationSystem extends EntitySystem {

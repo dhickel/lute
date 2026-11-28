@@ -18,7 +18,7 @@ public final class LightingDataTest {
     private static final String DEBUG_LAYERS = "{\"physics\":true,\"triggers\":false,\"rawLightMap\":true,\"lightingOutlines\":false,\"assetValidation\":true}";
     private static final String LEGACY_FIELDS = """
         "unitScale":0.03125,"viewHeight":18,"viewWidth":32,"physicInterval":0.016,
-        "physicScaling":{"x":1,"y":1},"cameraSmoothFactor":4,"projectPath":"game.tiled-project",
+        "physicScaling":{"x":1,"y":1},"cameraSmoothFactor":4,"bowCrosshairSensitivity":0.75,"projectPath":"game.tiled-project",
         "startupMap":"map","mapsPath":"maps/","dataPath":"data/","soundPath":"audio/",
         "musicPath":"audio/","objectPath":"objects/","atlasPath":"atlases/"
         """;

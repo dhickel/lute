@@ -91,6 +91,10 @@ public class GameCore extends Game {
         }
     }
 
+    public float bowCrosshairSensitivity() {
+        return menu == null ? GameConsts.BOW_CROSSHAIR_SENSITIVITY : menu.bowCrosshairSensitivity();
+    }
+
     private void startMap(String mapId) { startMap(mapId, GameScreen::new); }
 
     private void startMap(String mapId, Function<MapAssets, GameScreen> createScreen) {

@@ -29,10 +29,15 @@ final class MenuSettings {
     private final Preferences prefs;
     private final List<Binding> controls = new ArrayList<>();
     private final boolean[] layers;
+    private static final String BOW_SENSITIVITY = "bowCrosshairSensitivity";
+    private float bowCrosshairSensitivity;
 
     MenuSettings(Preferences prefs, InputMap map, DebugLayers defaults) {
         this.prefs = prefs;
         this.map = map;
+        bowCrosshairSensitivity = Float.parseFloat(prefs.getString(BOW_SENSITIVITY,
+            Float.toString(GameConsts.BOW_CROSSHAIR_SENSITIVITY)));
+        GameConsts.validateBowCrosshairSensitivity(bowCrosshairSensitivity);
         for (int i = 1; i <= Input.Keys.MAX_KEYCODE; i++) { controls.add(Binding.key(i)); }
         for (var pad : GamepadControl.values()) { controls.add(Binding.pad(pad)); }
         for (var control : controls) {
@@ -48,6 +53,20 @@ final class MenuSettings {
             if (!value.equals("true") && !value.equals("false")) { throw new IllegalArgumentException("Invalid saved layer: " + layer); }
             layers[layer.ordinal()] = Boolean.parseBoolean(value);
         }
+    }
+
+    float bowCrosshairSensitivity() { return bowCrosshairSensitivity; }
+
+    void adjustBowCrosshairSensitivity(float delta) {
+        float next = Math.clamp(bowCrosshairSensitivity + delta,
+            GameConsts.MIN_BOW_CROSSHAIR_SENSITIVITY, GameConsts.MAX_BOW_CROSSHAIR_SENSITIVITY);
+        save(Map.of(BOW_SENSITIVITY, Float.toString(next)));
+        bowCrosshairSensitivity = next;
+    }
+
+    void resetBowCrosshairSensitivity() {
+        save(java.util.Collections.singletonMap(BOW_SENSITIVITY, null));
+        bowCrosshairSensitivity = GameConsts.BOW_CROSSHAIR_SENSITIVITY;
     }
 
     boolean enabled(Layer layer) { return layers[layer.ordinal()]; }
@@ -76,7 +95,7 @@ final class MenuSettings {
         var before = new LinkedHashMap<String, String>();
         for (var key : changes.keySet()) { before.put(key, prefs.contains(key) ? prefs.getString(key) : null); }
         try {
-            changes.forEach(prefs::putString);
+            changes.forEach((key, value) -> { if (value == null) { prefs.remove(key); } else { prefs.putString(key, value); } });
             prefs.flush();
         } catch (RuntimeException failure) {
             before.forEach((key, value) -> { if (value == null) { prefs.remove(key); } else { prefs.putString(key, value); } });
