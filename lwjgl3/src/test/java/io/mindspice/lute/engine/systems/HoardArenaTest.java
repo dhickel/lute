@@ -645,7 +645,7 @@ public final class HoardArenaTest extends ApplicationAdapter {
         }
     }
 
-    private enum LungeTrial { HIT, FINISH, DODGE, COVER, FREE }
+    private enum LungeTrial { HIT, OUT_OF_REACH, DODGE, COVER, FREE }
 
     private void verifyGuardLunge(Entity boss) {
         var weapon = Loadout.MAPPER.get(boss).getWeapon();
@@ -654,7 +654,7 @@ public final class HoardArenaTest extends ApplicationAdapter {
         float dt = GameConsts.PHYSIC_INTERVAL;
         verifyGuardSwing(boss, LungeTrial.HIT, dt);
         verifyGuardSwing(boss, LungeTrial.HIT, 2 * dt);
-        verifyGuardSwing(boss, LungeTrial.FINISH, dt);
+        verifyGuardSwing(boss, LungeTrial.OUT_OF_REACH, dt);
         verifyGuardSwing(boss, LungeTrial.DODGE, dt);
         verifyGuardSwing(boss, LungeTrial.COVER, dt);
         for (float frame : new float[]{dt / 2, dt, 2 * dt}) {
@@ -761,13 +761,13 @@ public final class HoardArenaTest extends ApplicationAdapter {
             float playerY = playerBody.getPosition().y;
             float gap = switch (trial) {
                 case DODGE -> 76f;
-                case FINISH -> 90f;
+                case OUT_OF_REACH -> 90f;
                 case COVER -> 58f;
                 default -> 42f;
             };
             playerBody.setTransform(AwarenessSystem.feet(boss).x + gap * scale - playerActor.feetX(), playerY, 0);
             switch (trial) {
-                case HIT, FINISH -> { }
+                case HIT, OUT_OF_REACH -> { }
                 case DODGE -> {
                     // Begin the sidestep just off the swing line; the shortened windup gives less time to clear it.
                     playerY += 24 * scale;
@@ -780,7 +780,7 @@ public final class HoardArenaTest extends ApplicationAdapter {
             int startup = 0, active = 0;
             boolean hammerContact = false;
             float lastStride = Float.POSITIVE_INFINITY;
-            float firstWidth = 0f, lastWidth = 0f;
+            float firstWidth = 0f;
             for (int i = 0; i < 120 && attack.isAttacking(); i++) {
                 long step = physics.completedSteps();
                 float x = bossBody.getPosition().x;
@@ -798,11 +798,9 @@ public final class HoardArenaTest extends ApplicationAdapter {
                 } else {
                     active += stepped;
                     require(sensor.getBody() == bossBody, "active hitbox moves with Dredge");
-                    lastWidth = sensorWidth(sensor);
-                    if (firstWidth == 0f) { firstWidth = lastWidth; }
-                    if (trial == LungeTrial.FINISH && lastWidth < 1.1f * firstWidth) {
-                        require(health.getCurrent() == hp, "target is out of reach until the final expansion");
-                    }
+                    float width = sensorWidth(sensor);
+                    if (firstWidth == 0f) { firstWidth = width; }
+                    require(Math.abs(width - firstWidth) < .001f, "lunge hitbox keeps its size on every live tick");
                     if (trial == LungeTrial.DODGE) {
                         require(bossBody.getPosition().y == start.y, "sidestep cannot steer the lunge");
                     } else if (trial == LungeTrial.HIT || trial == LungeTrial.COVER) {
@@ -818,7 +816,6 @@ public final class HoardArenaTest extends ApplicationAdapter {
                 }
             }
             require(startup == 10 && active == 12, "halved windup and unchanged active window: " + startup + "/" + active);
-            require(Math.abs(lastWidth / firstWidth - 1.5f) < .001f, "final lunge tick scales the hitbox 1.5x");
             require(!attack.isAttacking() && attack.getSensor() == null && ai.recovering(), "fixture is gone in recovery");
             float travel = (bossBody.getPosition().x - start.x) / scale;
             require(travel > 15f && travel <= 32.01f, "Dredge closes the gap within the lunge budget: " + travel);
@@ -839,9 +836,6 @@ public final class HoardArenaTest extends ApplicationAdapter {
                         + ", feedback count " + (feedback == null ? 0 : feedback.numbers.size()) + ", dt " + frame + ", travel " + travel);
                 float pushPixels = (AwarenessSystem.feet(player).x - start.x - Actor.MAPPER.get(boss).feetX()) / scale - gap;
                 require(pushPixels > 2 && pushPixels < 60, "guard lunge carries player a short distance: " + pushPixels);
-            } else if (trial == LungeTrial.FINISH) {
-                require(health.getCurrent() < hp && feedback != null && feedback.numbers.size() == 1,
-                    "final expansion hits a target outside the normal sensor exactly once");
             } else {
                 require(health.getCurrent() == hp, trial + " takes no lunge damage");
             }

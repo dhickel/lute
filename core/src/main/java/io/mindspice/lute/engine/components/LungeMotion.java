@@ -17,12 +17,11 @@ public final class LungeMotion {
         return false;
     }
 
-    /** Returns true on the final movement tick. */
-    public boolean driveStep(Body body, Combat combat, Animation2D animation, float interval) {
+    public void driveStep(Body body, Combat combat, Animation2D animation, float interval) {
         if (!combat.isAttacking() || combat.getSensor() == null) {
             // A second tick in the same frame can inherit a contact impulse from the first.
             body.setLinearVelocity(0f, 0f);
-            return false;
+            return;
         }
         float frame = animation.getFrameDuration() / animation.getSpeed();
         float window = (float) animation.getPlaybackDuration() - combat.getActiveAttack().hitFrame() * frame;
@@ -41,6 +40,5 @@ public final class LungeMotion {
             case DOWN -> body.setLinearVelocity(0, -speed);
         }
         elapsed = to == 1f ? window : elapsed + interval;
-        return from < 1f && to == 1f;
     }
 }
