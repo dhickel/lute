@@ -13,8 +13,8 @@
 ## Controlled-player backpedal dash
 
 - **Decision:** Restore `DASH` as an action configurable separately from Sprint. Default bindings are keyboard Q and controller R1; controller B remains Sprint.
-- **Movement:** A controlled player dashes opposite their committed facing regardless of held directional input. The burst lasts 7/60 seconds in fixed steps. There is no cooldown; a fresh press can immediately replace an active burst without waiting for its animation or physics duration. Each accepted press follows the stamina rule below; a rejected press leaves the current burst unchanged. Held input does not repeat. Solid collision applies. When the walk animation is shown during the burst, it plays in reverse.
-- **Stamina:** In Hoard and Test Area, each accepted dash costs 15% of maximum shared sprint stamina, requires at least that much stamina, and restarts the normal recharge delay. Outside arenas, dash has no stamina cost because there is no stamina meter.
+- **Movement:** A controlled player dashes opposite their committed facing regardless of held directional input. The burst lasts 7/60 seconds in fixed steps. There is no cooldown; a fresh press can immediately replace an active burst without waiting for its animation or physics duration. Held input does not repeat. Solid collision applies. When the walk animation is shown during the burst, it plays in reverse.
+- **Stamina:** Dash has no stamina prerequisite or cost and does not reset the normal stamina recharge delay. Sprint continues to use stamina.
 - **Restrictions and cancellation:** The burst grants no invulnerability and does not stack with Sprint. Dash is blocked while rooted, bow aiming, dead, or lunging. Input invalidation and teleport cancel an active dash.
 - **Source:** User-directed restoration of facing-relative backpedal dash.
 - **Review timing:** Revisit if dash movement, restrictions, or bindings change.

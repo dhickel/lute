@@ -9,13 +9,8 @@ import io.mindspice.lute.engine.events.EventEmitter;
 import io.mindspice.lute.engine.data.json.WeaponsData.WeaponData.CollisionType;
 
 public class ControllerSystem extends IteratingSystem implements EventEmitter {
-    private final ArenaSystem arena;
-
-    public ControllerSystem() { this(null); }
-
-    public ControllerSystem(ArenaSystem arena) {
+    public ControllerSystem() {
         super(Family.all(Controller.class).get());
-        this.arena = arena;
     }
 
     @Override
@@ -53,8 +48,7 @@ public class ControllerSystem extends IteratingSystem implements EventEmitter {
                 var facing = Facing.MAPPER.get(entity);
                 boolean allowed = alive && move != null && !move.isRooted() && facing != null
                     && !CombatSystem.isLunging(combat) && (aim == null || !aim.isAiming());
-                if (controller.dash.pressEdge(pressed) && allowed
-                    && (arena == null || arena.trySpendDashStamina(entity))) {
+                if (controller.dash.pressEdge(pressed) && allowed) {
                     controller.dash.start(facing.getDirection());
                 }
             } else if (action == InputAction.ATTACK_PRIMARY) {

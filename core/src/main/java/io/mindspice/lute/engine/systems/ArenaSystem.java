@@ -39,7 +39,6 @@ public abstract class ArenaSystem extends EntitySystem implements EventListener 
     private static final float SPRINT_RAMP_UP_SECONDS = .25f;
     private static final float SPRINT_RAMP_DOWN_SECONDS = .10f;
     private static final double SPRINT_SECONDS = 2d;
-    private static final double DASH_COST = .15;
     private static final double REFILL_PER_SECOND = 0.7d / 6d;
     private static final double REFILL_DELAY_SECONDS = 2d;
 
@@ -105,14 +104,6 @@ public abstract class ArenaSystem extends EntitySystem implements EventListener 
     }
 
     double stamina() { return stamina; }
-
-    boolean trySpendDashStamina(Entity entity) {
-        if (!isActive() || tiled.activePlayer() != entity) { return true; }
-        if (isGameOver() || stamina < DASH_COST) { return false; }
-        stamina -= DASH_COST;
-        refillDelay = REFILL_DELAY_SECONDS;
-        return true;
-    }
 
     public void clearSprintMomentum() {
         sprintPress = 0;

@@ -71,7 +71,7 @@ public class GameScreen extends ScreenAdapter {
             addSystem(new EventSystem());
             addSystem(arena);
             addSystem(new AttackCooldownSystem());
-            addSystem(new ControllerSystem(arena));
+            addSystem(new ControllerSystem());
             // Read the last completed physics/teleport snapshot before resolving movement and animation.
             addSystem(arena.createAwareness(physicWorld));
             addSystem(new FacingSystem());
