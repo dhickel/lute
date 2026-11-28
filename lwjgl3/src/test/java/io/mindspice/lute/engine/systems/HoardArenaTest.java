@@ -36,6 +36,7 @@ import io.mindspice.lute.engine.data.json.ActorsData;
 import io.mindspice.lute.engine.data.json.AttackAnimKey;
 import io.mindspice.lute.engine.data.json.GameData;
 import io.mindspice.lute.engine.data.json.ObjectData;
+import io.mindspice.lute.engine.data.json.WeaponsData;
 import io.mindspice.lute.engine.events.Event;
 import io.mindspice.lute.engine.input.InputAction;
 import io.mindspice.lute.engine.singletons.GameConsts;
@@ -346,6 +347,21 @@ public final class HoardArenaTest extends ApplicationAdapter {
         var entities = GAME.getEngine().getEntities();
         var entityCount = entities.size();
         try {
+            var weapons = original.weaponsData();
+            var smallCatalog = new WeaponsData(weapons.atlas(), java.util.Map.of(
+                "basic_sword", weapons.requireWeapon("basic_sword"), "basic_bow", weapons.requireWeapon("basic_bow"),
+                "unarmed", weapons.requireWeapon("unarmed")));
+            var factory = GAME.getEngine().getSystem(EntityFactory.class);
+            field.set(GAME, new GameData(original.playerData(), smallCatalog, original.projectilesData(), original.actorsData(), objects));
+            for (int i = 0; i < 32; i++) {
+                var stagedBag = factory.getSpawnedObject(Vector2.Zero, "weapon_bag", Facing.Direction.DOWN);
+                try {
+                    require("unarmed".equals(stagedBag.getComponent(Pickup.class).weapon()),
+                        "Neither starting weapon is eligible when unarmed is the only other candidate");
+                } finally { world.destroyBody(Physic.MAPPER.get(stagedBag).getBody()); }
+            }
+            field.set(GAME, original);
+
             // A successful mount must not mask a missing late-round actor on the next preparation.
             for (String key : List.of("raider", "dredge", "health_pack_2", "health_pack_1", "weapon_bag")) {
                 enemies.remove(key);
@@ -615,7 +631,7 @@ public final class HoardArenaTest extends ApplicationAdapter {
                 .filter(e -> e.getComponent(Pickup.class).weapon() != null).findFirst().orElseThrow();
             var id = bag.getComponent(Pickup.class).weapon();
             require(GAME.getGameData().weaponsData().weapons().containsKey(id)
-                && !id.equals("basic_bow") && !id.equals("basic_arrow"), "eligible loaded payload");
+                && !id.equals("basic_sword") && !id.equals("basic_bow") && !id.equals("basic_arrow"), "eligible loaded payload");
             var bagAt = Physic.MAPPER.get(bag).getBody().getPosition();
             playerBody.setTransform(bagAt.x - actor.feetX(), bagAt.y - actor.feetY(), 0);
             playerBody.setAwake(true);

@@ -387,7 +387,8 @@ public class EntityFactory extends EntitySystem {
             String payload = null;
             if (rule.type() == ObjectData.Kind.WEAPON_BAG) {
                 var eligible = GameCore.INSTANCE.getGameData().weaponsData().weapons().keySet().stream()
-                    .filter(key -> !key.equals("basic_bow") && !key.equals("basic_arrow")).toList();
+                    .filter(key -> !key.equals("basic_sword") && !key.equals("basic_bow") && !key.equals("basic_arrow"))
+                    .toList();
                 if (eligible.isEmpty()) { throw new IllegalArgumentException("No eligible loaded weapon for " + spawnKey); }
                 if (expectedKind == null) {
                     payload = eligible.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(eligible.size()));
