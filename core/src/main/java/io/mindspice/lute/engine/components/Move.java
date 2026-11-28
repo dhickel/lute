@@ -10,6 +10,21 @@ public class Move implements Component {
     private float maxSpeed = 0;
     private final Vector2 direction;
     private boolean isRooted = false;
+    private final Vector2 hitDirection = new Vector2();
+    private float reducedTraction;
+
+    public void yieldToHit(Vector2 direction) {
+        hitDirection.set(direction);
+        reducedTraction = .10f;
+    }
+
+    public Vector2 hitDirection() { return hitDirection; }
+
+    public float consumeHitTraction(float dt) {
+        float time = Math.min(dt, reducedTraction);
+        reducedTraction -= time;
+        return time;
+    }
 
     public Move(float maxSpeed) {
         this.maxSpeed = maxSpeed;

@@ -22,7 +22,7 @@ class WeaponFileTest {
         """;
     private static final String ATTACK = """
         {"collision_type":"MELEE", "animation":{"speed":2.5,"frame_interval":0.1,"anim_key":"jab","sound_frame":1},
-         "bounds": %s, "stats": {"hit_frame":2,"damage": 11.1234567890123456789}}
+         "bounds": %s, "stats": {"hit_frame":2,"damage": 11.1234567890123456789,"knockback":{"speed_px_s":63,"direction":"ASIDE"}}}
         """.formatted(BOUNDS);
     private static final String SOURCE = ("\ufeff{\"weapons\": {\"" + ID + "\":{\"atlas_key\":\"melee/sword\",\"attack_stats\":{"
         + "\"primary\": " + ATTACK + ",\"secondary\": " + ATTACK + "}}}, \"extra\": \"unchanged\"}\n").replace("\n", "\r\n");

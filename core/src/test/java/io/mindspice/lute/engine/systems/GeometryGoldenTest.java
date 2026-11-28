@@ -1,5 +1,6 @@
 package io.mindspice.lute.engine.systems;
 
+import io.mindspice.lute.engine.data.json.Knockback;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
@@ -65,7 +66,7 @@ public final class GeometryGoldenTest {
         var b = test.bounds();
         var bounds = new CombatWeapon.Bounds(b[0], b[1], b[2], b[3],
             test.offset("UP"), test.offset("DOWN"), test.offset("LEFT"), test.offset("RIGHT"));
-        var attack = new CombatWeapon.Attack("golden", null, 0, 0, AttackAnimKey.SLASH, null, null, test.shape(), bounds, CollisionType.MELEE);
+        var attack = new CombatWeapon.Attack("golden", null, 0, 0, AttackAnimKey.SLASH, null, null, test.shape(), bounds, CollisionType.MELEE, Knockback.NONE);
         var anchor = new Vector2(test.size()[0], test.size()[1]).scl(.5f * GameConsts.UNIT_SCALE);
         if (test.verticesPixels() == null) {
             rejectsWelded(() -> attack.validateGeometry(anchor), test.name());

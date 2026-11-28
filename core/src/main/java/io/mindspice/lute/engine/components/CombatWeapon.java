@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import io.mindspice.lute.engine.data.json.AttackAnimKey;
 import io.mindspice.lute.engine.data.json.AttackDamage;
+import io.mindspice.lute.engine.data.json.Knockback;
 import io.mindspice.lute.engine.singletons.GameConsts;
 import io.mindspice.lute.engine.data.json.WeaponsData.WeaponData.BoundsType;
 import io.mindspice.lute.engine.data.json.WeaponsData.WeaponData.CollisionType;
@@ -18,7 +19,7 @@ public final class CombatWeapon {
 
     public record Attack(String weaponId, AttackDamage damage, int hitFrame, float cooldownSeconds,
                          AttackAnimKey animKey, Animation2D.Attack animation, String hitSoundId,
-                         BoundsType shape, Bounds bounds, CollisionType collisionType) {
+                         BoundsType shape, Bounds bounds, CollisionType collisionType, Knockback knockback) {
         public void validateGeometry(Vector2 anchor) {
             for (var direction : Facing.Direction.values()) {
                 validatePolygon(vertices(anchor, direction));

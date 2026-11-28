@@ -110,7 +110,12 @@ public abstract class ArenaSystem extends EntitySystem implements EventListener 
         sprintBoost = 0f;
     }
 
-    long beforeSprintStep(float interval, boolean wasBoosted) {
+    float walkMultiplier(Entity entity) {
+        return sprintBoost > 0f && isActive() && !isGameOver() && entity == tiled.activePlayer()
+            ? 1f + (SPRINT_MULTIPLIER - 1f) * sprintBoost : 1f;
+    }
+
+    long beforeSprintStep(float interval) {
         if (!isActive() || isGameOver()) { return 0; }
         var player = tiled.activePlayer();
         var controller = Controller.MAPPER.get(player);
@@ -139,14 +144,9 @@ public abstract class ArenaSystem extends EntitySystem implements EventListener 
             sprintBoost = Math.max(0f, sprintBoost - interval / SPRINT_RAMP_DOWN_SECONDS);
         }
         if (sprintBoost > .000001f) {
-            float multiplier = 1f + (SPRINT_MULTIPLIER - 1f) * sprintBoost;
-            getEngine().getSystem(PhysicMoveSystem.class).applyMovement(player, multiplier);
             return sprintPress;
         }
         clearSprintMomentum();
-        // Ordinary movement is already applied once per frame. Restore it only when
-        // leaving a boosted tick in this batch, then let contacts carry velocity forward.
-        if (wasBoosted) { getEngine().getSystem(PhysicMoveSystem.class).applyMovement(player, 1f); }
         refill(interval);
         return 0;
     }

@@ -26,6 +26,10 @@ The ignored raw and runtime copies in this checkout have been migrated locally. 
 
 Health and damage values are authored in the externally provisioned pack, not prescribed defaults. Do not replace a pack's tuning with values from historical examples. Run `./generate-runtime-assets.sh` after editing raw data; do not edit generated files directly. Damage accepts either a positive whole-number scalar or an object with positive whole-number `min` and `max`, with `min <= max`. Scalar hits roll within ±10% after draw scaling; ranges roll an inclusive integer first, then apply draw scaling. Both round once before subtraction. Floating damage displays effective health loss capped by health before the hit. Bow draw multipliers are 25%, 50%, 75%, and 100%.
 
+Every primary and secondary attack requires `stats.knockback` with finite, nonnegative numeric `speed_px_s` and a `direction` of `FORWARD`, `OUTWARD`, or `ASIDE`. Zero speed explicitly disables the impulse. Forward follows committed melee facing or the arrow's impact trajectory; outward points away from the attacker or impact origin, and aside points perpendicular to forward on the target's side. See the [composite character specification](../.internal-dev/specifications/composite-characters.md) for the combat behavior.
+
+For an existing provisioned pack, run `python3 util/migrate-knockback.py` from the repository root, then `./generate-runtime-assets.sh`. The migration adds missing knockback records to raw weapon attacks and preserves records already present, including local tuning. Generated assets remain outputs; restart after regeneration.
+
 The stylized top bar spans the gameplay viewport with open sides and visually distinguished text. Player HP and 24-hour game time are horizontally centered together. HP text uses the same green-yellow-red current-to-maximum health ratio as floating damage, without a colorful border.
 
 ## Terrain tilesheet generation

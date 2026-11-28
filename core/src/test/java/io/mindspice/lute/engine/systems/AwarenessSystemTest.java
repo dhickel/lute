@@ -1,5 +1,6 @@
 package io.mindspice.lute.engine.systems;
 
+import io.mindspice.lute.engine.data.json.Knockback;
 import io.mindspice.lute.engine.data.json.AttackAnimKey;
 import io.mindspice.lute.engine.data.json.AttackDamage.Scalar;
 
@@ -107,9 +108,9 @@ public final class AwarenessSystemTest {
             if (fixture.getUserData() == AwarenessSystem.SENSOR_TAG) { fixture.getShape().setRadius(12); }
         }
         var primary = new CombatWeapon.Attack("shared", new Scalar(10), 0, .55f,
-            AttackAnimKey.SLASH, null, null, null, null, CollisionType.MELEE);
+            AttackAnimKey.SLASH, null, null, null, null, CollisionType.MELEE, Knockback.NONE);
         var secondary = new CombatWeapon.Attack("shared", new Scalar(20), 0, .75f,
-            AttackAnimKey.LUNGE, null, null, null, null, CollisionType.MELEE);
+            AttackAnimKey.LUNGE, null, null, null, null, CollisionType.MELEE, Knockback.NONE);
         var weapon = new CombatWeapon.Weapon("shared", "shared", primary, secondary);
         enemy.add(new Loadout(new Loadout.Equipment(null, null, null, null), "shared", Map.of("shared", weapon), _ -> { }));
         var ai = new ActorAi("wander_lunge", 12, 0);
@@ -174,11 +175,11 @@ public final class AwarenessSystemTest {
             if (fixture.getUserData() == AwarenessSystem.SENSOR_TAG) { fixture.getShape().setRadius(6); }
         }
         var primary = new CombatWeapon.Attack("synthetic", new Scalar(10), 0, .5f,
-            AttackAnimKey.SLASH, null, null, null, null, CollisionType.MELEE);
+            AttackAnimKey.SLASH, null, null, null, null, CollisionType.MELEE, Knockback.NONE);
         var twirl = new CombatWeapon.Attack("synthetic", new Scalar(10), 0, .5f,
-            AttackAnimKey.TWIRL, null, null, null, null, CollisionType.MELEE);
+            AttackAnimKey.TWIRL, null, null, null, null, CollisionType.MELEE, Knockback.NONE);
         var jab = new CombatWeapon.Attack("synthetic", new Scalar(10), 0, .5f,
-            AttackAnimKey.JAB, null, null, null, null, CollisionType.MELEE);
+            AttackAnimKey.JAB, null, null, null, null, CollisionType.MELEE, Knockback.NONE);
         var axe = new CombatWeapon.Weapon("synthetic", "", primary, twirl);
         var equipment = new Loadout.Equipment(null, null, null, null);
         enemy.add(new Loadout(equipment, "synthetic", Map.of("synthetic", axe), _ -> { }));
@@ -235,15 +236,16 @@ public final class AwarenessSystemTest {
         var enemy = actor(engine, world, Actor.Role.ENEMY, 50, 50);
         var player = actor(engine, world, Actor.Role.PLAYER, 53, 50);
         Facing.MAPPER.get(enemy).setDirection(Facing.Direction.RIGHT);
-        var shot = new CombatWeapon.Attack("bow", new Scalar(10), 0, .3f, AttackAnimKey.SHOT, null, null, null, null, CollisionType.PROJECTILE);
-        var twirl = new CombatWeapon.Attack("bow", new Scalar(10), 0, .3f, AttackAnimKey.TWIRL, null, null, null, null, CollisionType.MELEE);
+        var shot = new CombatWeapon.Attack("bow", new Scalar(10), 0, .3f, AttackAnimKey.SHOT, null, null, null, null, CollisionType.PROJECTILE, Knockback.NONE);
+        var twirl = new CombatWeapon.Attack("bow", new Scalar(10), 0, .3f, AttackAnimKey.TWIRL, null, null, null, null, CollisionType.MELEE, Knockback.NONE);
         var bow = new CombatWeapon.Weapon("bow", "", shot, twirl);
         body(enemy).setType(BodyDef.BodyType.DynamicBody);
-        engine.addSystem(new PhysicMoveSystem());
+        var motor = new ActorMotor();
         enemy.add(new ActorAi(BehaviorGraphs.ARCHER, 4f, 0)).add(new BowAim(1, 1)).add(new Loadout(new Loadout.Equipment(null, null, null, null),
             "bow", Map.of("bow", bow), _ -> { }));
         var combat = Combat.MAPPER.get(enemy);
         engine.update(0);
+        motor.step(enemy, 1, 1f / 60);
         check(!combat.hasAttackRequest() && body(enemy).getLinearVelocity().x > 0, "Outer archer approaches while deciding");
         engine.update(.14f);
         check(!combat.hasAttackRequest(), "Archer keeps the 150 ms minimum decision delay");
@@ -253,14 +255,17 @@ public final class AwarenessSystemTest {
         combat.consumeAttackRequest();
         combat.beginAttack(Combat.AttackSlot.PRIMARY, shot, Facing.Direction.RIGHT);
         engine.update(0);
+        motor.step(enemy, 1, 1f / 60);
         check(body(enemy).getLinearVelocity().x > 0 && !combat.hasAttackRequest(),
             "Outer archer advances during shot recovery without requesting an early draw");
         body(player).setTransform(52, 50, 0);
         engine.update(0);
+        motor.step(enemy, 1, 1f / 60);
         check(body(enemy).getLinearVelocity().isZero() && !combat.hasAttackRequest(),
             "Half-radius boundary is inside the hold zone");
         body(player).setTransform(53, 50, 0);
         engine.update(0);
+        motor.step(enemy, 1, 1f / 60);
         check(body(enemy).getLinearVelocity().x > 0, "Approach resumes when the visible player moves out");
         combat.tickCooldown(shot.cooldownSeconds());
         engine.update(.35f);
@@ -268,6 +273,7 @@ public final class AwarenessSystemTest {
         combat.endAttack();
         engine.update(0);
         engine.update(.35f);
+        motor.step(enemy, 1, 1f / 60);
         check(body(enemy).getLinearVelocity().isZero() && combat.requestedTarget() == player,
             "Ready bow stops for a new opportunity after recovery");
         combat.consumeAttackRequest();
@@ -533,7 +539,7 @@ public final class AwarenessSystemTest {
             awareness.processEntity(enemy, 0f);
             awareness.processEntity(enemy, .35f);
             check(melee.requestedTarget() == player, "Normal enemy vision queues melee against the live nearby player");
-            combat.arrows().add(new ArrowFlight(shooter, type, new Vector2(18, 0), new Vector2(20, 0), new Scalar(10), 1));
+            combat.arrows().add(new ArrowFlight(shooter, type, new Vector2(18, 0), new Vector2(20, 0), new Scalar(10), 1, Knockback.NONE));
             impact();
             check(ai.retaliationTarget() == shooter && melee.getAttackId() == 0 && !melee.hasAttackRequest(),
                 "A damaging rear shot immediately retargets the enemy before its queued melee commits");
@@ -559,7 +565,7 @@ public final class AwarenessSystemTest {
         }
 
         private void fire(Entity shooter, int damage, float scale) {
-            combat.arrows().add(new ArrowFlight(shooter, type, new Vector2(-2, 0), new Vector2(0, 0), new Scalar(damage), scale));
+            combat.arrows().add(new ArrowFlight(shooter, type, new Vector2(-2, 0), new Vector2(0, 0), new Scalar(damage), scale, Knockback.NONE));
         }
 
         private void impact() {
@@ -665,7 +671,7 @@ public final class AwarenessSystemTest {
             .add(new Facing(Facing.Direction.DOWN)).add(new Health(100));
         if (role != Actor.Role.PLAYER) {
             var attack = new CombatWeapon.Attack("unarmed", new Scalar(10), 0, .3f,
-                AttackAnimKey.JAB, new Animation2D.Attack("jab", 1, .125f, 0, "jab"), null, null, null, CollisionType.MELEE);
+                AttackAnimKey.JAB, new Animation2D.Attack("jab", 1, .125f, 0, "jab"), null, null, null, CollisionType.MELEE, Knockback.NONE);
             var weapon = new CombatWeapon.Weapon("unarmed", "", attack, attack);
             entity.add(new ActorAi(role == Actor.Role.ENEMY ? "wander_attack" : "wander", 4f, 0))
                 .add(new Combat()).add(new Move(1f))

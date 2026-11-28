@@ -1,5 +1,6 @@
 package io.mindspice.lute.engine.systems;
 
+import io.mindspice.lute.engine.data.json.Knockback;
 import io.mindspice.lute.engine.data.json.AttackDamage.Scalar;
 
 import com.badlogic.ashley.core.Engine;
@@ -154,7 +155,7 @@ public final class TriggerDebugRenderSystemTest {
         engine.addSystem(combat);
         try {
             float scale = GameConsts.UNIT_SCALE;
-            var arrow = new ArrowFlight(new Entity().add(new Facing(Facing.Direction.UP)), definition, new Vector2(), new Vector2(0, 8), new Scalar(1), 1);
+            var arrow = new ArrowFlight(new Entity().add(new Facing(Facing.Direction.UP)), definition, new Vector2(), new Vector2(0, 8), new Scalar(1), 1, Knockback.NONE);
             combat.arrows().add(arrow);
             combat.update(0.25f);
             debug.update(0);
@@ -195,7 +196,7 @@ public final class TriggerDebugRenderSystemTest {
             var owner = new Entity().add(new Facing(Facing.Direction.LEFT));
             var start = new Vector2();
             var aim = new Vector2(1, 0);
-            var arrow = new ArrowFlight(owner, definition, start, aim, new Scalar(1), 1);
+            var arrow = new ArrowFlight(owner, definition, start, aim, new Scalar(1), 1, Knockback.NONE);
             check(!arrow.finished(world, 0.25f) && arrow.tip.x < 1,
                 "The curved path to the crosshair is longer than the straight line");
             check(!arrow.finished(world, 0.5f) && arrow.tip.x > aim.x && arrow.tip.y < 0,
@@ -210,7 +211,7 @@ public final class TriggerDebugRenderSystemTest {
                 shape.setAsBox(0.05f, 0.1f);
                 wall.createFixture(shape, 0);
             } finally { shape.dispose(); }
-            var blocked = new ArrowFlight(owner, definition, start, aim, new Scalar(1), 1);
+            var blocked = new ArrowFlight(owner, definition, start, aim, new Scalar(1), 1, Knockback.NONE);
             check(blocked.finished(world, 0.3f), "A wall on the arc ends flight without a despawn delay");
             check(blocked.tip.x < 1, "Wall blocks flight before the crosshair");
         } finally { world.dispose(); }

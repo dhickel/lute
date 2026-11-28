@@ -7,6 +7,7 @@ import io.mindspice.lute.engine.components.Facing;
 import io.mindspice.lute.engine.components.Health;
 import io.mindspice.lute.engine.components.Hurtbox;
 import io.mindspice.lute.engine.data.json.AttackDamage;
+import io.mindspice.lute.engine.data.json.Knockback;
 import io.mindspice.lute.engine.data.json.ProjectilesData.Projectile;
 import io.mindspice.lute.engine.singletons.GameConsts;
 
@@ -22,19 +23,21 @@ final class ArrowFlight {
     private final Vector2 start, aimPoint, travel;
     private final AttackDamage damage;
     private final float drawScale;
+    private final Knockback knockback;
     private final Facing.Direction launchFacing;
     private final double span, rise, bend, sweepStep, arrivalTime, despawnTime;
     private final Vector2[] vertices;
     private final float collisionPad;
     private double elapsed, progress;
 
-    ArrowFlight(Entity owner, Projectile type, Vector2 start, Vector2 aimPoint, AttackDamage damage, float drawScale) {
+    ArrowFlight(Entity owner, Projectile type, Vector2 start, Vector2 aimPoint, AttackDamage damage, float drawScale, Knockback knockback) {
         this.owner = owner;
         this.type = type;
         this.start = start;
         this.aimPoint = aimPoint;
         this.damage = damage;
         this.drawScale = drawScale;
+        this.knockback = knockback;
         launchFacing = Facing.MAPPER.get(owner).getDirection();
         tip = start.cpy();
         float distance = start.dst(aimPoint);
@@ -201,7 +204,7 @@ final class ArrowFlight {
     }
 
     private boolean hit(World world, Vector2 next) {
-        var sweep = new ArrowTipSweep(tip, direction, vertices, tip.dst(next));
+        var sweep = new ConvexSweep(tip, direction, vertices, tip.dst(next));
         class Nearest implements QueryCallback {
             float distance = Float.POSITIVE_INFINITY;
             Entity target;
@@ -230,9 +233,11 @@ final class ArrowFlight {
         world.QueryAABB(nearest, Math.min(tip.x, next.x) - collisionPad, Math.min(tip.y, next.y) - collisionPad,
             Math.max(tip.x, next.x) + collisionPad, Math.max(tip.y, next.y) + collisionPad);
         var health = nearest.target == null ? null : Health.MAPPER.get(nearest.target);
-        if (health != null && health.isAlive()
-            && HealthFeedback.land(nearest.target, health, damage, drawScale, launchFacing) > 0) {
-            damagedVictim = nearest.target;
+        if (health != null && health.isAlive()) {
+            HitImpulse.apply(nearest.target, knockback, tip, direction);
+            if (HealthFeedback.land(nearest.target, health, damage, drawScale, launchFacing) > 0) {
+                damagedVictim = nearest.target;
+            }
         }
         return Float.isFinite(nearest.distance);
     }

@@ -1,5 +1,6 @@
 package io.mindspice.lute.engine.lwjgl3;
 
+import io.mindspice.lute.engine.data.json.Knockback;
 import io.mindspice.lute.engine.data.json.AttackAnimKey;
 import io.mindspice.lute.engine.data.json.AttackDamage.Scalar;
 
@@ -683,7 +684,7 @@ public final class CompositeRenderTest extends ApplicationAdapter {
         var zero = new Offset(0, 0);
         return new CombatWeapon.Attack(id, new Scalar(1), 0, .375f, AttackAnimKey.valueOf(action.toUpperCase(java.util.Locale.ROOT)),
             new Animation2D.Attack(action, 1, 0.1f, 0, ""), "",
-            BoundsType.RECT, new CombatWeapon.Bounds(0, 0, 1, 1, zero, zero, zero, zero), CollisionType.MELEE);
+            BoundsType.RECT, new CombatWeapon.Bounds(0, 0, 1, 1, zero, zero, zero, zero), CollisionType.MELEE, Knockback.NONE);
     }
     private static int color(int layer, int direction, int frame) {
         return ((40 + layer * 30) << 24) | ((40 + direction * 40) << 16) | ((40 + frame * 20) << 8) | 255;

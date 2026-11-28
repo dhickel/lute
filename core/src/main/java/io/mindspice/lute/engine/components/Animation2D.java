@@ -202,6 +202,10 @@ public class Animation2D implements Component {
         return animation.isAnimationFinished(stateTime);
     }
 
+    public boolean attackFinishesAfter(float delta) {
+        return animation.isAnimationFinished(stateTime + Math.max(0f, delta - openingHold) * speed);
+    }
+
     public float incAndGetStateTime(float delta) {
         stateTime += delta * speed;
         return stateTime;

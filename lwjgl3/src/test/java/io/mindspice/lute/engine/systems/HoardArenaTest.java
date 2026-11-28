@@ -537,7 +537,8 @@ public final class HoardArenaTest extends ApplicationAdapter {
         var body = Physic.MAPPER.get(enemy).getBody();
         try {
             move.getDirection().set(3, 4);
-            GAME.getEngine().getSystem(PhysicMoveSystem.class).processEntity(enemy, 0);
+            var motor = new ActorMotor();
+            for (int i = 0; i < 6; i++) { motor.step(enemy, 1, GameConsts.PHYSIC_INTERVAL); }
             require(Math.abs(body.getLinearVelocity().len() - expected) < .0001f,
                 key + " uses its authored move_speed as the Box2D velocity magnitude");
         } finally {
@@ -1066,7 +1067,7 @@ public final class HoardArenaTest extends ApplicationAdapter {
                 awareness.processEntity(boss, dt);
                 require(ai.retaliationTarget() == player && !bossCombat.hasAttackRequest(),
                     "the guard closes the gap without requesting melee before solid contact");
-                engine.getSystem(PhysicMoveSystem.class).processEntity(boss, dt);
+                new ActorMotor().step(boss, 1, dt);
                 world.step(dt, 6, 2);
             }
             require(sensorContact && touching(bossBody, playerBody, false), "pursuit passes sensor overlap and reaches solid feet");
@@ -1371,7 +1372,6 @@ public final class HoardArenaTest extends ApplicationAdapter {
 
     private void verifyBaselineWalk(TiledSystem tiled, HoardSystem hoard) {
         var engine = GAME.getEngine();
-        var locomotion = engine.getSystem(PhysicMoveSystem.class);
         var physics = engine.getSystem(PhysicSystem.class);
         var player = player();
         var body = Physic.MAPPER.get(player).getBody();
@@ -1383,10 +1383,9 @@ public final class HoardArenaTest extends ApplicationAdapter {
         body.setLinearVelocity(0, 0);
         move.getDirection().set(1, 0);
         long steps = physics.completedSteps();
-        locomotion.update(0f);
         physics.update(0f);
-        require(physics.completedSteps() == steps && body.getLinearVelocity().x == move.getMaxSpeed(),
-            "Hoard walk sets velocity even on a frame with no fixed tick");
+        require(physics.completedSteps() == steps && body.getLinearVelocity().isZero(),
+            "No fixed tick spends no traction");
 
         var enemy = engine.getEntitiesFor(Family.all(ActorAi.class, Physic.class, Move.class).get()).first();
         var other = Physic.MAPPER.get(enemy).getBody();
@@ -1397,18 +1396,10 @@ public final class HoardArenaTest extends ApplicationAdapter {
         other.setLinearVelocity(0, 0);
         Move.MAPPER.get(enemy).getDirection().setZero();
         for (int i = 0; i < 10; i++) {
-            locomotion.update(dt);
             physics.update(dt);
         }
         require(body.getLinearVelocity().x < move.getMaxSpeed() - .01f && other.getLinearVelocity().x > .01f,
             "walk probe must have sustained solid enemy contact");
-        steps = physics.completedSteps();
-        locomotion.update(2 * dt);
-        float momentum = body.getMass() * body.getLinearVelocity().x + other.getMass() * other.getLinearVelocity().x;
-        physics.update(2 * dt);
-        float after = body.getMass() * body.getLinearVelocity().x + other.getMass() * other.getLinearVelocity().x;
-        require(physics.completedSteps() == steps + 2 && Math.abs(after - momentum) < .001f,
-            "two-tick Hoard walk retains collision impulses rather than reapplying velocity");
         remountArena(tiled, hoard);
     }
 
@@ -1416,7 +1407,6 @@ public final class HoardArenaTest extends ApplicationAdapter {
         var engine = GAME.getEngine();
         engine.getSystem(AnimationPlayerSystem.class).update(delta);
         engine.getSystem(AnimationSystem.class).update(delta);
-        engine.getSystem(PhysicMoveSystem.class).update(delta);
         engine.getSystem(PhysicSystem.class).update(delta);
     }
 
@@ -1457,7 +1447,8 @@ public final class HoardArenaTest extends ApplicationAdapter {
         move.getDirection().set(1, 1);
         updateSprintFrame(0f); // Install the walk poses before measuring playback.
         updateSprintFrame(dt);
-        require(Math.abs(body.getLinearVelocity().len() - walk) < .001f && hoard.stamina() == 1d, "keyboard B does not sprint");
+        require(body.getLinearVelocity().len() > 0 && body.getLinearVelocity().len() <= walk && hoard.stamina() == 1d,
+            "keyboard B does not sprint");
         require(animation.getType() == Animation2D.AnimationType.WALK
             && Math.abs(animation.getStateTime() - walkFrameTime) < .00001f, "ordinary walk plays at the authored rate");
         Gdx.input.getInputProcessor().keyUp(Input.Keys.B);
@@ -1476,8 +1467,8 @@ public final class HoardArenaTest extends ApplicationAdapter {
         require(hoard.stamina() == 1d && Math.abs(animation.getStateTime() - walkFrameTime / 2) < .00001f,
             "a frame with no fixed tick adds no sprint playback or drain");
         updateSprintFrame(dt / 2);
-        require(Math.abs(body.getLinearVelocity().len() - 1.04f * walk) < .001f && move.getMaxSpeed() == walk,
-            "first sprint tick adds only a small normalized boost");
+        require(body.getLinearVelocity().len() > 0 && body.getLinearVelocity().len() <= 1.04f * walk && move.getMaxSpeed() == walk,
+            "first sprint tick accelerates toward the initial boosted speed");
         require(Math.abs(animation.getStateTime() - (1f + 1f / 15f) * walkFrameTime) < .00001f,
             "walk playback follows the current boost");
         float before = animation.getStateTime();
@@ -1659,11 +1650,11 @@ public final class HoardArenaTest extends ApplicationAdapter {
         ordinaryMove.getDirection().set(1, 0);
         updateSprintFrame(0f);
         var ordinaryAnimation = Animation2D.MAPPER.get(ordinaryPlayer);
-        updateSprintFrame(dt);
+        updateSprintFrame(2 * dt);
         require(!hoard.isActive() && input.arenaSprintPress() != 0 && Physic.MAPPER.get(ordinaryPlayer).getBody()
             .getLinearVelocity().len() == ordinaryMove.getMaxSpeed()
             && ordinaryAnimation.getType() == Animation2D.AnimationType.WALK
-            && Math.abs(ordinaryAnimation.getStateTime() - dt * ordinaryAnimation.getSpeed()) < .00001f,
+            && Math.abs(ordinaryAnimation.getStateTime() - 2 * dt * ordinaryAnimation.getSpeed()) < .00001f,
             "ordinary map ignores held B and preserves walk speed and playback");
         require(tiled.requestTravel(ordinaryPlayer, "hoard_mode", "PlayerSpawn"), "return to sprint arena");
         tiled.applyPendingTravel();

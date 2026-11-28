@@ -1,5 +1,6 @@
 package io.mindspice.lute.engine.combat;
 
+import io.mindspice.lute.engine.data.json.Knockback;
 import io.mindspice.lute.engine.data.json.AttackDamage;
 
 import com.badlogic.ashley.core.Engine;
@@ -73,6 +74,18 @@ public final class CombatSystemTest {
         attackSlotsAndLoadout();
         specialKeysOnOtherSlots();
         mixedFixedAndOrdinaryMeleeContacts();
+        lungeBurst(false);
+        lungeBurst(true);
+        ordinaryHitImpulses();
+        near(motorAfterHit(1), motorAfterHit(4), "Fixed motor integrates the same displacement across tick batching");
+        try (var game = new Harness(1, 0, 0)) {
+            game.input(InputAction.MOVE_UP, 1);
+            game.update(STEP * 30);
+            float batched = game.body().getPosition().y;
+            game.body().setTransform(0, 0, 0); game.body().setLinearVelocity(0, 0);
+            for (int i = 0; i < 30; i++) { game.update(STEP); }
+            near(batched, game.body().getPosition().y, "Long walk batch doesn't lose a motor tick to float rounding");
+        }
         testWeaponCycle();
         heldBow();
         enemyBow(0f, false);
@@ -200,7 +213,8 @@ public final class CombatSystemTest {
             check(game.combat().getAttackId() == id, "Busy press does not restart attack");
             check(game.fsm().getCurrentState() == AnimationState.ATTACK && game.animation().getFdirection() == Facing.Direction.UP,
                 "Attack still plays facing up after the hit steps but before cooldown expires");
-            near(-4 * STEP * 8, game.body().getPosition().y, "Backpedals at full speed during the attack");
+            check(game.body().getPosition().y < -4 * STEP * 7 && game.body().getLinearVelocity().y == -4,
+                "Motor reaches full backpedal speed during the attack");
             game.update(.25f); game.update(0);
             check(!game.combat().isAttacking() && game.animation().getFdirection() == Facing.Direction.DOWN,
                 "Cooldown cancel returns playback to movement facing");
@@ -338,7 +352,8 @@ public final class CombatSystemTest {
             game.input(InputAction.MOVE_RIGHT, 1); game.update(0);
             check(aim.isAiming() && game.body().getLinearVelocity().isZero(), "Movement steers the draw");
             game.input(InputAction.ATTACK_PRIMARY, 0); game.update(STEP * 4);
-            near(4 * STEP * 4, game.body().getPosition().x, "Releasing the bow immediately restores full movement");
+            check(game.body().getPosition().x > 4 * STEP * 3 && game.body().getLinearVelocity().x == 4,
+                "Releasing the bow immediately restores the movement motor");
             check(game.combat().isAttacking(), "Release recovery still plays before cooldown expiry");
             game.input(InputAction.MOVE_RIGHT, 0); game.update(0);
             float start = game.body().getPosition().x;
@@ -348,7 +363,8 @@ public final class CombatSystemTest {
             check(!game.combat().isAttacking() && !aim.isAiming() && game.body().getPosition().x > 0,
                 "Movement cancels release recovery before redraw");
             game.update(0);
-            check(aim.isAiming() && game.body().getLinearVelocity().isZero(), "Held redraw follows movement");
+            game.update(STEP);
+            check(aim.isAiming() && game.body().getLinearVelocity().isZero(), "Held redraw brakes on the next physics tick");
             game.update(1);
             damageWithin(2.5f, target, "Cancelling release playback preserves the committed arrow");
         }
@@ -778,10 +794,10 @@ public final class CombatSystemTest {
     private static void independentAttacksAndGeometry(Actor.Role attacker, Actor.Role victim) {
         var primary = new CombatWeapon.Attack("test", new AttackDamage.Range(15, 20), 0, .375f,
             AttackAnimKey.SLASH, new Animation2D.Attack("slash", 1, .125f, 1, "primary"), "hit", BoundsType.RECT,
-            new CombatWeapon.Bounds(32, 16, 72, 48, ZERO, ZERO, ZERO, ZERO), CollisionType.MELEE);
+            new CombatWeapon.Bounds(32, 16, 72, 48, ZERO, ZERO, ZERO, ZERO), CollisionType.MELEE, Knockback.NONE);
         var secondary = new CombatWeapon.Attack("test", new AttackDamage.Range(10, 10), 2, .375f,
             AttackAnimKey.JAB, new Animation2D.Attack("jab", 1, .125f, 3, "secondary"), "hit", BoundsType.TRIANGLE,
-            new CombatWeapon.Bounds(32, 24, 56, 40, ZERO, ZERO, ZERO, ZERO), CollisionType.MELEE);
+            new CombatWeapon.Bounds(32, 24, 56, 40, ZERO, ZERO, ZERO, ZERO), CollisionType.MELEE, Knockback.NONE);
         for (var input : new InputAction[]{InputAction.ATTACK_PRIMARY, InputAction.ATTACK_SECONDARY}) {
             try (var game = new Harness(1, 0, 0)) {
                 game.player.add(new Actor(attacker, 0, 0));
@@ -830,7 +846,7 @@ public final class CombatSystemTest {
                 game.player.add(new Actor(Actor.Role.ENEMY, 0, 0));
                 var special = new CombatWeapon.Attack("test_sword", new AttackDamage.Range(23, 23), 2, .75f, key,
                     new Animation2D.Attack(key.atlasKey(), 1, .125f, 1, "special"), "hit", BoundsType.TRIANGLE,
-                    new CombatWeapon.Bounds(32, 16, 72, 48, ZERO, ZERO, ZERO, ZERO), CollisionType.MELEE);
+                    new CombatWeapon.Bounds(32, 16, 72, 48, ZERO, ZERO, ZERO, ZERO), CollisionType.MELEE, Knockback.NONE);
                 var jab = attack("test_sword", "jab", 1, 0, 0, BoundsType.RECT, CollisionType.MELEE);
                 game.selectWeapon(new CombatWeapon.Weapon("test_sword", "melee/test_sword", special, jab));
                 var target = game.target(2, false).add(new Actor(Actor.Role.PLAYER, 0, 0));
@@ -860,6 +876,116 @@ public final class CombatSystemTest {
         }
     }
 
+    private static CombatWeapon.Attack impactAttack(AttackAnimKey key, Knockback response) {
+        return new CombatWeapon.Attack("fixture", new AttackDamage.Range(11, 11), 1, .7f, key,
+            new Animation2D.Attack(key.atlasKey(), 1, .125f, 0, "swing"), "hit", BoundsType.TRIANGLE,
+            new CombatWeapon.Bounds(-32, -32, 96, 96, ZERO, ZERO, ZERO, ZERO), CollisionType.MELEE, response);
+    }
+
+    private static Entity dynamicTarget(Harness game, float x, float y, Actor.Role role) {
+        var target = game.target(2, false).add(new Actor(role, 0, 0));
+        var body = Physic.MAPPER.get(target).getBody();
+        body.setType(BodyDef.BodyType.DynamicBody);
+        body.setTransform(x, y, 0);
+        return target;
+    }
+
+    private static Vector2 velocity(Entity entity) { return Physic.MAPPER.get(entity).getBody().getLinearVelocity(); }
+
+    private static void lungeBurst(boolean abort) {
+        try (var game = new Harness(1, 0, 0); var playback = new FixedTestPlayback(game)) {
+            game.player.add(new Actor(Actor.Role.ENEMY, 1, 1));
+            var attack = impactAttack(AttackAnimKey.LUNGE, new Knockback(144, Knockback.Direction.OUTWARD));
+            game.selectWeapon(new CombatWeapon.Weapon("fixture", "", attack, attack));
+            var left = dynamicTarget(game, 2.2f, 1.6f, Actor.Role.PLAYER);
+            var right = dynamicTarget(game, 3.05f, .7f, Actor.Role.ENEMY);
+            // Left edge of this target enters at the very tip on the last stride.
+            var arriving = dynamicTarget(game, 4.575f, 1, Actor.Role.ENEMY);
+            var corner = dynamicTarget(game, 4.1f, 2.65f, Actor.Role.ENEMY);
+            var covered = dynamicTarget(game, 2.5f, 1.95f, Actor.Role.ENEMY);
+            fixture(game.world.createBody(new BodyDef()), .08f, .05f, new Vector2(2.5f, 1.75f), false);
+            // Was hit at the start, but ends behind the polygon.
+            var departed = dynamicTarget(game, -.35f, .95f, Actor.Role.ENEMY);
+            game.attack(InputAction.ATTACK_SECONDARY);
+            for (int i = 0; i < 60 && game.body().getPosition().x < 1.1f; i++) { game.update(STEP); }
+            check(game.combat().getSensor() != null && Health.MAPPER.get(left).getCurrent() == 89
+                && Health.MAPPER.get(departed).getCurrent() == 89 && velocity(left).isZero(),
+                "Lunge contact deals damage with no early kick");
+            if (abort) { game.player.remove(Loadout.class); }
+            for (int i = 0; i < 60 && game.combat().isAttacking(); i++) { game.update(STEP); }
+            game.update(STEP * 2);
+            if (abort) {
+                check(velocity(left).isZero() && velocity(right).isZero() && velocity(arriving).isZero(),
+                    "Tearing down an already-live lunge cannot fire a terminal impulse");
+            } else {
+                check(velocity(left).x < 0 && velocity(left).y > 0 && velocity(right).x > 0 && velocity(right).y < 0,
+                    "Final overlap sends multiple victims away from the wielder, including behind and off-axis");
+                near(144 * GameConsts.UNIT_SCALE, velocity(left).len(), "Two victim fixtures still receive one burst");
+                check(velocity(arriving).x > 0 && velocity(corner).isZero() && velocity(covered).isZero()
+                    && velocity(departed).isZero(), "Last-stride entrant is shoved; cover, old hits and AABB corners are not");
+                check(Health.MAPPER.get(left).getCurrent() == 89 && Health.MAPPER.get(right).getCurrent() == 89,
+                    "Final impulse is not another damage roll");
+            }
+        }
+    }
+
+    private static void ordinaryHitImpulses() {
+        for (var key : List.of(AttackAnimKey.SLASH, AttackAnimKey.TWIRL)) {
+            for (var response : List.of(Knockback.NONE, new Knockback(80, Knockback.Direction.ASIDE),
+                new Knockback(112, Knockback.Direction.OUTWARD))) {
+                try (var game = new Harness(1, 0, 0); var playback = new FixedTestPlayback(game)) {
+                    game.player.add(new Actor(Actor.Role.PLAYER, 1, 1));
+                    var attack = impactAttack(key, response);
+                    game.selectWeapon(new CombatWeapon.Weapon("fixture", "", attack, attack));
+                    var victim = dynamicTarget(game, 1.3f, 1.25f, Actor.Role.ENEMY);
+                    // An explicit hurtbox, as on a real actor: spin must not stack the old carry.
+                    var body = Physic.MAPPER.get(victim).getBody();
+                    body.getFixtureList().first().setSensor(true);
+                    body.getFixtureList().first().setUserData(Hurtbox.INSTANCE);
+                    game.attack();
+                    for (int i = 0; i < 30 && Health.MAPPER.get(victim).getCurrent() == 100; i++) { game.update(STEP); }
+                    check(Health.MAPPER.get(victim).getCurrent() == 89, "Fixture swing lands");
+                    var v = velocity(victim).cpy();
+                    near(response.speedPxS() * GameConsts.UNIT_SCALE, v.len(), "Selected attack impulse, including explicit zero");
+                    if (response.direction() == Knockback.Direction.ASIDE) {
+                        check(v.x == 0 && v.y > 0, "Nudge clears the path instead of kicking forward");
+                    } else if (response != Knockback.NONE) {
+                        check(v.x > 0 && v.y > 0, "Radial hit is not locked to cardinal facing");
+                    }
+                    float x = body.getPosition().x;
+                    game.update(STEP * 4);
+                    near(x + v.x * STEP * 4, body.getPosition().x, "Persistent contact does not add a second shove or carry");
+                }
+            }
+        }
+    }
+
+    private static float motorAfterHit(int batch) {
+        try (var game = new Harness(1, 0, 0)) {
+            game.player.add(new Actor(Actor.Role.ENEMY, 1, 1));
+            var attack = impactAttack(AttackAnimKey.SLASH, new Knockback(248, Knockback.Direction.FORWARD));
+            game.selectWeapon(new CombatWeapon.Weapon("fixture", "", attack, attack));
+            var target = dynamicTarget(game, 1.8f, 1, Actor.Role.PLAYER);
+            var body = Physic.MAPPER.get(target).getBody();
+            target.add(new Transform(new Vector2(), 0, new Vector2(2, 2), new Vector2(1, 1), 0, 0));
+            var move = new Move(4);
+            target.add(move);
+            game.attack(); game.update(.13f); game.update(0);
+            check(velocity(target).x > 0, "Enemy melee kicks the player");
+            move.getDirection().set(-1, 0);
+            float start = body.getPosition().x;
+            var physics = game.engine.getSystem(PhysicSystem.class);
+            for (int i = 0; i < 4; i += batch) { physics.update(batch * STEP); }
+            float travel = body.getPosition().x - start;
+            check(travel > .2f, "Held opposing input does not erase the kick");
+            for (int i = 0; i < 16; i += batch) { physics.update(batch * STEP); }
+            near(-4, velocity(target).x, "Normal steering returns after a hit");
+            move.getDirection().setZero(); physics.update(STEP * 2);
+            near(0, velocity(target).len(), "Idle motor brakes sharply");
+            return travel;
+        }
+    }
+
     private static void mixedFixedAndOrdinaryMeleeContacts() {
         try (var game = new Harness(1, 0, 0); var playback = new FixedTestPlayback(game)) {
             game.player.add(new Actor(Actor.Role.PLAYER, 0, 0));
@@ -869,7 +995,7 @@ public final class CombatSystemTest {
 
             var twirl = new CombatWeapon.Attack("test_axe", new AttackDamage.Scalar(10), 0, .375f,
                 AttackAnimKey.TWIRL, new Animation2D.Attack("jab", 1, .125f, 0, "twirl"), "hit", BoundsType.RECT,
-                new CombatWeapon.Bounds(32, 0, 96, 64, ZERO, ZERO, ZERO, ZERO), CollisionType.MELEE);
+                new CombatWeapon.Bounds(32, 0, 96, 64, ZERO, ZERO, ZERO, ZERO), CollisionType.MELEE, Knockback.NONE);
             var axe = new CombatWeapon.Weapon("test_axe", "melee/test_axe", twirl, twirl);
             var enemy = game.target(1, false).add(new Actor(Actor.Role.ENEMY, 0, 0));
             var enemyHealth = Health.MAPPER.get(enemy);
@@ -1043,7 +1169,7 @@ public final class CombatSystemTest {
                 var bounds = feetOnly ? new CombatWeapon.Bounds(32, 4, 72, 4.5f, ZERO, ZERO, ZERO, ZERO)
                     : new CombatWeapon.Bounds(32, 24, 72, 56, ZERO, ZERO, ZERO, ZERO);
                 var attack = new CombatWeapon.Attack("test", new AttackDamage.Scalar(10), 0, .375f,
-                    AttackAnimKey.SLASH, new Animation2D.Attack("slash", 1, .125f, 0, "sound"), "hit", BoundsType.RECT, bounds, CollisionType.MELEE);
+                    AttackAnimKey.SLASH, new Animation2D.Attack("slash", 1, .125f, 0, "sound"), "hit", BoundsType.RECT, bounds, CollisionType.MELEE, Knockback.NONE);
                 game.selectWeapon(new CombatWeapon.Weapon("test", "melee/test", attack, attack));
                 if (!feetOnly) {
                     CharacterFixtures.ellipse(targetBody, standing, true).setUserData(Hurtbox.INSTANCE);
@@ -1163,7 +1289,7 @@ public final class CombatSystemTest {
             var shifted = new CombatWeapon.Attack(weapon.weaponId(), weapon.damage(), weapon.hitFrame(), weapon.cooldownSeconds(),
                 weapon.animKey(), weapon.animation(), weapon.hitSoundId(), shape,
                 new CombatWeapon.Bounds(32, 0, 72, 64, new Offset(-3, 7), new Offset(5, -9),
-                    new Offset(-11, -13), new Offset(17, 19)), weapon.collisionType());
+                    new Offset(-11, -13), new Offset(17, 19)), weapon.collisionType(), weapon.knockback());
             shifted.validateGeometry(anchor);
             for (var facing : Facing.Direction.values()) {
                 var offset = switch (facing) {
@@ -1185,7 +1311,7 @@ public final class CombatSystemTest {
                 new CombatWeapon.Bounds(0, 0, 1e24f, 64, ZERO, ZERO, ZERO, ZERO),
                 new CombatWeapon.Bounds(0, 0, 1e15f, 1e15f, ZERO, ZERO, ZERO, ZERO)}) {
                 var unsafe = new CombatWeapon.Attack("bad", new AttackDamage.Scalar(10), 0, .375f, AttackAnimKey.SLASH, new Animation2D.Attack("slash", 1, .125f, 0, "sound"),
-                    "hit", shape, bounds, CollisionType.MELEE);
+                    "hit", shape, bounds, CollisionType.MELEE, Knockback.NONE);
                 rejects(() -> unsafe.validateGeometry(anchor), "Unsafe geometry");
             }
         }
@@ -1462,7 +1588,7 @@ public final class CombatSystemTest {
         var animation = attack.animation();
         var stats = attack.stats();
         return new AttackData(new AttackAnimation(animation.speed(), animation.animKey(), soundFrame, animation.frameInterval()),
-            attack.bounds(), new Stats(stats.damage(), stats.cost(), hitFrame, stats.cooldownSeconds()), attack.sounds(), attack.collisionType());
+            attack.bounds(), new Stats(stats.damage(), stats.cost(), hitFrame, stats.cooldownSeconds(), stats.knockback()), attack.sounds(), attack.collisionType());
     }
 
     private static GameData replaceAttack(GameData data, String id, boolean primary, AttackData replacement) {
@@ -1558,7 +1684,7 @@ public final class CombatSystemTest {
         return new CombatWeapon.Attack(id, damage, hit, collisionType == CollisionType.PROJECTILE ? .25f : .375f,
             AttackAnimKey.valueOf(action.toUpperCase(java.util.Locale.ROOT)),
             new Animation2D.Attack(action, speed, .125f, sound, soundPrefix + "/attack"),
-            soundPrefix + "/hit", shape, new CombatWeapon.Bounds(32, 0, 72, 64, ZERO, ZERO, ZERO, ZERO), collisionType);
+            soundPrefix + "/hit", shape, new CombatWeapon.Bounds(32, 0, 72, 64, ZERO, ZERO, ZERO, ZERO), collisionType, Knockback.NONE);
     }
     private static void check(boolean condition, String message) {
         checks++;
@@ -1652,7 +1778,7 @@ public final class CombatSystemTest {
             engine.addSystem(new AttackCooldownSystem());
             engine.addSystem(new ControllerSystem()); engine.addSystem(new FacingSystem());
             engine.addSystem(new AnimationPlayerSystem()); engine.addSystem(new FakeAnimationSystem());
-            engine.addSystem(combatSystem); engine.addSystem(loadouts); engine.addSystem(new PhysicMoveSystem());
+            engine.addSystem(combatSystem); engine.addSystem(loadouts);
             engine.addSystem(new PhysicSystem(world, STEP));
             var definition = new BodyDef(); definition.type = BodyDef.BodyType.DynamicBody;
             var body = world.createBody(definition); body.setUserData(player);

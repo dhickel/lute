@@ -7,11 +7,11 @@ The canonical implementation is `io.mindspice.lute.engine.input`. After loading 
 ```text
 LibGDX → InputMultiplexer → InputManager → InputMap / KeyManager
        → each registered Controller's KeyListener (bounded FIFO)
-       → ControllerSystem → Move.direction → PhysicMoveSystem → body velocity
+       → ControllerSystem → Move.direction → fixed-step ActorMotor → Box2D impulse
                           → Combat attack requests
 ```
 
-`TiledSystem` spawns the player through `EntityFactory`, which creates a `Controller` registered with the shared manager. Each controller owns a 32-entry queue for its actions; listeners do not share a queue. `ControllerSystem` tracks held direction on the controller: state 1 adds the action's direction, state 0 subtracts it, and other states, including repeat 2, are ignored. It first examines movement edges to determine the frame's final held direction for bow decisions, then consumes actions in FIFO order. While aiming, held direction steers the crosshair; otherwise it is copied to `Move` when present. Attack presses request attacks when `Combat` is present. `PhysicMoveSystem` normalizes movement direction and sets body velocity, or stops it when rooted, idle, or attacking.
+`TiledSystem` spawns the player through `EntityFactory`, which creates a `Controller` registered with the shared manager. Each controller owns a 32-entry queue for its actions; listeners do not share a queue. `ControllerSystem` tracks held direction on the controller: state 1 adds the action's direction, state 0 subtracts it, and other states, including repeat 2, are ignored. It first examines movement edges to determine the frame's final held direction for bow decisions, then consumes actions in FIFO order. While aiming, held direction steers the crosshair; otherwise it is copied to `Move` when present. Attack presses request attacks when `Combat` is present. On each physics step, `ActorMotor` normalizes movement direction and applies a mass-scaled impulse toward the desired velocity, with bounded acceleration and braking. Rooted, idle, and movement-locked AI actors brake toward rest. Recent hit impulses briefly limit opposing traction, so held input does not immediately erase knockback. Dash and lunge own their movement drives. A render update without a fixed physics step applies no motor traction.
 
 `ControllerSystem` updates movement direction directly and does not emit `Event.Player.Moved` for movement input. The event type and event-system interfaces remain available.
 

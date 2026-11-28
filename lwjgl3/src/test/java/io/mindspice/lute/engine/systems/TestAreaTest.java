@@ -205,7 +205,6 @@ public final class TestAreaTest extends ApplicationAdapter {
             Gdx.input.getInputProcessor().keyUp(Input.Keys.Q);
             require(controller.dash.active(), "Keyboard dash is accepted while controller sprint is held");
             Move.MAPPER.get(player).getDirection().set(1, 1);
-            engine.getSystem(PhysicMoveSystem.class).update(dt);
             var body = Physic.MAPPER.get(player).getBody();
             float x = body.getPosition().x;
             stepPhysics(1);
@@ -220,7 +219,6 @@ public final class TestAreaTest extends ApplicationAdapter {
             Move.MAPPER.get(player).getDirection().set(1, 1);
             for (int tick = 0; tick < ticksFor(1) && controller.dash.active(); tick++) { stepPhysics(1); }
             require(!controller.dash.active(), "The last burst ends normally");
-            engine.getSystem(PhysicMoveSystem.class).update(dt);
             stepPhysics(1);
             double afterSprint = area.stamina();
             require(afterSprint < 1d, "Controller sprint still spends stamina");

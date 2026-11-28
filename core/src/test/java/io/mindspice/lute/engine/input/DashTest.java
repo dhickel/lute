@@ -31,7 +31,6 @@ final class DashTest {
         CharacterFixtures.ellipse(body, new CharacterBounds(20, 4, 44, 14), false);
         engine.addSystem(new ControllerSystem());
         engine.addSystem(new FacingSystem());
-        engine.addSystem(new PhysicMoveSystem());
         engine.addSystem(new PhysicSystem(world, DT));
         engine.addEntity(new Entity().add(controller).add(facing).add(new Move(4))
             .add(new Physic(body, new Vector2())).add(new Transform(new Vector2(), 0, new Vector2(2, 2), new Vector2(1, 1), 0, 0)));

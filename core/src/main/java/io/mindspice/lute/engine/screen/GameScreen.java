@@ -81,7 +81,6 @@ public class GameScreen extends ScreenAdapter {
             addSystem(new DeathSystem(physicWorld));
             addSystem(new LoadoutSystem());
             addSystem(new MapSensorSystem(physicWorld));
-            addSystem(new PhysicMoveSystem());
             addSystem(new PhysicSystem(physicWorld, GameConsts.PHYSIC_INTERVAL, arena));
             addSystem(new AudioSystem(game.getAssetService()));
             addSystem(new CameraSystem(game.getCamera()));

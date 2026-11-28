@@ -19,6 +19,7 @@ import io.mindspice.lute.engine.singletons.GameConsts;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
@@ -74,7 +75,7 @@ public class CombatSystem extends IteratingSystem implements ContactListener, En
         var animation = Animation2D.MAPPER.get(owner);
         int drawFrame = animation.isAttackReady() ? animation.getFrameIndex() : 0;
         float damageScale = Math.min(drawFrame + 1, 4) / 4f;
-        arrows.add(new ArrowFlight(owner, arrowType, start, target, attack.damage(), damageScale));
+        arrows.add(new ArrowFlight(owner, arrowType, start, target, attack.damage(), damageScale, attack.knockback()));
         var combat = Combat.MAPPER.get(owner);
         combat.beginAttack(Combat.AttackSlot.PRIMARY, attack, facing.getDirection());
         mountedCombat.put(owner, combat);
@@ -88,6 +89,7 @@ public class CombatSystem extends IteratingSystem implements ContactListener, En
     }
 
     private final List<Hit> pendingHits = new ArrayList<>();
+    private final List<Fixture> finishingLunges = new ArrayList<>();
     private final Map<Body, MeleePush> meleePushes = new IdentityHashMap<>();
     // Family removal may arrive after Ashley has detached the component, even mid-handoff.
     private final Map<Entity, Combat> mountedCombat = new IdentityHashMap<>();
@@ -179,7 +181,14 @@ public class CombatSystem extends IteratingSystem implements ContactListener, En
             var attackerHealth = Health.MAPPER.get(hit.attacker());
             if ((attackerHealth == null || attackerHealth.isAlive())
                 && combat != null && combat.isAttacking() && combat.getAttackId() == hit.attackId()
-                && health != null && health.isAlive() && clearOfLungeCover(hit) && combat.markHit(hit.target())) {
+                && health != null && health.isAlive() && clearOfLungeCover(hit)) {
+                if (!hit.burst() && !combat.markHit(hit.target())) { continue; }
+                var knockback = combat.getActiveAttack().knockback();
+                if ((hit.burst() || hit.animKey() != AttackAnimKey.LUNGE) && knockback.speedPxS() > 0
+                    && Physic.MAPPER.has(hit.target()) && clearOfCover(hit.attacker(), hit.target())) {
+                    HitImpulse.apply(hit.target(), knockback, HitImpulse.center(hit.attacker()), HitImpulse.forward(hit.facing()));
+                }
+                if (hit.burst()) { continue; } // The terminal overlap is independent of damage contacts.
                 int damage = HealthFeedback.land(hit.target(), health, combat.getActiveAttack().damage(), 1f,
                     hit.facing());
                 if (!health.isAlive()) {
@@ -200,7 +209,7 @@ public class CombatSystem extends IteratingSystem implements ContactListener, En
     }
 
     private boolean clearOfCover(Entity attacker, Entity target) {
-        return AwarenessSystem.clearSight(world, AwarenessSystem.feet(attacker), AwarenessSystem.feet(target));
+        return AwarenessSystem.clearSight(world, HitImpulse.center(attacker), HitImpulse.center(target), attacker, target);
     }
 
     private void creditKill(Entity attacker, Entity victim) {
@@ -374,7 +383,10 @@ public class CombatSystem extends IteratingSystem implements ContactListener, En
             // A heavy swing can replace an ordinary attack before the next render tick.
             animation.restartQueuedAttack();
         }
-        lunge.driveStep(Physic.MAPPER.get(entity).getBody(), combat, animation, interval);
+        if (lunge.driveStep(Physic.MAPPER.get(entity).getBody(), combat, animation, interval)
+            && combat.getActiveAttack().knockback().speedPxS() > 0f) {
+            finishingLunges.add(combat.getSensor());
+        }
     }
 
     // Use persistent contacts, not beginContact: a target takes damage once but is
@@ -388,28 +400,24 @@ public class CombatSystem extends IteratingSystem implements ContactListener, En
     }
 
     private void pushFromMelee(Fixture sensor, Fixture target) {
-        if (!(sensor.getUserData() instanceof AttackSensor attack) || !usesFixedAttackPlayback(attack.animKey())
+        if (!(sensor.getUserData() instanceof AttackSensor attack) || attack.animKey() != AttackAnimKey.LUNGE
             || target.getUserData() != Hurtbox.INSTANCE
             || !(target.getBody().getUserData() instanceof Entity victim)) { return; }
         var actor = Actor.MAPPER.get(victim);
         var health = Health.MAPPER.get(victim);
         var body = target.getBody();
-        boolean twirl = attack.animKey() == AttackAnimKey.TWIRL;
         if (actor == null || actor.role() == Actor.Role.NPC || health == null || !health.isAlive()
-            || (twirl && actor.role() != Actor.Role.ENEMY)
             || body.getType() != BodyDef.BodyType.DynamicBody || meleePushes.containsKey(body)
             || isLunging(Combat.MAPPER.get(victim))
             || !clearOfCover(attack.attacker(), victim)) { return; }
 
         var drive = sensor.getBody().getLinearVelocity();
-        var direction = twirl
-            ? AwarenessSystem.feet(victim).sub(AwarenessSystem.feet(attack.attacker())).nor()
-            : new Vector2(drive).nor();
+        var direction = new Vector2(drive).nor();
         if (direction.isZero()) { return; }
         var velocity = body.getLinearVelocity();
         float baseline = velocity.dot(direction);
         float maxSpeed = 220f * GameConsts.UNIT_SCALE;
-        float carrySpeed = twirl ? maxSpeed : Math.min(maxSpeed, drive.len() * .85f);
+        float carrySpeed = Math.min(maxSpeed, drive.len() * .85f);
         if (carrySpeed <= 0f || baseline >= carrySpeed) { return; }
         body.setLinearVelocity(velocity.mulAdd(direction, carrySpeed - baseline));
         meleePushes.put(body, new MeleePush(direction, baseline, carrySpeed - baseline));
@@ -424,6 +432,44 @@ public class CombatSystem extends IteratingSystem implements ContactListener, En
             if (added > 0f) { body.setLinearVelocity(velocity.mulAdd(push.direction(), -Math.min(added, push.added()))); }
         });
         meleePushes.clear();
+        for (var sensor : finishingLunges) { queueLungeBurst(sensor); }
+        finishingLunges.clear();
+    }
+
+    // Box2D sensor contacts describe the start of this step. Sample the actual final polygon
+    // after integration, including targets that just entered it and excluding those that left.
+    private void queueLungeBurst(Fixture sensor) {
+        var attack = (AttackSensor) sensor.getUserData();
+        var polygon = (PolygonShape) sensor.getShape();
+        var origin = sensor.getBody().getPosition().cpy();
+        var vertices = new Vector2[polygon.getVertexCount()];
+        float minX = Float.POSITIVE_INFINITY, minY = Float.POSITIVE_INFINITY;
+        float maxX = Float.NEGATIVE_INFINITY, maxY = Float.NEGATIVE_INFINITY;
+        for (int i = 0; i < vertices.length; i++) {
+            var point = new Vector2();
+            polygon.getVertex(i, point);
+            point.set(sensor.getBody().getWorldPoint(point));
+            minX = Math.min(minX, point.x); minY = Math.min(minY, point.y);
+            maxX = Math.max(maxX, point.x); maxY = Math.max(maxY, point.y);
+            vertices[i] = point.sub(origin);
+        }
+        var overlap = new ConvexSweep(origin, Vector2.X, vertices, 0f);
+        var seen = new HashSet<Entity>();
+        world.QueryAABB(target -> {
+            var entity = hitTarget(attack, target);
+            if (entity != null && Health.MAPPER.has(entity) && !seen.contains(entity)
+                && acceptsSensor(sensor, target) && Float.isFinite(overlap.distance(target))) {
+                seen.add(entity);
+                pendingHits.add(new Hit(attack.attacker(), entity, attack.attackId(), attack.animKey(), attack.facing(), true));
+            }
+            return true;
+        }, minX, minY, maxX, maxY);
+    }
+
+    private static boolean acceptsSensor(Fixture sensor, Fixture target) {
+        var a = sensor.getFilterData(); var b = target.getFilterData();
+        if (a.groupIndex != 0 && a.groupIndex == b.groupIndex) { return a.groupIndex > 0; }
+        return (a.maskBits & b.categoryBits) != 0 && (b.maskBits & a.categoryBits) != 0;
     }
 
     private void updateActiveAttack(Entity entity, Combat combat, Animation2D animation, boolean alive, ActorAi ai) {
@@ -498,7 +544,10 @@ public class CombatSystem extends IteratingSystem implements ContactListener, En
         var combat = mountedCombat.get(entity);
         if (combat == null || !combat.isAttacking()) { return; }
         var sensor = combat.getSensor();
-        if (sensor != null) { sensor.getBody().destroyFixture(sensor); }
+        if (sensor != null) {
+            finishingLunges.remove(sensor);
+            sensor.getBody().destroyFixture(sensor);
+        }
         var physics = Physic.MAPPER.get(entity);
         if (physics != null && isLunging(combat)) { physics.getBody().setLinearVelocity(0f, 0f); }
         if (activeAnimKey(combat) == AttackAnimKey.TWIRL) {
@@ -520,16 +569,22 @@ public class CombatSystem extends IteratingSystem implements ContactListener, En
     }
 
     private void queueHit(Fixture sensor, Fixture target) {
-        if (!(sensor.getUserData() instanceof AttackSensor attack)
-            || !(target.getBody().getUserData() instanceof Entity entity) || entity == attack.attacker()) { return; }
-        boolean hurtbox = target.getUserData() == Hurtbox.INSTANCE;
-        if (!hurtbox) {
-            if (target.isSensor()) { return; }
+        if (!(sensor.getUserData() instanceof AttackSensor attack)) { return; }
+        var entity = hitTarget(attack, target);
+        if (entity != null) {
+            pendingHits.add(new Hit(attack.attacker(), entity, attack.attackId(), attack.animKey(), attack.facing(), false));
+        }
+    }
+
+    private static Entity hitTarget(AttackSensor attack, Fixture target) {
+        if (!(target.getBody().getUserData() instanceof Entity entity) || entity == attack.attacker()) { return null; }
+        if (target.getUserData() != Hurtbox.INSTANCE) {
+            if (target.isSensor()) { return null; }
             for (var fixture : target.getBody().getFixtureList()) {
-                if (fixture.getUserData() == Hurtbox.INSTANCE) { return; }
+                if (fixture.getUserData() == Hurtbox.INSTANCE) { return null; }
             }
         }
-        pendingHits.add(new Hit(attack.attacker(), entity, attack.attackId(), attack.animKey(), attack.facing()));
+        return entity;
     }
 
     @Override
@@ -561,6 +616,6 @@ public class CombatSystem extends IteratingSystem implements ContactListener, En
     }
 
     private record AttackSensor(Entity attacker, long attackId, AttackAnimKey animKey, Facing.Direction facing) { }
-    private record Hit(Entity attacker, Entity target, long attackId, AttackAnimKey animKey, Facing.Direction facing) { }
+    private record Hit(Entity attacker, Entity target, long attackId, AttackAnimKey animKey, Facing.Direction facing, boolean burst) { }
     private record MeleePush(Vector2 direction, float baseline, float added) { }
 }

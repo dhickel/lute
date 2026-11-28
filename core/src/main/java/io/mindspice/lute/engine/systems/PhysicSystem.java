@@ -15,12 +15,13 @@ public class PhysicSystem extends IteratingSystem implements EntityListener {
     private final World world;
     private final float interval;
     private final ArenaSystem arena;
-    private float accumulator;
+    private final ActorMotor motor = new ActorMotor();
+    private double accumulator;
     private long completedSteps;
     private final Array<Entity> dashing = new Array<>();
 
     long completedSteps() { return completedSteps; }
-    float pendingTime() { return accumulator; }
+    float pendingTime() { return (float) accumulator; }
 
 
     public PhysicSystem(World world, float interval) { this(world, interval, null); }
@@ -42,17 +43,19 @@ public class PhysicSystem extends IteratingSystem implements EntityListener {
         this.accumulator += deltaTime;
 
         var combat = getEngine().getSystem(CombatSystem.class);
-        long boostedPress = 0;
-        while (accumulator >= interval) {
-            accumulator -= interval;
-            super.update(deltaTime);
-            if (arena != null) { boostedPress = arena.beforeSprintStep(interval, boostedPress != 0); }
+        // A float frame delta can round just below N fixed ticks. Don't lose the Nth motor step
+        // to that rounding (or to repeated float subtraction in a long batch).
+        double rounding = Math.ulp(deltaTime) * .5d;
+        while (accumulator > 0d && accumulator + rounding >= interval) {
+            accumulator = Math.max(0d, accumulator - interval);
+            long boostedPress = arena == null ? 0 : arena.beforeSprintStep(interval);
+            super.update(interval);
             if (combat != null) { combat.beforeMeleePushStep(); }
             world.step(interval, 6, 2);
             for (var entity : dashing) {
                 var dash = Controller.MAPPER.get(entity).dash;
                 dash.step(interval);
-                if (!dash.active()) { getEngine().getSystem(PhysicMoveSystem.class).applyMovement(entity, 1f); }
+                if (!dash.active()) { Physic.MAPPER.get(entity).getBody().setLinearVelocity(0f, 0f); }
             }
             dashing.clear();
             if (combat != null) { combat.finishMeleePushStep(); }
@@ -65,7 +68,7 @@ public class PhysicSystem extends IteratingSystem implements EntityListener {
         }
         world.clearForces();
 
-        float alpha = accumulator / interval;
+        float alpha = (float) (accumulator / interval);
         getEntities().forEach(e -> interpolateEntity(e, alpha));
 
 //        for(int i = 0; i < getEntities().size(); ++i) {
@@ -111,6 +114,7 @@ public class PhysicSystem extends IteratingSystem implements EntityListener {
                 }
             }
         }
+        motor.step(entity, arena == null ? 1f : arena.walkMultiplier(entity), interval);
         if (combat != null) { combat.beforeFixedAttackStep(entity, interval); }
     }
 

@@ -260,15 +260,23 @@ public final class AwarenessSystem extends IteratingSystem {
     }
 
     static boolean clearSight(World world, Vector2 from, Vector2 to) {
+        return clearSight(world, from, to, null, null);
+    }
+
+    static boolean clearSight(World world, Vector2 from, Vector2 to, Entity source, Entity target) {
+        java.util.function.Predicate<Fixture> cover = fixture -> {
+            Object owner = fixture.getBody().getUserData();
+            return solidWorld(fixture) && (owner == null || (owner != source && owner != target));
+        };
         // Box2D ray casts ignore shapes containing the ray origin.
         boolean[] blocked = {false};
         world.QueryAABB(fixture -> {
-            blocked[0] = solidWorld(fixture) && fixture.testPoint(from);
+            blocked[0] = cover.test(fixture) && fixture.testPoint(from);
             return !blocked[0];
         }, from.x, from.y, from.x, from.y);
         if (blocked[0] || from.equals(to)) { return !blocked[0]; }
         world.rayCast((fixture, point, normal, fraction) -> {
-            if (!solidWorld(fixture)) { return -1f; }
+            if (!cover.test(fixture)) { return -1f; }
             blocked[0] = true;
             return 0f;
         }, from, to);

@@ -4,14 +4,14 @@ import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.*;
 
-/** Continuous collision in the arrow's coordinates: the tip starts at (0,0) and moves along +X. */
-final class ArrowTipSweep {
+/** A convex polygon in sweep-local coordinates, translating along +X (zero travel tests overlap). */
+final class ConvexSweep {
     private final Vector2 origin, direction;
     private final Vector2[] moving;
     private final float travel;
     private float enter, exit;
 
-    ArrowTipSweep(Vector2 origin, Vector2 direction, Vector2[] moving, float travel) {
+    ConvexSweep(Vector2 origin, Vector2 direction, Vector2[] moving, float travel) {
         this.origin = origin;
         this.direction = direction;
         this.travel = travel;

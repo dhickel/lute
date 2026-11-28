@@ -83,9 +83,11 @@ public record WeaponsData(String atlas, Map<String, WeaponData> weapons) {
         public record Stats(@JsonProperty(value = "damage", required = true) AttackDamage damage,
                             @JsonProperty(value = "cost", required = true) int cost,
                             @JsonProperty(value = "hit_frame", required = true) int hitFrame,
-                            @JsonProperty(value = "cooldown_seconds", required = true) float cooldownSeconds) {
+                            @JsonProperty(value = "cooldown_seconds", required = true) float cooldownSeconds,
+                            @JsonProperty(value = "knockback", required = true) Knockback knockback) {
             public Stats {
                 Objects.requireNonNull(damage, "damage");
+                Objects.requireNonNull(knockback, "knockback");
                 if (cost < 0 || hitFrame < 0) {
                     throw new IllegalArgumentException("Weapon cost and hit_frame must be nonnegative");
                 }

@@ -81,7 +81,8 @@ public final class DataLoaderTest {
               "bounds": {"type": "RECT", "x1": 0, "y1": 0, "x2": 8, "y2": 8,
                 "offset_up": {"x": 0, "y": 0}, "offset_down": {"x": 0, "y": 0},
                 "offset_left": {"x": 0, "y": 0}, "offset_right": {"x": 0, "y": 0}},
-              "stats": {"damage": 3, "cost": 0, "hit_frame": 0, "cooldown_seconds": 0.5},
+              "stats": {"damage": 3, "cost": 0, "hit_frame": 0, "cooldown_seconds": 0.5,
+                "knockback": {"speed_px_s": 0, "direction": "OUTWARD"}},
               "sounds": {"attack": "swing.wav", "hit": "hit.wav"},
               "collision_type": "MELEE"
             }
@@ -465,6 +466,9 @@ public final class DataLoaderTest {
             && secondary.bounds().equals(new Bounds(BoundsType.RECT, 6, 8, 31, 21,
                 new Offset(-5, 6), new Offset(6, -7), new Offset(-7, 8), new Offset(8, -9))),
             "Signed offsets and geometry bind by slot and facing");
+        check(primary.stats().knockback().equals(new Knockback(13.5f, Knockback.Direction.ASIDE))
+            && secondary.stats().knockback().equals(new Knockback(81, Knockback.Direction.OUTWARD)),
+            "Distinct knockback magnitudes and directions bind to their authored slots");
         var bow = definitions.requireWeapon("fixture_bow").attackStats();
         check(bow.primary().collisionType() == CollisionType.PROJECTILE && bow.primary().animation().animKey() == AttackAnimKey.SHOT
             && bow.secondary().collisionType() == CollisionType.MELEE && bow.secondary().animation().animKey() == AttackAnimKey.TWIRL,
@@ -542,9 +546,10 @@ public final class DataLoaderTest {
         rejects(() -> new AttackData(primary.animation(), primary.bounds(), primary.stats(), primary.sounds(), CollisionType.PROJECTILE),
             "slash marked projectile");
         var damage = primary.stats().damage();
-        rejects(() -> new Stats(damage, 0, -1, .25f), "negative hit frame");
-        rejects(() -> new Stats(damage, -1, 0, .25f), "negative cost");
-        String fields = "\"cost\":0,\"hit_frame\":0,\"cooldown_seconds\":0.25}";
+        rejects(() -> new Stats(damage, 0, -1, .25f, Knockback.NONE), "negative hit frame");
+        rejects(() -> new Stats(damage, -1, 0, .25f, Knockback.NONE), "negative cost");
+        String response = "\"knockback\":{\"speed_px_s\":0,\"direction\":\"OUTWARD\"}";
+        String fields = "\"cost\":0,\"hit_frame\":0,\"cooldown_seconds\":0.25," + response + "}";
         rejects(() -> DataLoader.mapper.readValue("{" + fields, Stats.class), "missing damage");
         for (String invalid : List.of("0", "-1", "null", "\"10\"", "[]", "{}", "{\"min\":1}", "{\"max\":1}",
             "{\"min\":null,\"max\":2}", "{\"min\":1,\"max\":null}", "{\"min\":5,\"max\":4}", "{\"min\":0,\"max\":1}",
@@ -552,7 +557,7 @@ public final class DataLoaderTest {
             rejects(() -> DataLoader.mapper.readValue("{\"damage\":" + invalid + "," + fields, Stats.class), "invalid damage: " + invalid);
         }
         for (float invalid : new float[]{0f, -.25f, Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY}) {
-            rejects(() -> new Stats(damage, 0, 0, invalid), "invalid cooldown: " + invalid);
+            rejects(() -> new Stats(damage, 0, 0, invalid, Knockback.NONE), "invalid cooldown: " + invalid);
         }
         rejects(() -> new AnimationData(0, "jab", 0, .125f), "zero speed");
         rejects(() -> new AnimationData(1, "jab", -1, .125f), "negative sound frame");
@@ -600,10 +605,25 @@ public final class DataLoaderTest {
         var attack = (ObjectNode) fixtureTree("data/weapons.json").at("/weapons/fixture_blade/attack_stats/primary");
         attack.remove("collision_type");
         rejects(() -> DataLoader.mapper.treeToValue(attack, AttackData.class), "missing JSON collision_type");
-        rejects(() -> DataLoader.mapper.readValue("{\"damage\":1,\"cost\":0,\"cooldown_seconds\":0.25}", Stats.class), "missing hit frame");
-        rejects(() -> DataLoader.mapper.readValue("{\"damage\":1,\"cost\":0,\"hit_frame\":null,\"cooldown_seconds\":0.25}", Stats.class), "null hit frame");
-        rejects(() -> DataLoader.mapper.readValue("{\"damage\":1,\"cost\":0,\"hit_frame\":2}", Stats.class), "missing cooldown");
-        rejects(() -> DataLoader.mapper.readValue("{\"damage\":1,\"cost\":0,\"hit_frame\":2,\"cooldown_seconds\":null}", Stats.class), "null cooldown");
+        var validStats = (ObjectNode) attack.required("stats");
+        for (var required : List.of("hit_frame", "cooldown_seconds", "knockback")) {
+            var stats = validStats.deepCopy();
+            stats.remove(required);
+            rejects(() -> DataLoader.mapper.treeToValue(stats, Stats.class), "missing " + required);
+            stats.putNull(required);
+            rejects(() -> DataLoader.mapper.treeToValue(stats, Stats.class), "null " + required);
+        }
+        for (var badSpeed : List.of("null", "-1", "1e50", "\"12\"", "true")) {
+            var stats = validStats.deepCopy();
+            ((ObjectNode) stats.required("knockback")).set("speed_px_s", DataLoader.mapper.readTree(badSpeed));
+            rejects(() -> DataLoader.mapper.treeToValue(stats, Stats.class), "invalid knockback speed: " + badSpeed);
+        }
+        for (var invalid : List.of("{}", "{\"direction\":\"ASIDE\"}", "{\"speed_px_s\":1}",
+            "{\"speed_px_s\":1,\"direction\":\"RAND\"}")) {
+            var stats = validStats.deepCopy();
+            stats.set("knockback", DataLoader.mapper.readTree(invalid));
+            rejects(() -> DataLoader.mapper.treeToValue(stats, Stats.class), "invalid knockback: " + invalid);
+        }
         rejects(() -> DataLoader.mapper.readValue("{\"speed\":1,\"anim_key\":\"jab\",\"frame_interval\":0.1}",
             AttackAnimation.class), "missing attack sound frame");
         var bounds = (ObjectNode) attack.required("bounds");

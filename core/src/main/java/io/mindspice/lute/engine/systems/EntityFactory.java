@@ -274,7 +274,7 @@ public class EntityFactory extends EntitySystem {
             data.stats().cooldownSeconds(), settings.animKey(), animation,
             sounds.hit().id(), bounds.type(), new CombatWeapon.Bounds(bounds.x1(), bounds.y1(), bounds.x2(), bounds.y2(),
                 bounds.offsetUp(), bounds.offsetDown(), bounds.offsetLeft(), bounds.offsetRight()),
-            data.collisionType());
+            data.collisionType(), data.stats().knockback());
         attack.validateGeometry(anchor);
         long minimum = (long) Math.max(attack.hitFrame(), animation.soundFrame()) + 1;
         if (attack.collisionType() == WeaponsData.WeaponData.CollisionType.PROJECTILE) {

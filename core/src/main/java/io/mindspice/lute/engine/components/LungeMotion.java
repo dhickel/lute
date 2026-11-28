@@ -32,23 +32,25 @@ public final class LungeMotion {
         return false;
     }
 
-    public void driveStep(Body body, Combat combat, Animation2D animation, float interval) {
+    /** Returns true only for the natural last step with a live sensor. */
+    public boolean driveStep(Body body, Combat combat, Animation2D animation, float interval) {
         if (!combat.isAttacking() || combat.getSensor() == null) {
             // A second tick in the same frame can inherit a contact impulse from the first.
             body.setLinearVelocity(0f, 0f);
-            return;
+            return false;
         }
         float frame = animation.getFrameDuration() / animation.getSpeed();
         float window = (float) animation.getPlaybackDuration() - combat.getActiveAttack().hitFrame() * frame;
         float from = Math.min(1f, elapsed / window);
         // The accelerated windup can cross the hit cue between ticks. Finish the drive
         // on the last live tick even when that leaves a fraction of the nominal window.
-        boolean lastLiveStep = animation.getAnimation().isAnimationFinished(animation.getStateTime() + interval * animation.getSpeed());
+        boolean lastLiveStep = animation.attackFinishesAfter(interval);
         float to = lastLiveStep ? 1f : Math.min(1f, (elapsed + interval) / window);
         // Integrate the easing over this tick so the full hitbox window covers the configured distance.
         float fraction = (to - from) * (1.4f - .4f * (from + to));
         float speed = DRIVE_DISTANCE * GameConsts.UNIT_SCALE * fraction / interval;
         body.setLinearVelocity(direction.x * speed, direction.y * speed);
         elapsed = to == 1f ? window : elapsed + interval;
+        return lastLiveStep;
     }
 }

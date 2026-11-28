@@ -1,5 +1,6 @@
 package io.mindspice.lute.engine.systems;
 
+import io.mindspice.lute.engine.data.json.Knockback;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.BodyDef;
@@ -9,6 +10,7 @@ import com.badlogic.gdx.physics.box2d.World;
 import io.mindspice.lute.engine.components.Facing;
 import io.mindspice.lute.engine.components.Health;
 import io.mindspice.lute.engine.components.Hurtbox;
+import io.mindspice.lute.engine.components.Physic;
 import io.mindspice.lute.engine.components.Transform;
 import io.mindspice.lute.engine.data.json.AttackDamage;
 import io.mindspice.lute.engine.data.json.CharacterBounds;
@@ -73,8 +75,14 @@ public final class ArrowFlightTest {
         world = new World(Vector2.Zero, true);
         try {
             var target = hurtbox(world, new Vector2(2f, -1.2f));
-            require(launch(TYPE, aim).finished(world, 6f) && oneHit(target),
-                "An arrow can still hit a target after crossing the aim point");
+            var body = Physic.MAPPER.get(target).getBody();
+            body.setType(BodyDef.BodyType.DynamicBody);
+            var arrow = new ArrowFlight(new Entity().add(new Facing(Facing.Direction.RIGHT)), TYPE,
+                new Vector2(), aim, new AttackDamage.Scalar(10), 1, new Knockback(115, Knockback.Direction.FORWARD));
+            require(arrow.finished(world, 6f) && oneHit(target), "An arrow can still hit a target after crossing the aim point");
+            require(body.getLinearVelocity().x > 0 && body.getLinearVelocity().y < 0
+                && Math.abs(body.getLinearVelocity().len() - 115 * GameConsts.UNIT_SCALE) < .001f,
+                "Arrow kick follows the descending impact segment, not the horizontal release facing");
         } finally { world.dispose(); }
     }
 
@@ -266,7 +274,7 @@ public final class ArrowFlightTest {
     }
 
     private static ArrowFlight launch(Projectile type, Vector2 aim) {
-        return new ArrowFlight(new Entity().add(new Facing(Facing.Direction.RIGHT)), type, new Vector2(), aim, new AttackDamage.Scalar(10), 1);
+        return new ArrowFlight(new Entity().add(new Facing(Facing.Direction.RIGHT)), type, new Vector2(), aim, new AttackDamage.Scalar(10), 1, Knockback.NONE);
     }
 
     private static boolean oneHit(Entity target) {
@@ -280,6 +288,7 @@ public final class ArrowFlightTest {
         bodyDef.position.set(position);
         var body = world.createBody(bodyDef);
         body.setUserData(target);
+        target.add(new Physic(body, position.cpy()));
         var shape = new CircleShape();
         try {
             shape.setRadius(.02f);
