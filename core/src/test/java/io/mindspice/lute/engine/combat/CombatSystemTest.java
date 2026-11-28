@@ -79,6 +79,9 @@ public final class CombatSystemTest {
         enemyBow(4f, false);
         enemyBow(4f, true);
         cardinalBowShots();
+        arrowOutlivesShooter(false);
+        arrowOutlivesShooter(true);
+        corpseSolidContacts();
         ArrowFlightTest.run();
         cooldownBetweenBowAndMelee();
         queuedLethalHitCancelsBowRelease();
@@ -602,10 +605,72 @@ public final class CombatSystemTest {
                 game.input(InputAction.ATTACK_PRIMARY, 0); game.update(.125f);
                 game.input(InputAction.ATTACK_PRIMARY, 1); game.update(.125f);
                 check(aim.isAiming() && game.animation().getFrameIndex() == 0, "Fresh press redraws during recovery at cooldown expiry");
-                game.input(InputAction.ATTACK_PRIMARY, 0); game.update(0);
-                game.engine.removeEntity(game.player); game.update(1);
-                damageWithin(2.5f, target, "Removing owner discards in-flight arrows");
             }
+        }
+    }
+
+    private static void arrowOutlivesShooter(boolean retire) {
+        try (var game = new Harness(1, 0, 0)) {
+            game.player.add(new Actor(Actor.Role.PLAYER, 0, 0));
+            var death = new DeathSystem(game.world);
+            game.engine.addSystem(death);
+            var shot = attack("bow", "shot", 1, 2, 1, BoundsType.RECT, CollisionType.PROJECTILE);
+            game.selectWeapon(new CombatWeapon.Weapon("bow", "ranged/bow", shot, shot));
+            game.player.add(new BowAim(4, 1));
+            var corpse = game.target(1, false).add(new Actor(Actor.Role.ENEMY, 0, 0));
+            Physic.MAPPER.get(corpse).getBody().setTransform(3, 1.3f, 0);
+            Health.MAPPER.get(corpse).damage(100);
+            var target = game.target(1, false).add(new Actor(Actor.Role.ENEMY, 0, 0));
+            Physic.MAPPER.get(target).getBody().setTransform(5, 1, 0);
+            Health.MAPPER.get(target).damage(99);
+            var kills = new ArrayList<Event.Player.KilledEnemy>();
+            game.events.subscribe(Event.Player.KilledEnemy.class, kills::add);
+            game.input(InputAction.ATTACK_PRIMARY, 1); game.update(0);
+            game.input(InputAction.ATTACK_PRIMARY, 0); game.update(0);
+            check(Health.MAPPER.get(target).isAlive(), "Arrow is still en route");
+            Health.MAPPER.get(game.player).damage(100);
+            var body = game.body();
+            body.applyLinearImpulse(new Vector2(-body.getMass(), 0), body.getWorldCenter(), true);
+            var atlas = new TextureAtlas();
+            atlas.addRegion(game.animation().regionKey("death", Facing.Direction.RIGHT), new DimensionTexture(16, 16),
+                0, 0, 16, 16);
+            var assets = new AssetService(FileHandle::new) {
+                @Override public <T> T get(Class<T> type, String id) { return type.cast(atlas); }
+            };
+            game.engine.addSystem(new AnimationSystem(assets));
+            try { death.update(0); }
+            finally { assets.dispose(); atlas.dispose(); }
+            game.engine.getSystem(PhysicMoveSystem.class).update(0);
+            game.engine.getSystem(PhysicSystem.class).update(STEP * 2);
+            check(game.animation().getType() == Animation2D.AnimationType.DEATH && body.isActive()
+                && body.getPosition().x < 0 && Move.MAPPER.get(game.player).getDirection().isZero(),
+                "Death preserves the lethal impulse but clears movement intent");
+            if (retire) {
+                game.engine.removeEntity(game.player);
+                // The player session's health can be live again after retirement. Registration still matters.
+                Health.MAPPER.get(game.player).restore();
+            }
+            game.combatSystem.update(1);
+            game.events.update(0);
+            check(!Health.MAPPER.get(target).isAlive() && kills.isEmpty(),
+                "An arrow passes through a corpse and can kill without awarding a dead or retired shooter");
+        }
+    }
+
+    private static void corpseSolidContacts() {
+        try (var game = new Harness(1, 0, 0)) {
+            game.player.add(new Actor(Actor.Role.PLAYER, 0, 0));
+            Health.MAPPER.get(game.player).damage(100);
+            var actor = game.target(1, false).add(new Actor(Actor.Role.ENEMY, 0, 0));
+            Physic.MAPPER.get(actor).getBody().setTransform(1.5f, .15f, 0);
+            var wall = game.target(1, false);
+            wall.remove(Health.class);
+            Physic.MAPPER.get(wall).getBody().setTransform(2f, .15f, 0);
+            var body = game.body();
+            body.setLinearVelocity(2f, 0);
+            for (int i = 0; i < 60; i++) { game.step(); }
+            check(body.getPosition().x > .6f && body.getPosition().x < .85f && body.getLinearVelocity().isZero(),
+                "A dead actor passes through a living actor but its feet stop at scenery");
         }
     }
 
@@ -923,7 +988,8 @@ public final class CombatSystemTest {
                         var kills = new ArrayList<Event.Player.KilledEnemy>();
                         game.events.subscribe(Event.Player.KilledEnemy.class, kills::add);
                         game.player.add(new Actor(source, 0, 0));
-                        var target = game.target(2, false).add(new Actor(victim, 0, 0));
+                        var target = game.target(2, false).add(new Actor(victim, .25f, .125f));
+                        var body = Physic.MAPPER.get(target).getBody();
                         if (projectile) {
                             var shot = attack("bow", "shot", 1, 2, 1, BoundsType.RECT, CollisionType.PROJECTILE);
                             game.selectWeapon(new CombatWeapon.Weapon("bow", "ranged/bow", shot, shot));
@@ -938,13 +1004,18 @@ public final class CombatSystemTest {
                             } else {
                                 game.attack(); game.step(); game.combatSystem.update(0);
                             }
-                            game.finish(); game.events.update(0);
+                            var feet = body.getWorldPoint(new Vector2(.25f, .125f)).cpy();
                             var health = Health.MAPPER.get(target);
                             check(health.getCurrent() < health.getMaximum() && health.isAlive() != lethal,
                                 "Real hit resolves before checking kill credit");
+                            check(kills.isEmpty(), "Kill credit remains queued");
+                            if (lethal) { body.setTransform(body.getPosition().cpy().add(1f, 1f), body.getAngle()); }
+                            game.finish(); game.events.update(0);
                             boolean credited = lethal && source == Actor.Role.PLAYER && victim == Actor.Role.ENEMY;
-                            check(kills.equals(credited ? List.of(new Event.Player.KilledEnemy(game.player, target)) : List.of()),
-                                "Only the player's lethal hit on an enemy gets credit: projectile=" + projectile);
+                            var expected = credited
+                                ? List.of(new Event.Player.KilledEnemy(game.player, target, feet.x, feet.y)) : List.of();
+                            check(kills.equals(expected),
+                                "Only the player's lethal hit on an enemy queues credit with the hit-time feet: projectile=" + projectile);
                         }
                         kills.clear();
                         game.engine.removeEntity(target); // corpse retirement

@@ -1,5 +1,7 @@
 package io.mindspice.lute.engine.systems;
 
+import com.badlogic.ashley.core.Component;
+import com.badlogic.ashley.core.ComponentMapper;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
 import com.badlogic.ashley.systems.IteratingSystem;
@@ -10,6 +12,7 @@ import io.mindspice.lute.engine.components.*;
 /** Runs after damage resolves and before the next physics step. Animation owns pose time. */
 public final class DeathSystem extends IteratingSystem {
     private static final double POSE_SECONDS = 5d;
+    private static final float CORPSE_DAMPING = 6f;
     private final World world;
 
     public DeathSystem(World world) {
@@ -63,16 +66,23 @@ public final class DeathSystem extends IteratingSystem {
         Move.MAPPER.get(entity).getDirection().setZero();
         var physics = Physic.MAPPER.get(entity);
         var body = physics.getBody();
-        body.setLinearVelocity(0f, 0f);
-        body.setAngularVelocity(0f);
-        body.setActive(false);
-        body.setTransform(x, y, body.getAngle());
+        // Stop driving the actor, not the body. Let incoming impulses settle against the world.
+        body.setLinearDamping(CORPSE_DAMPING);
         physics.getPrevPos().set(x, y);
         Transform.MAPPER.get(entity).getPosition().set(x, y);
         AnimationPlayer.MAPPER.get(entity).getAnimationFsm().changeState(AnimationState.DEATH);
         Animation2D.MAPPER.get(entity).setDeathSeconds(elapsed);
         // Publish the death frame immediately, even though the animation pass has already run.
         getEngine().getSystem(AnimationSystem.class).processEntity(entity, 0f);
+    }
+
+    static boolean isDeadActor(Entity entity) {
+        var health = Health.MAPPER.get(entity);
+        return Actor.MAPPER.has(entity) && health != null && !health.isAlive();
+    }
+
+    record LethalHitPosition(float x, float y) implements Component {
+        static final ComponentMapper<LethalHitPosition> MAPPER = ComponentMapper.getFor(LethalHitPosition.class);
     }
 
     static Corpse snapshot(Entity entity, double now) {
@@ -89,6 +99,8 @@ public final class DeathSystem extends IteratingSystem {
         health.damage(health.getCurrent());
         entity.remove(Controller.class); // Staged entity; this listener was never registered.
         Facing.MAPPER.get(entity).setDirection(corpse.facing());
+        var body = Physic.MAPPER.get(entity).getBody();
+        body.setTransform(corpse.x(), corpse.y(), body.getAngle());
         pose(entity, corpse.x(), corpse.y(), now - corpse.startedAt());
     }
 

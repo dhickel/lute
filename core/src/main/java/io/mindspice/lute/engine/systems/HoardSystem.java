@@ -203,7 +203,10 @@ public final class HoardSystem extends ArenaSystem {
     }
 
     @Override void enemyDied(TiledSystem tiled, Entity actor) {
-        if (actor.getComponent(ArenaGuard.class) != null) { drop(tiled, AwarenessSystem.feet(actor), WEAPON_BAG_KEY); }
+        if (actor.getComponent(ArenaGuard.class) == null) { return; }
+        var hit = DeathSystem.LethalHitPosition.MAPPER.get(actor);
+        var feet = hit == null ? AwarenessSystem.feet(actor) : new Vector2(hit.x(), hit.y());
+        drop(tiled, feet, WEAPON_BAG_KEY);
     }
 
     @Override void clearRun() { run = null; }
