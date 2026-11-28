@@ -24,12 +24,16 @@ public class ControllerSystem extends IteratingSystem implements EventEmitter {
         boolean alive = health == null || health.isAlive();
         if (aim != null && (!alive || loadout == null || aim.getWeapon() != loadout.getWeapon())) { aim.cancel(); }
         var combat = Combat.MAPPER.get(entity);
+        if (!alive || move == null || move.isRooted() || CombatSystem.isLunging(combat)) { controller.dash.cancel(); }
         if (listener.consumeInvalidation()) {
+            controller.dash.cancel();
             if (combat != null) { combat.consumeAttackRequest(); }
             if (aim != null) { aim.cancel(); }
             listener.getQueue().consumePreviousContext((action, state) -> {
                 if (action == InputAction.ATTACK_PRIMARY) {
                     if (state == 0 || state == 1) { controller.primaryEdge(state == 1); }
+                } else if (action == InputAction.DASH) {
+                    if (state == 0 || state == 1) { controller.dash.input(state == 1, null); }
                 } else { movement(controller, action, state); }
             });
             if (listener.consumeDetach()) { controller.resetInput(); }
@@ -40,7 +44,12 @@ public class ControllerSystem extends IteratingSystem implements EventEmitter {
             if (state != 0 && state != 1) { return; }
             boolean pressed = state == 1;
             var weapon = loadout == null ? null : loadout.getWeapon();
-            if (action == InputAction.ATTACK_PRIMARY) {
+            if (action == InputAction.DASH) {
+                var facing = Facing.MAPPER.get(entity);
+                boolean allowed = alive && move != null && !move.isRooted() && facing != null
+                    && !CombatSystem.isLunging(combat) && (aim == null || !aim.isAiming());
+                controller.dash.input(pressed, allowed ? facing.getDirection() : null);
+            } else if (action == InputAction.ATTACK_PRIMARY) {
                 boolean edge = controller.primaryEdge(pressed);
                 if (aim != null && weapon != null && weapon.primary().collisionType() == CollisionType.PROJECTILE) {
                     if (!edge || !alive) { return; }
@@ -69,6 +78,7 @@ public class ControllerSystem extends IteratingSystem implements EventEmitter {
             }
         });
         if (aim != null && aim.isAiming()) {
+            controller.dash.cancel();
             aim.steer(controller.getHeldDirection(), deltaTime);
             if (move != null) { move.getDirection().setZero(); }
         } else if (move != null) { move.getDirection().set(controller.getHeldDirection()); }

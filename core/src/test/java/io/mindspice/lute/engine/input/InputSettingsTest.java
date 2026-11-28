@@ -22,6 +22,7 @@ final class InputSettingsTest {
         equal(InputAction.ATTACK_SECONDARY, defaults.getKey(Input.Keys.SHIFT_LEFT), "left Shift default");
         equal(InputAction.ATTACK_SECONDARY, defaults.getKey(Input.Keys.SHIFT_RIGHT), "right Shift default");
         equal(InputAction.CYCLE_WEAPON, defaults.getKey(Input.Keys.R), "R cycles test weapons");
+        equal(InputAction.DASH, defaults.getKey(Input.Keys.Q), "Keyboard backpedal dash");
         equal(InputAction.TOGGLE_NIGHT, defaults.getKey(Input.Keys.N), "N toggles gameplay night");
         equal(null, defaults.getKey(Input.Keys.F3), "F3 is unbound");
         for (var control : GamepadControl.values()) {
@@ -33,6 +34,8 @@ final class InputSettingsTest {
         equal(InputAction.MOVE_UP, defaults.getGamepad(GamepadControl.DPAD_UP), "D-pad default");
         equal(InputAction.ATTACK_PRIMARY, defaults.getGamepad(GamepadControl.FACE_SOUTH), "south face default");
         equal(InputAction.ATTACK_SECONDARY, defaults.getGamepad(GamepadControl.FACE_WEST), "west face default");
+        equal(InputAction.DASH, defaults.getGamepad(GamepadControl.R1), "Right bumper backpedal dash");
+        equal(InputAction.SPRINT, defaults.getGamepad(GamepadControl.FACE_EAST), "East face sprint remains separate");
         equal(InputAction.CYCLE_ARENA_WEAPON, defaults.getGamepad(GamepadControl.FACE_NORTH), "north face cycles arena weapons");
         equal(InputAction.MOVE_LEFT, defaults.getGamepad(GamepadControl.LEFT_STICK_LEFT), "left stick default");
 

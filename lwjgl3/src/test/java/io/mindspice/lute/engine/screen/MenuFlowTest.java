@@ -99,10 +99,10 @@ public final class MenuFlowTest extends ApplicationAdapter {
             tap(ENTER);
             tap(DOWN); tap(ENTER); // Add Keyboard
             click(480, 358); // explicit Cancel, without capturing a key
-            tap(DOWN); tap(ENTER); tap(Q);
-            require(prefs.getString("key." + Q).equals("SPRINT"), "keyboard capture saves");
-            tap(ENTER); tap(ENTER); tap(E); // replace Q with E
-            require(prefs.getString("key." + Q).isEmpty() && prefs.getString("key." + E).equals("SPRINT"), "rebind replaces one slot");
+            tap(DOWN); tap(ENTER); tap(T);
+            require(prefs.getString("key." + T).equals("SPRINT"), "keyboard capture saves");
+            tap(ENTER); tap(ENTER); tap(E); // replace T with E
+            require(prefs.getString("key." + T).isEmpty() && prefs.getString("key." + E).equals("SPRINT"), "rebind replaces one slot");
             // On the same action capture an already-authored digital stick direction.
             tap(DOWN); tap(DOWN); tap(DOWN); tap(ENTER);
             GAME.render();

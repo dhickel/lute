@@ -9,6 +9,7 @@ import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.*;
 import com.badlogic.gdx.utils.Disposable;
+import io.mindspice.lute.engine.components.Controller;
 import io.mindspice.lute.engine.components.Health;
 import io.mindspice.lute.engine.components.Physic;
 import io.mindspice.lute.engine.components.Player;
@@ -217,6 +218,8 @@ public final class MapSensorSystem extends EntitySystem implements EntityListene
         var body = physic.getBody();
         var transform = Transform.MAPPER.get(player);
         var position = pixelPoint.cpy().scl(GameConsts.UNIT_SCALE).sub(transform.getSize().x / 2, transform.getSize().y / 2);
+        var controller = Controller.MAPPER.get(player);
+        if (controller != null) { controller.dash.cancel(); }
         body.setTransform(position, body.getAngle());
         body.setLinearVelocity(0, 0);
         body.setAngularVelocity(0);

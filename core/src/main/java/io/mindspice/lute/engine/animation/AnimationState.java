@@ -8,6 +8,7 @@ import io.mindspice.lute.engine.components.Animation2D;
 import io.mindspice.lute.engine.components.AnimationPlayer;
 import io.mindspice.lute.engine.components.Combat;
 import io.mindspice.lute.engine.components.BowAim;
+import io.mindspice.lute.engine.components.Controller;
 import io.mindspice.lute.engine.components.Move;
 
 public enum AnimationState implements State<Entity> {
@@ -79,7 +80,9 @@ public enum AnimationState implements State<Entity> {
 
     private static boolean moving(Entity entity) {
         var move = Move.MAPPER.get(entity);
-        return move != null && !move.isRooted() && !move.getDirection().isZero();
+        var controller = Controller.MAPPER.get(entity);
+        return move != null && !move.isRooted() && (!move.getDirection().isZero()
+            || (controller != null && controller.dash.active()));
     }
 
     private static void changeState(Entity entity, AnimationState state) {

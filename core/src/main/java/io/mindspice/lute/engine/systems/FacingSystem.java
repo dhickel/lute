@@ -7,6 +7,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Vector2;
 import io.mindspice.lute.engine.components.ActorAi;
 import io.mindspice.lute.engine.components.Combat;
+import io.mindspice.lute.engine.components.Controller;
 import io.mindspice.lute.engine.components.Facing;
 import io.mindspice.lute.engine.components.Move;
 
@@ -17,6 +18,8 @@ public class FacingSystem extends IteratingSystem {
 
     @Override
     protected void processEntity(Entity entity, float deltaTime) {
+        var controller = Controller.MAPPER.get(entity);
+        if (controller != null && controller.dash.active()) { return; }
         var combat = Combat.MAPPER.get(entity);
         if (combat != null && combat.isAttacking()) { return; }
         Move move = Move.MAPPER.get(entity);

@@ -38,6 +38,7 @@ public final class InputSystemTest {
         run("queue", InputSystemTest::queue);
         run("input map", InputSystemTest::inputMap);
         run("input settings", InputSettingsTest::run);
+        run("backpedal dash", DashTest::run);
         run("gamepad input", GamepadInputTest::run);
         run("device mapping isolation", InputSystemTest::deviceMappingIsolation);
         run("binding and propagation", InputSystemTest::bindingAndPropagation);

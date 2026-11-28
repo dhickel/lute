@@ -113,8 +113,9 @@ public abstract class ArenaSystem extends EntitySystem implements EventListener 
     long beforeSprintStep(float interval, boolean wasBoosted) {
         if (!isActive() || isGameOver()) { return 0; }
         var player = tiled.activePlayer();
-        if (!Health.MAPPER.get(player).isAlive() || !Controller.MAPPER.has(player)) { return 0; }
-        if (CombatSystem.isLunging(Combat.MAPPER.get(player))) {
+        var controller = Controller.MAPPER.get(player);
+        if (!Health.MAPPER.get(player).isAlive() || controller == null) { return 0; }
+        if (controller.dash.active() || CombatSystem.isLunging(Combat.MAPPER.get(player))) {
             clearSprintMomentum();
             return 0;
         }

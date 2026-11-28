@@ -197,8 +197,21 @@ public final class TestAreaTest extends ApplicationAdapter {
             GAME.getInputManager().updateGamepad();
             held[0] = true;
             GAME.getInputManager().updateGamepad();
-            Move.MAPPER.get(player).getDirection().set(1, 1);
             float dt = GameConsts.PHYSIC_INTERVAL;
+            var controller = Controller.MAPPER.get(player);
+            Facing.MAPPER.get(player).setDirection(Facing.Direction.RIGHT);
+            Gdx.input.getInputProcessor().keyDown(Input.Keys.Q);
+            engine.getSystem(ControllerSystem.class).update(dt);
+            Gdx.input.getInputProcessor().keyUp(Input.Keys.Q);
+            require(controller.dash.active(), "Keyboard dash is accepted while controller sprint is held");
+            Move.MAPPER.get(player).getDirection().set(1, 1);
+            engine.getSystem(PhysicMoveSystem.class).update(dt);
+            var body = Physic.MAPPER.get(player).getBody();
+            float x = body.getPosition().x;
+            stepPhysics(1);
+            require(body.getPosition().x < x && area.stamina() == 1d,
+                "Backpedal overrides sprint and does not spend stamina");
+            while (controller.dash.active()) { stepPhysics(1); }
             engine.getSystem(PhysicMoveSystem.class).update(dt);
             engine.getSystem(PhysicSystem.class).update(dt);
             require(area.stamina() < 1d, "Test Area controller sprint consumes stamina while moving");

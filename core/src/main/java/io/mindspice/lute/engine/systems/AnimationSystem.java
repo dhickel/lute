@@ -12,6 +12,7 @@ import io.mindspice.lute.engine.assets.AssetService;
 import io.mindspice.lute.engine.assets.CharacterAssets;
 import io.mindspice.lute.engine.components.Animation2D;
 import io.mindspice.lute.engine.components.BowAim;
+import io.mindspice.lute.engine.components.Controller;
 import io.mindspice.lute.engine.components.Combat;
 import io.mindspice.lute.engine.components.Facing;
 import io.mindspice.lute.engine.components.Graphic;
@@ -54,10 +55,18 @@ public class AnimationSystem extends IteratingSystem implements EventEmitter {
             if (turningAttack) { anim2d.setStateTime(previousTime); }
             else { deltaTime = 0f; }
         }
+        var mode = anim2d.getPlayMode();
+        var controller = Controller.MAPPER.get(entity);
+        if (anim2d.getType() == Animation2D.AnimationType.WALK && controller != null && controller.dash.active()) {
+            var physics = getEngine().getSystem(PhysicSystem.class);
+            float pending = physics == null ? 0f : physics.pendingTime();
+            deltaTime += 3f * controller.dash.activeTimeWithin(deltaTime, pending);
+            mode = Animation.PlayMode.LOOP_REVERSED;
+        }
         float stateTime = anim2d.advancePlayback(deltaTime, drawing);
 
         Animation<TextureRegion> animation = anim2d.getAnimation();
-        animation.setPlayMode(anim2d.getPlayMode());
+        animation.setPlayMode(mode);
 
         String soundId = drawing ? null : anim2d.consumeAttackSound();
         if (soundId != null) {

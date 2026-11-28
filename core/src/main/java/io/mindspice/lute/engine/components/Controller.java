@@ -18,10 +18,12 @@ public class Controller implements Component {
     private final List<String> weaponCycle;
     private final Vector2 heldDirection = new Vector2();
     private int primaryHolds;
+    public final Dash dash = new Dash();
 
     public Vector2 getHeldDirection() { return heldDirection; }
 
     public void resetInput() {
+        dash.resetInput();
         primaryHolds = 0;
         heldDirection.setZero();
     }
@@ -47,6 +49,7 @@ public class Controller implements Component {
     private Controller(List<String> weaponCycle, boolean arena) {
         this.weaponCycle = new ArrayList<>(weaponCycle);
         var actions = new ArrayList<>(List.of(
+            InputAction.DASH,
             InputAction.MOVE_UP,
             InputAction.MOVE_DOWN,
             InputAction.MOVE_LEFT,

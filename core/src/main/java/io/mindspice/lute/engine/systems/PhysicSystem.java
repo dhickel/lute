@@ -8,8 +8,8 @@ import com.badlogic.ashley.systems.IteratingSystem;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.World;
-import io.mindspice.lute.engine.components.Physic;
-import io.mindspice.lute.engine.components.Transform;
+import com.badlogic.gdx.utils.Array;
+import io.mindspice.lute.engine.components.*;
 
 public class PhysicSystem extends IteratingSystem implements EntityListener {
     private final World world;
@@ -17,8 +17,10 @@ public class PhysicSystem extends IteratingSystem implements EntityListener {
     private final ArenaSystem arena;
     private float accumulator;
     private long completedSteps;
+    private final Array<Entity> dashing = new Array<>();
 
     long completedSteps() { return completedSteps; }
+    float pendingTime() { return accumulator; }
 
 
     public PhysicSystem(World world, float interval) { this(world, interval, null); }
@@ -47,6 +49,12 @@ public class PhysicSystem extends IteratingSystem implements EntityListener {
             if (arena != null) { boostedPress = arena.beforeSprintStep(interval, boostedPress != 0); }
             if (combat != null) { combat.beforeMeleePushStep(); }
             world.step(interval, 6, 2);
+            for (var entity : dashing) {
+                var dash = Controller.MAPPER.get(entity).dash;
+                dash.step(interval);
+                if (!dash.active()) { getEngine().getSystem(PhysicMoveSystem.class).applyMovement(entity, 1f); }
+            }
+            dashing.clear();
             if (combat != null) { combat.finishMeleePushStep(); }
             completedSteps++;
             if (boostedPress != 0) { arena.finishSprintStep(interval, boostedPress); }
@@ -84,6 +92,26 @@ public class PhysicSystem extends IteratingSystem implements EntityListener {
         Physic physic = Physic.MAPPER.get(entity);
         physic.getPrevPos().set(physic.getBody().getPosition());
         var combat = getEngine().getSystem(CombatSystem.class);
+        var controller = Controller.MAPPER.get(entity);
+        if (controller != null) {
+            var dash = controller.dash;
+            if (dash.active()) {
+                var move = Move.MAPPER.get(entity);
+                var aim = BowAim.MAPPER.get(entity);
+                var health = Health.MAPPER.get(entity);
+                if (move == null || move.isRooted() || !physic.getBody().isActive()
+                    || (health != null && !health.isAlive()) || (aim != null && aim.isAiming())
+                    || CombatSystem.isLunging(Combat.MAPPER.get(entity))) {
+                    dash.cancel();
+                } else {
+                    float speed = dash.speedScale() * move.getMaxSpeed();
+                    var direction = dash.direction();
+                    physic.getBody().setLinearVelocity(speed * direction.x, speed * direction.y);
+                    dashing.add(entity);
+                }
+            }
+            if (!dash.active()) { dash.step(interval); }
+        }
         if (combat != null) { combat.beforeFixedAttackStep(entity, interval); }
     }
 

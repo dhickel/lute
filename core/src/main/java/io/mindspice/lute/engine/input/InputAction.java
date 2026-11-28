@@ -14,6 +14,7 @@ public enum InputAction {
     CYCLE_ARENA_WEAPON,
     TOGGLE_NIGHT,
     SPRINT,
+    DASH,
     SCROLL_UP,
     SCROLL_DOWN,
     GUI_UP,
