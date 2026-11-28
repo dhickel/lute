@@ -709,6 +709,27 @@ public final class HoardArenaTest extends ApplicationAdapter {
                 "player heavy lunge damages its target only once");
             require(!combat.isAttacking() && combat.getSensor() == null && playerBody.getLinearVelocity().isZero(),
                 "player lunge cleans up drive and sensor");
+
+            combat.tickCooldown(10f);
+            var input = Gdx.input.getInputProcessor();
+            playerBody.setTransform(-100, -100, 0);
+            bossBody.setTransform(-95, -95, 0);
+            var diagonalStart = playerBody.getPosition().cpy();
+            input.keyDown(Input.Keys.W);
+            input.keyDown(Input.Keys.D);
+            try {
+                combat.requestAttack(Combat.AttackSlot.SECONDARY);
+                engine.update(dt);
+                require(CombatSystem.isLunging(combat), "player commits while holding diagonal input");
+            } finally {
+                input.keyUp(Input.Keys.D);
+                input.keyUp(Input.Keys.W);
+            }
+            for (int i = 0; i < 120 && combat.isAttacking(); i++) { engine.update(dt); }
+            var diagonal = playerBody.getPosition().cpy().sub(diagonalStart).scl(1f / scale);
+            require(diagonal.x > 0 && Math.abs(diagonal.x - diagonal.y) < .01f
+                && Math.abs(diagonal.len() - 32f) < .01f,
+                "released input still commits a normalized 32-pixel diagonal: " + diagonal);
         } finally {
             engine.getSystem(CombatSystem.class).cancelCombat(player);
             engine.getSystem(LoadoutSystem.class).equipWeapon(player, originalWeapon);
@@ -740,7 +761,7 @@ public final class HoardArenaTest extends ApplicationAdapter {
         var input = Gdx.input.getInputProcessor();
         Body wall = null;
         try {
-            attack.tickCooldown(1f);
+            attack.tickCooldown(Loadout.MAPPER.get(boss).getWeapon().secondary().cooldownSeconds());
             ai.recover(0f);
             ai.forgetTarget();
             bossBody.setTransform(-100, -100, 0);

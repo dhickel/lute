@@ -284,7 +284,12 @@ public class CombatSystem extends IteratingSystem implements ContactListener, En
                         animation.holdOpeningPose(Math.max(0f, .28f - hitSeconds));
                     }
                 }
-                combat.beginAttack(requested, next, Facing.MAPPER.get(entity).getDirection());
+                var facing = Facing.MAPPER.get(entity).getDirection();
+                if (next.animKey() == AttackAnimKey.LUNGE) {
+                    var direction = Controller.MAPPER.has(entity) && move != null ? move.getDirection() : null;
+                    combat.getLungeMotion().commitDirection(facing, direction);
+                }
+                combat.beginAttack(requested, next, facing);
                 mountedCombat.put(entity, combat);
                 return;
             }
