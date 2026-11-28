@@ -134,6 +134,8 @@ public final class BehaviorGraphs {
 
         var inRange = DecisionNode.of("Player in melee range", List.of(primaryInRange));
         var ready = DecisionNode.of("Primary opportunity", List.of(attackDue(AttackSlot.PRIMARY, MELEE_DELAY)));
+
+
         ready.addEdgeNode(ActionNode.of("Attack", stopAndFace.andThen(ActorActions.attack(AttackSlot.PRIMARY))));
         inRange.addEdgeNode(ready);
         var planted = ActorDecisions.targetWithinPixels(24f);
