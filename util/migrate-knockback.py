@@ -5,12 +5,12 @@ from pathlib import Path
 catalog = Path(__file__).resolve().parents[1] / 'raw_assets/data/weapons.json'
 data = json.loads(catalog.read_text())
 melee = {
-    'basic_hammer': ((86, 'OUTWARD'), (320, 'OUTWARD')),
-    'black_hammer': ((86, 'OUTWARD'), (320, 'OUTWARD')),
-    'basic_axe': ((50, 'ASIDE'), (225, 'OUTWARD')),
-    'black_axe': ((50, 'ASIDE'), (225, 'OUTWARD')),
-    'basic_longsword': ((185, 'OUTWARD'), (0, 'OUTWARD')),
-    'advanced_longsword': ((185, 'OUTWARD'), (0, 'OUTWARD')),
+    'basic_hammer': ((103, 'OUTWARD'), (384, 'OUTWARD')),
+    'black_hammer': ((103, 'OUTWARD'), (384, 'OUTWARD')),
+    'basic_axe': ((60, 'ASIDE'), (270, 'OUTWARD')),
+    'black_axe': ((60, 'ASIDE'), (270, 'OUTWARD')),
+    'basic_longsword': ((222, 'OUTWARD'), (0, 'OUTWARD')),
+    'advanced_longsword': ((222, 'OUTWARD'), (0, 'OUTWARD')),
 }
 changed = False
 for weapon_id, weapon in data['weapons'].items():
@@ -22,7 +22,7 @@ for weapon_id, weapon in data['weapons'].items():
         if weapon_id in melee:
             speed, direction = melee[weapon_id][index]
         elif attack['animation']['anim_key'] == 'shot':
-            speed, direction = (210, 'FORWARD')
+            speed, direction = (252, 'FORWARD')
         attack['stats']['knockback'] = {'speed_px_s': speed, 'direction': direction}
         changed = True
 if changed:
