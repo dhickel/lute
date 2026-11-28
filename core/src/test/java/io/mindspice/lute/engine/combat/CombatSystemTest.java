@@ -850,7 +850,7 @@ public final class CombatSystemTest {
                     key + " builds its own triangle fixture");
                 game.update(.6f); // Multiple fixed ticks, including cleanup, before the next combat update.
                 check(Health.MAPPER.get(target).getCurrent() == 77, key + " deals its authored damage exactly once outside an arena");
-                near(key == AttackAnimKey.LUNGE ? 48 * GameConsts.UNIT_SCALE : 0, game.body().getPosition().x,
+                near(key == AttackAnimKey.LUNGE ? 32 * GameConsts.UNIT_SCALE : 0, game.body().getPosition().x,
                     key + " drive distance");
                 check(!game.combat().isAttacking() && game.combat().getSensor() == null && game.body().getLinearVelocity().isZero()
                     && Facing.MAPPER.get(game.player).getDirection() == Facing.Direction.RIGHT, key + " cleans up and restores facing");

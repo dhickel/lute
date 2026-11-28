@@ -5,7 +5,7 @@ import io.mindspice.lute.engine.singletons.GameConsts;
 
 /** Per-actor drive state for fixed-step lunge playback. */
 public final class LungeMotion {
-    private static final float DRIVE_DISTANCE = 48f;
+    private static final float DRIVE_DISTANCE = 32f;
     private long swing = -1;
     private float elapsed;
 

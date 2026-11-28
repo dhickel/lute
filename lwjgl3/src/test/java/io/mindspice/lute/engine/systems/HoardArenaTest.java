@@ -659,7 +659,7 @@ public final class HoardArenaTest extends ApplicationAdapter {
         verifyGuardSwing(boss, LungeTrial.COVER, dt);
         for (float frame : new float[]{dt / 2, dt, 2 * dt}) {
             float travel = verifyGuardSwing(boss, LungeTrial.FREE, frame);
-            require(Math.abs(travel - 48f) < .01f, "demo lunge travel at frame delta " + frame + ": " + travel);
+            require(Math.abs(travel - 32f) < .01f, "demo lunge travel at frame delta " + frame + ": " + travel);
         }
         verifyPlayerHammer(boss);
     }
@@ -701,7 +701,7 @@ public final class HoardArenaTest extends ApplicationAdapter {
             float playerStartX = playerBody.getPosition().x;
             for (int i = 0; i < 120 && combat.isAttacking(); i++) { engine.update(dt); }
             float travel = (playerBody.getPosition().x - playerStartX) / scale;
-            require(Math.abs(travel - 48f) < .01f, "player lunge travels 48 pixels: " + travel);
+            require(Math.abs(travel - 32f) < .01f, "player lunge travels 32 pixels: " + travel);
             float pushPixels = (bossBody.getPosition().x - startX) / scale;
             require(pushPixels > 2 && pushPixels < 60, "player lunge carries enemy a short distance: " + pushPixels);
             var feedback = HealthFeedback.MAPPER.get(boss);
@@ -761,8 +761,9 @@ public final class HoardArenaTest extends ApplicationAdapter {
             float playerY = playerBody.getPosition().y;
             float gap = switch (trial) {
                 case DODGE -> 76f;
-                case FINISH -> 106f;
-                default -> 58f;
+                case FINISH -> 90f;
+                case COVER -> 58f;
+                default -> 42f;
             };
             playerBody.setTransform(AwarenessSystem.feet(boss).x + gap * scale - playerActor.feetX(), playerY, 0);
             switch (trial) {
@@ -820,7 +821,7 @@ public final class HoardArenaTest extends ApplicationAdapter {
             require(Math.abs(lastWidth / firstWidth - 1.5f) < .001f, "final lunge tick scales the hitbox 1.5x");
             require(!attack.isAttacking() && attack.getSensor() == null && ai.recovering(), "fixture is gone in recovery");
             float travel = (bossBody.getPosition().x - start.x) / scale;
-            require(travel > 15f && travel <= 48.01f, "Dredge closes the gap within the lunge budget: " + travel);
+            require(travel > 15f && travel <= 32.01f, "Dredge closes the gap within the lunge budget: " + travel);
             if (trial == LungeTrial.COVER) {
                 require(hammerContact && AwarenessSystem.feet(boss).x < wall.getPosition().x && travel < 32f,
                     "thin wall stops the lunge and shields a player overlapping the hammer sensor");
