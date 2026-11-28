@@ -53,7 +53,7 @@ public class ControllerSystem extends IteratingSystem implements EventEmitter {
                 var facing = Facing.MAPPER.get(entity);
                 boolean allowed = alive && move != null && !move.isRooted() && facing != null
                     && !CombatSystem.isLunging(combat) && (aim == null || !aim.isAiming());
-                if (controller.dash.pressEdge(pressed) && allowed && !controller.dash.active()
+                if (controller.dash.pressEdge(pressed) && allowed
                     && (arena == null || arena.trySpendDashStamina(entity))) {
                     controller.dash.start(facing.getDirection());
                 }
