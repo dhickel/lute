@@ -49,7 +49,7 @@ public final class TestAreaTest extends ApplicationAdapter {
             }
             Files.delete(preferences);
         }
-        System.out.println("TestAreaTest: menu, Dredge duel, combat, pause, remount, cleanup and scored Hoard isolation passed");
+        System.out.println("TestAreaTest: menu, timed waves, combat, pause, remount, cleanup and scored Hoard isolation passed");
     }
 
     @Override public void create() {
@@ -81,21 +81,31 @@ public final class TestAreaTest extends ApplicationAdapter {
         var mountBodies = world.getBodyCount();
 
         var actors = engine.getEntitiesFor(Family.all(ActorAi.class).get());
-        var dredge = requireDredge(actors, tiled);
+        require(actors.size() == 0, "Test Area starts without a boss or early wave");
         require(area.stamina() == 1d, "Test Area starts with full stamina");
         var clock = engine.getSystem(WorldTimeSystem.class);
         double before = clock.getTotalInGameSeconds();
         clock.update(1f);
         require(clock.getTotalInGameSeconds() == before, "Test Area keeps arena daylight and freezes session time");
-        stepPhysics(ticksFor(31));
-        require(actors.size() == 1 && actors.first() == dredge, "no waves or extra enemies after 31 seconds");
-        require(area.statusText().equals("Test Area   Dredge Duel"), "duel HUD has no wave countdown");
+        int waveTicks = ticksFor(30);
+        stepPhysics(waveTicks - 1);
+        require(actors.size() == 0 && area.statusText().equals("Test Area   Next wave in 1s"),
+            "no enemies just before the 30-second wave");
         long steps = engine.getSystem(PhysicSystem.class).completedSteps();
         GAME.pause();
         for (int i = 0; i < 60; i++) { screens.render(1f / 30f); }
-        require(engine.getSystem(PhysicSystem.class).completedSteps() == steps && actors.size() == 1,
-            "pause freezes duel physics");
+        require(engine.getSystem(PhysicSystem.class).completedSteps() == steps && actors.size() == 0,
+            "pause freezes both physics and the wave countdown");
         GAME.resume();
+        stepPhysics(1);
+        requireWave(actors, tiled);
+        // Clear the first wave's fixtures from the zones without requiring AI updates.
+        for (var enemy : actors) { Physic.MAPPER.get(enemy).getBody().setActive(false); }
+        stepPhysics(waveTicks - 1);
+        require(actors.size() == 40, "no second wave before its 30-second deadline");
+        stepPhysics(1);
+        require(actors.size() == 80, "the second wave adds forty enemies without removing the first");
+        requireWave(actors, tiled);
 
         tiled.hideMap();
         require(!area.isActive() && actors.size() == 0 && world.getBodyCount() == 0 && engine.getEntities().size() == 0,
@@ -107,9 +117,9 @@ public final class TestAreaTest extends ApplicationAdapter {
         require(remountedPlayer != player
             && "basic_axe".equals(Loadout.MAPPER.get(remountedPlayer).getWeaponId()),
             "remount rebuilds the axe-equipped player");
-        var remountedDredge = requireDredge(actors, tiled);
-        require(area.isActive() && remountedDredge != dredge && area.stamina() == 1d && world.getBodyCount() == mountBodies,
-            "remount resets the duel and stamina without leaking bodies");
+        require(area.isActive() && actors.size() == 0 && area.stamina() == 1d && world.getBodyCount() == mountBodies
+            && area.statusText().equals("Test Area   Next wave in 30s"),
+            "remount resets the wave countdown and stamina without leaking bodies");
         verifyAxeSpin(remountedPlayer, "basic_axe", List.of(Facing.Direction.RIGHT, Facing.Direction.DOWN,
             Facing.Direction.LEFT, Facing.Direction.UP, Facing.Direction.RIGHT));
         verifyAxeSpin(remountedPlayer, "black_axe", List.of(Facing.Direction.UP, Facing.Direction.RIGHT,
@@ -123,7 +133,7 @@ public final class TestAreaTest extends ApplicationAdapter {
         require(area.statusText().equals("Test Area   Game Over") && scores.get().equals(initialScores),
             "Test Area death stays unscored and does not switch to Hoard results");
         int terminalActors = actors.size();
-        stepPhysics(ticksFor(16));
+        stepPhysics(ticksFor(31));
         require(actors.size() == terminalActors, "no additional enemies appear after death");
 
         screens.unloadScreen("GameScreen");
@@ -311,14 +321,23 @@ public final class TestAreaTest extends ApplicationAdapter {
         }
     }
 
-    private static Entity requireDredge(ImmutableArray<Entity> actors, TiledSystem tiled) {
-        require(actors.size() == 1, "the duel starts with exactly one actor opponent");
-        var dredge = actors.first();
-        var health = Health.MAPPER.get(dredge);
-        require(tiled.owns(dredge) && Actor.MAPPER.get(dredge).role() == Actor.Role.ENEMY
-            && "dredge".equals(Animation2D.MAPPER.get(dredge).getAtlasKey()), "the sole opponent is Dredge");
-        require(health.getCurrent() == 1_000 && health.getMaximum() == 1_000, "Dredge starts at 1,000/1,000 HP");
-        return dredge;
+    private static void requireWave(ImmutableArray<Entity> actors, TiledSystem tiled) {
+        int active = 0;
+        var zones = HoardSystem.waveAreas(tiled.getMapTriggers());
+        int[] counts = new int[zones.size()];
+        for (var enemy : actors) {
+            var body = Physic.MAPPER.get(enemy).getBody();
+            if (!body.isActive()) { continue; }
+            active++;
+            require(tiled.owns(enemy) && Actor.MAPPER.get(enemy).role() == Actor.Role.ENEMY
+                && "brainless_undead".equals(Animation2D.MAPPER.get(enemy).getAtlasKey()), "each spawn is a basic enemy");
+            var transform = Transform.MAPPER.get(enemy);
+            for (int i = 0; i < zones.size(); i++) {
+                if (zones.get(i).polygon().contains(transform.centerX(), transform.centerY())) { counts[i]++; }
+            }
+        }
+        require(active == 40, "forty enemies are active in the new wave");
+        for (int count : counts) { require(count == 10, "every zone receives ten enemies"); }
     }
 
     private static void tap(int key) {

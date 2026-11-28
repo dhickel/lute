@@ -105,6 +105,10 @@ public final class HoardSystem extends ArenaSystem {
         if (!"hoard_mode".equals(mapId)) { return null; }
         dredgePoint(triggers);
         healthArea(triggers);
+        return waveAreas(triggers);
+    }
+
+    static List<MapTriggers.SpawnArea> waveAreas(MapTriggers triggers) {
         var areas = new ArrayList<MapTriggers.SpawnArea>();
         for (int i = 1; i <= 4; i++) {
             var area = triggers.requireEnemyArea("SpawnArea" + i, HoardSpawnMarker.AGRO_WANDERING_HOARD);
