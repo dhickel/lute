@@ -705,7 +705,7 @@ public final class HoardArenaTest extends ApplicationAdapter {
         verifyGuardSwing(boss, LungeTrial.COVER, dt);
         for (float frame : new float[]{dt / 2, dt, 2 * dt}) {
             float travel = verifyGuardSwing(boss, LungeTrial.FREE, frame);
-            require(Math.abs(travel - 32f) < .01f, "demo lunge travel at frame delta " + frame + ": " + travel);
+            require(Math.abs(travel - 48f) < .01f, "demo lunge travel at frame delta " + frame + ": " + travel);
         }
         verifyPlayerHammer(boss);
     }
@@ -747,7 +747,7 @@ public final class HoardArenaTest extends ApplicationAdapter {
             float playerStartX = playerBody.getPosition().x;
             for (int i = 0; i < 120 && combat.isAttacking(); i++) { engine.update(dt); }
             float travel = (playerBody.getPosition().x - playerStartX) / scale;
-            require(Math.abs(travel - 32f) < .01f, "player lunge travels 32 pixels: " + travel);
+            require(Math.abs(travel - 48f) < .01f, "player lunge travels 48 pixels: " + travel);
             float pushPixels = (bossBody.getPosition().x - startX) / scale;
             require(pushPixels > 2 && pushPixels < 60, "player lunge carries enemy a short distance: " + pushPixels);
             var feedback = HealthFeedback.MAPPER.get(boss);
@@ -774,8 +774,8 @@ public final class HoardArenaTest extends ApplicationAdapter {
             for (int i = 0; i < 120 && combat.isAttacking(); i++) { engine.update(dt); }
             var diagonal = playerBody.getPosition().cpy().sub(diagonalStart).scl(1f / scale);
             require(diagonal.x > 0 && Math.abs(diagonal.x - diagonal.y) < .01f
-                && Math.abs(diagonal.len() - 32f) < .01f,
-                "released input still commits a normalized 32-pixel diagonal: " + diagonal);
+                && Math.abs(diagonal.len() - 48f) < .01f,
+                "released input still commits a normalized 48-pixel diagonal: " + diagonal);
         } finally {
             engine.getSystem(CombatSystem.class).cancelCombat(player);
             engine.getSystem(LoadoutSystem.class).equipWeapon(player, originalWeapon);
@@ -828,7 +828,7 @@ public final class HoardArenaTest extends ApplicationAdapter {
             float playerY = playerBody.getPosition().y;
             float gap = switch (trial) {
                 case DODGE -> 76f;
-                case OUT_OF_REACH -> 90f;
+                case OUT_OF_REACH -> 106f;
                 case COVER -> 58f;
                 default -> 42f;
             };
@@ -885,7 +885,7 @@ public final class HoardArenaTest extends ApplicationAdapter {
             require(startup == 10 && active == 12, "halved windup and unchanged active window: " + startup + "/" + active);
             require(!attack.isAttacking() && attack.getSensor() == null && ai.recovering(), "fixture is gone in recovery");
             float travel = (bossBody.getPosition().x - start.x) / scale;
-            require(travel > 15f && travel <= 32.01f, "Dredge closes the gap within the lunge budget: " + travel);
+            require(travel > 15f && travel <= 48.01f, "Dredge closes the gap within the lunge budget: " + travel);
             if (trial == LungeTrial.COVER) {
                 require(hammerContact && AwarenessSystem.feet(boss).x < wall.getPosition().x && travel < 32f,
                     "thin wall stops the lunge and shields a player overlapping the hammer sensor");
