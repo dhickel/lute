@@ -22,11 +22,22 @@ final class HitImpulse {
         };
     }
 
-    static void apply(Entity target, Knockback hit, Vector2 origin, Vector2 forward) {
+    // Before retirement, dying enemies and their final poses use the same physical hurtbox.
+    static boolean canKnockCorpse(Entity target, Knockback hit) {
+        var actor = Actor.MAPPER.get(target);
+        return hit.speedPxS() > 0f && actor != null && actor.role() == Actor.Role.ENEMY && hasDynamicBody(target);
+    }
+
+    private static boolean hasDynamicBody(Entity target) {
         var physics = Physic.MAPPER.get(target);
-        if (physics == null || hit.speedPxS() == 0) { return; }
+        if (physics == null) { return false; }
         var body = physics.getBody();
-        if (!body.isActive() || body.getType() != BodyDef.BodyType.DynamicBody) { return; }
+        return body.isActive() && body.getType() == BodyDef.BodyType.DynamicBody;
+    }
+
+    static void apply(Entity target, Knockback hit, Vector2 origin, Vector2 forward) {
+        if (hit.speedPxS() == 0 || !hasDynamicBody(target)) { return; }
+        var body = Physic.MAPPER.get(target).getBody();
         var outward = center(target).sub(origin);
         var direction = switch (hit.direction()) {
             case OUTWARD -> outward.isZero() ? forward : outward.nor();
@@ -37,6 +48,7 @@ final class HitImpulse {
         body.applyLinearImpulse(direction.x * impulse, direction.y * impulse,
             body.getWorldCenter().x, body.getWorldCenter().y, true);
         var move = Move.MAPPER.get(target);
-        if (move != null) { move.yieldToHit(direction); }
+        var health = Health.MAPPER.get(target);
+        if (move != null && (health == null || health.isAlive())) { move.yieldToHit(direction); }
     }
 }

@@ -6,6 +6,7 @@ import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
+import io.mindspice.lute.engine.components.Actor;
 import io.mindspice.lute.engine.components.Facing.Direction;
 import io.mindspice.lute.engine.components.Health;
 import io.mindspice.lute.engine.components.Physic;
@@ -26,8 +27,15 @@ final class HealthFeedback implements Component {
         int before = health.getCurrent();
         health.damage(damage.roll(MathUtils.random, scale));
         int taken = before - health.getCurrent();
+        if (taken <= 0) { return taken; }
+        var actor = Actor.MAPPER.get(target);
+        // Melee and arrows both land here, before the corpse can move.
+        if (!health.isAlive() && actor != null && actor.role() == Actor.Role.ENEMY) {
+            var feet = AwarenessSystem.feet(target);
+            target.add(new DeathSystem.LethalHitPosition(feet.x, feet.y));
+        }
         var transform = Transform.MAPPER.get(target);
-        if (taken <= 0 || transform == null) { return taken; }
+        if (transform == null) { return taken; }
         add(target, taken, health.remainingRatio(), facing, transform.getPosition(), transform.getSize());
         return taken;
     }

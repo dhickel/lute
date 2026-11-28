@@ -33,6 +33,7 @@ import io.mindspice.lute.engine.assets.MapAssets;
 import io.mindspice.lute.engine.tiled.MapTriggers;
 import io.mindspice.lute.engine.components.*;
 import io.mindspice.lute.engine.data.json.ActorsData;
+import io.mindspice.lute.engine.data.json.AttackDamage;
 import io.mindspice.lute.engine.data.json.AttackAnimKey;
 import io.mindspice.lute.engine.data.json.GameData;
 import io.mindspice.lute.engine.data.json.ObjectData;
@@ -212,7 +213,7 @@ public final class HoardArenaTest extends ApplicationAdapter {
         var bus = engine.getSystem(EventSystem.class);
         var priorRun = hoard.run();
         var priorEnemy = enemies.first();
-        bus.emitEvent(new Event.Player.KilledEnemy(player(), priorEnemy)); // delayed until after named reentry
+        bus.emitEvent(killEvent(player(), priorEnemy)); // delayed until after named reentry
         verifyAssetPreflight(tiled, hoard); // Leaves for the ordinary map with a broken Hoard-only asset.
         require(hoard.run() == null && !enemies.contains(priorEnemy, true)
             && Health.MAPPER.get(player()).getMaximum() == GAME.getGameData().playerData().maxHealth(), "normal map and HP restored");
@@ -294,7 +295,7 @@ public final class HoardArenaTest extends ApplicationAdapter {
             hoard.bind(tiled, HoardSystem.arena("hoard_mode", tiled.getMapTriggers()), random);
             var run = hoard.run();
             var bus = engine.getSystem(EventSystem.class);
-            bus.emitEvent(new Event.Player.KilledEnemy(player(), authored));
+            bus.emitEvent(killEvent(player(), authored));
             bus.update(0);
             require(run.kills() == 1 && run.score() == 11, "authored Bone Soldier earns its round-scaled roster bounty");
             require(random.dropRolls == 1 && pickups.size() == 1 && pickups.first().getComponent(Pickup.class).rule().amount() == 50,
@@ -514,10 +515,11 @@ public final class HoardArenaTest extends ApplicationAdapter {
                     if (firstOfType && !key.equals("dredge")) { verifyRosterAttack(enemy, key); }
                     var run = hoard.run();
                     long prior = run.score();
-                    bus.emitEvent(new Event.Player.KilledEnemy(player(), enemy));
+                    bus.emitEvent(killEvent(player(), enemy));
                     bus.update(0f);
                     require(run.score() - prior == Math.round(points * (100 + 5 * round) / 100.0),
                         "round-scaled bounty for enemy type " + key);
+                    if (firstOfType && key.equals("dredge")) { verifyDredgeBag(enemy); }
                 }
             }
             require(bosses == (round % 5 == 0 ? 1 : 0), "one Dredge every fifth round only");
@@ -529,6 +531,24 @@ public final class HoardArenaTest extends ApplicationAdapter {
             hoard.run().advance(120);
         }
         require(observed.size() == 9, "all eight non-Dredges and Dredge appeared: " + observed);
+    }
+
+    private static void verifyDredgeBag(Entity boss) {
+        var engine = GAME.getEngine();
+        var pickups = engine.getEntitiesFor(Family.all(Pickup.class).get());
+        int before = pickups.size();
+        var health = Health.MAPPER.get(boss);
+        var feet = AwarenessSystem.feet(boss).cpy();
+        HealthFeedback.land(boss, health, new AttackDamage.Range(health.getCurrent(), health.getCurrent()), 1,
+            Facing.Direction.RIGHT);
+        var body = Physic.MAPPER.get(boss).getBody();
+        body.setTransform(body.getPosition().cpy().add(1f, 0f), body.getAngle());
+        engine.getSystem(DeathSystem.class).beginContactDeath(boss);
+        require(pickups.size() == before + 1, "Dredge death drops one bag without waiting for kill credit");
+        var bag = pickups.get(before);
+        require(bag.getComponent(Pickup.class).rule().type() == ObjectData.Kind.WEAPON_BAG
+            && Physic.MAPPER.get(bag).getBody().getPosition().epsilonEquals(feet, .0001f),
+            "Dredge's bag uses feet at the lethal hit, not the later death pose");
     }
 
     private void verifyAuthoredMoveSpeed(Entity enemy, String key) {
@@ -1299,11 +1319,12 @@ public final class HoardArenaTest extends ApplicationAdapter {
         }
         var bus = engine.getSystem(EventSystem.class);
         var pickups = engine.getEntitiesFor(Family.all(Pickup.class).get());
-        bus.emitEvent(new Event.Player.KilledEnemy(player(), enemies.get(start)));
+        bus.emitEvent(killEvent(player(), enemies.get(start)));
         bus.update(0);
         require(pickups.size() == 0, "one nonwinning 10% roll produces no pickup");
         var victim = enemies.get(start + 2);
-        bus.emitEvent(new Event.Player.KilledEnemy(player(), victim));
+        var hitFeet = killAndMoveCorpse(hoard, victim);
+        require(hoard.run().kills() == 1 && pickups.size() == 0, "score and health drop still wait for the queue");
         bus.update(0);
         require(hoard.run().kills() == 2 && hoard.run().score() == 10, "both starter types earn the same XP across spawn areas");
         require(pickups.size() == 1 && pickups.first().getComponent(Pickup.class).rule().amount() == 50,
@@ -1312,9 +1333,7 @@ public final class HoardArenaTest extends ApplicationAdapter {
         var actor = Actor.MAPPER.get(player());
         var position = body.getPosition().cpy();
         var drop = Physic.MAPPER.get(pickups.first()).getBody().getPosition().cpy();
-        var victimActor = Actor.MAPPER.get(victim);
-        require(drop.epsilonEquals(Physic.MAPPER.get(victim).getBody().getWorldPoint(
-            new com.badlogic.gdx.math.Vector2(victimActor.feetX(), victimActor.feetY())), .0001f), "kill drop at victim feet");
+        require(drop.epsilonEquals(hitFeet, .0001f), "kill drop at lethal-hit feet despite corpse drift");
         Health.MAPPER.get(player()).damage(60);
         body.setTransform(drop.x - actor.feetX(), drop.y - actor.feetY(), 0);
         body.setAwake(true);
@@ -1323,7 +1342,51 @@ public final class HoardArenaTest extends ApplicationAdapter {
         require(pickups.size() == 0 && Health.MAPPER.get(player()).getCurrent() == 990, "small pack heals exactly 50 on contact");
         requireHealMarker(player(), 50);
         body.setTransform(position, 0);
-        return victim;
+        return enemies.get(start + 5);
+    }
+
+    private Vector2 killAndMoveCorpse(HoardSystem hoard, Entity victim) {
+        var engine = GAME.getEngine();
+        var physics = engine.getSystem(PhysicSystem.class);
+        var awareness = engine.getSystem(AwarenessSystem.class);
+        var player = player();
+        var playerBody = Physic.MAPPER.get(player).getBody();
+        var playerPosition = playerBody.getPosition().cpy();
+        var victimBody = Physic.MAPPER.get(victim).getBody();
+        var health = Health.MAPPER.get(victim);
+        var attack = Combat.MAPPER.get(player);
+        awareness.setProcessing(false);
+        physics.setProcessing(false);
+        try {
+            // Arm a real sword hit away from map contacts and let physics resolve it without draining events.
+            playerBody.setTransform(-20, -20, 0);
+            victimBody.setTransform(-19.15f, -20, 0);
+            Loadout.MAPPER.get(player).setWeapon("basic_sword");
+            Facing.MAPPER.get(player).setDirection(Facing.Direction.RIGHT);
+            health.damage(health.getCurrent() - 1);
+            attack.requestAttack(Combat.AttackSlot.PRIMARY);
+            for (int i = 0; i < 60 && attack.getSensor() == null; i++) { engine.update(1f / 60); }
+            require(attack.getSensor() != null && health.isAlive(), "sword ready for lethal contact");
+            var world = victimBody.getWorld();
+            world.step(GameConsts.PHYSIC_INTERVAL, 6, 2);
+            hoard.afterPhysicsStep(0f); // Resolve the hit without aging the round used by the next test.
+            require(!health.isAlive() && victimBody.isActive(), "lethal contact leaves an active corpse");
+            var feet = AwarenessSystem.feet(victim).cpy();
+            victimBody.applyLinearImpulse(new Vector2(4 * victimBody.getMass(), 0), victimBody.getWorldCenter(), true);
+            for (int i = 0; i < 4; i++) { world.step(GameConsts.PHYSIC_INTERVAL, 6, 2); }
+            require(AwarenessSystem.feet(victim).dst(feet) > .05f, "corpse moved before the kill event drained");
+            return feet;
+        } finally {
+            engine.getSystem(CombatSystem.class).cancelCombat(player);
+            playerBody.setTransform(playerPosition, 0);
+            physics.setProcessing(true);
+            awareness.setProcessing(true);
+        }
+    }
+
+    private static Event.Player.KilledEnemy killEvent(Entity player, Entity victim) {
+        var feet = AwarenessSystem.feet(victim);
+        return new Event.Player.KilledEnemy(player, victim, feet.x, feet.y);
     }
 
     private static void requireHealMarker(Entity player, int amount) {
@@ -1367,7 +1430,7 @@ public final class HoardArenaTest extends ApplicationAdapter {
         require(!health.isAlive() && run.isGameOver() && run.round() == 1 && run.remainingSeconds() == 1
             && enemies.size() == waveSize, "lethal sword contact beats the same tick's heal and opening batch");
         require(Animation2D.MAPPER.get(player).getType() == Animation2D.AnimationType.DEATH
-            && !Physic.MAPPER.get(player).getBody().isActive(), "death is visible without another frame");
+            && Physic.MAPPER.get(player).getBody().isActive(), "death is visible without unregistering the body");
     }
 
     private void verifyBaselineWalk(TiledSystem tiled, HoardSystem hoard) {
@@ -1712,14 +1775,14 @@ public final class HoardArenaTest extends ApplicationAdapter {
         var victim = enemies.get(waveSize - 1);
         var victimHealth = Health.MAPPER.get(victim);
         victimHealth.damage(victimHealth.getCurrent());
-        bus.emitEvent(new Event.Player.KilledEnemy(corpse, victim));
+        bus.emitEvent(killEvent(corpse, victim));
         health.damage(health.getCurrent());
         engine.getSystem(DeathSystem.class).update(0f);
         String finalHud = "Game Over   Score " + score + "   Round 2   Alive 239s";
         require(hoard.run() == run && run.isGameOver() && GameplayHud.statusText(720, run).equals(finalHud),
             "final score on the lethal frame, without a physics tick or event drain");
         require(pose.getType() == Animation2D.AnimationType.DEATH && pose.getFrameIndex() == 0
-            && !Physic.MAPPER.get(corpse).getBody().isActive() && !Controller.MAPPER.has(corpse), "normal death presentation");
+            && Physic.MAPPER.get(corpse).getBody().isActive() && !Controller.MAPPER.has(corpse), "normal death presentation");
         engine.update(0f); // Deliver queued credit while the victim still belongs to this runtime.
         engine.getSystem(PhysicSystem.class).update(360.05f);
         require(enemies.size() == waveSize && !health.isAlive() && GameplayHud.statusText(720, run).equals(finalHud),

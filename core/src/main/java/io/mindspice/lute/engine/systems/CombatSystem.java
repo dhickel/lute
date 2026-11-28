@@ -112,9 +112,8 @@ public class CombatSystem extends IteratingSystem implements ContactListener, En
         // Removing the system must not leave active attack fixtures behind.
         for (var entity : getEntities()) { cancelCombat(entity); }
         world.setContactListener(null);
-        arrows.clear();
         engine.removeEntityListener(this);
-        pendingHits.clear();
+        clearMap();
         var marked = engine.getEntitiesFor(HealthFeedback.FAMILY);
         for (int i = marked.size() - 1; i >= 0; i--) { marked.get(i).remove(HealthFeedback.class); }
         super.removedFromEngine(engine);
@@ -136,9 +135,14 @@ public class CombatSystem extends IteratingSystem implements ContactListener, En
         arrows.removeIf(arrow -> {
             if (!arrow.finished(world, deltaTime)) { return false; }
             var victim = arrow.damagedVictim;
-            if (victim != null) {
-                if (!Health.MAPPER.get(victim).isAlive()) { creditKill(arrow.owner, victim); }
-                else if (awareness != null) { awareness.retaliateAfterArrow(victim, arrow.owner); }
+            // Flight and damage do not depend on the shooter. Attribution and retaliation do.
+            var owner = arrow.owner;
+            if (victim != null && getEngine().getEntities().contains(owner, true)) {
+                var health = Health.MAPPER.get(owner);
+                if (health == null || health.isAlive()) {
+                    if (!Health.MAPPER.get(victim).isAlive()) { creditKill(owner, victim); }
+                    else if (awareness != null) { awareness.retaliateAfterArrow(victim, owner); }
+                }
             }
             return true;
         });
@@ -181,14 +185,22 @@ public class CombatSystem extends IteratingSystem implements ContactListener, En
             var attackerHealth = Health.MAPPER.get(hit.attacker());
             if ((attackerHealth == null || attackerHealth.isAlive())
                 && combat != null && combat.isAttacking() && combat.getAttackId() == hit.attackId()
-                && health != null && health.isAlive() && clearOfLungeCover(hit)) {
-                if (!hit.burst() && !combat.markHit(hit.target())) { continue; }
+                && health != null) {
                 var knockback = combat.getActiveAttack().knockback();
-                if ((hit.burst() || hit.animKey() != AttackAnimKey.LUNGE) && knockback.speedPxS() > 0
-                    && Physic.MAPPER.has(hit.target()) && clearOfCover(hit.attacker(), hit.target())) {
+                boolean alive = health.isAlive();
+                boolean impulse = (hit.burst() || hit.animKey() != AttackAnimKey.LUNGE) && knockback.speedPxS() > 0f
+                    && Physic.MAPPER.has(hit.target());
+                if (!alive && (!impulse || !HitImpulse.canKnockCorpse(hit.target(), knockback))) { continue; }
+                boolean lungeAgainstActor = hit.animKey() == AttackAnimKey.LUNGE && Actor.MAPPER.has(hit.target());
+                boolean blocked = (impulse || lungeAgainstActor) && !clearOfCover(hit.attacker(), hit.target());
+                // Blocked live ordinary hits still do damage, but a blocked corpse contact is not a hit.
+                if (blocked && (!alive || lungeAgainstActor)) { continue; }
+                if (!hit.burst() && !combat.markHit(hit.target())) { continue; }
+                if (impulse && !blocked) {
                     HitImpulse.apply(hit.target(), knockback, HitImpulse.center(hit.attacker()), HitImpulse.forward(hit.facing()));
                 }
-                if (hit.burst()) { continue; } // The terminal overlap is independent of damage contacts.
+                // The terminal overlap is independent of damage contacts. Corpses take impulse only.
+                if (hit.burst() || !alive) { continue; }
                 int damage = HealthFeedback.land(hit.target(), health, combat.getActiveAttack().damage(), 1f,
                     hit.facing());
                 if (!health.isAlive()) {
@@ -204,10 +216,6 @@ public class CombatSystem extends IteratingSystem implements ContactListener, En
         return killed;
     }
 
-    private boolean clearOfLungeCover(Hit hit) {
-        return hit.animKey() != AttackAnimKey.LUNGE || !Actor.MAPPER.has(hit.target()) || clearOfCover(hit.attacker(), hit.target());
-    }
-
     private boolean clearOfCover(Entity attacker, Entity target) {
         return AwarenessSystem.clearSight(world, HitImpulse.center(attacker), HitImpulse.center(target), attacker, target);
     }
@@ -216,7 +224,8 @@ public class CombatSystem extends IteratingSystem implements ContactListener, En
         var source = Actor.MAPPER.get(attacker);
         var target = Actor.MAPPER.get(victim);
         if (source != null && source.role() == Actor.Role.PLAYER && target != null && target.role() == Actor.Role.ENEMY) {
-            eventEmitter.accept(new Event.Player.KilledEnemy(attacker, victim));
+            var position = DeathSystem.LethalHitPosition.MAPPER.get(victim);
+            eventEmitter.accept(new Event.Player.KilledEnemy(attacker, victim, position.x(), position.y()));
         }
     }
 
@@ -549,7 +558,10 @@ public class CombatSystem extends IteratingSystem implements ContactListener, En
             sensor.getBody().destroyFixture(sensor);
         }
         var physics = Physic.MAPPER.get(entity);
-        if (physics != null && isLunging(combat)) { physics.getBody().setLinearVelocity(0f, 0f); }
+        var health = Health.MAPPER.get(entity);
+        if (physics != null && isLunging(combat) && (health == null || health.isAlive())) {
+            physics.getBody().setLinearVelocity(0f, 0f);
+        }
         if (activeAnimKey(combat) == AttackAnimKey.TWIRL) {
             var facing = Facing.MAPPER.get(entity);
             if (facing != null) { facing.setDirection(combat.getAttackFacing()); }
@@ -592,20 +604,34 @@ public class CombatSystem extends IteratingSystem implements ContactListener, En
         var sensors = getEngine() == null ? null : getEngine().getSystem(MapSensorSystem.class);
         if (sensors != null) { sensors.contact(contact.getFixtureA(), contact.getFixtureB(), false); }
     }
-    @Override public void preSolve(Contact contact, Manifold oldManifold) { }
+    @Override
+    public void preSolve(Contact contact, Manifold oldManifold) {
+        // Corpses still collide with terrain and have hurtbox contacts, but don't obstruct actors.
+        if (contact.getFixtureA().getBody().getUserData() instanceof Entity a
+            && contact.getFixtureB().getBody().getUserData() instanceof Entity b
+            && Actor.MAPPER.has(a) && Actor.MAPPER.has(b)
+            && (DeathSystem.isDeadActor(a) || DeathSystem.isDeadActor(b))) {
+            contact.setEnabled(false);
+        }
+    }
     @Override public void postSolve(Contact contact, ContactImpulse impulse) { }
     @Override public void entityAdded(Entity entity) { }
 
     @Override
     public void entityRemoved(Entity entity) {
         cancelCombat(entity);
+        pendingHits.removeIf(hit -> hit.target() == entity);
+    }
+
+    void clearMap() {
+        arrows.clear();
+        pendingHits.clear();
     }
 
     void cancelCombat(Entity entity) {
         var ai = ActorAi.MAPPER.get(entity);
         if (ai != null) { ai.clearOpportunity(); ai.recover(0f); }
-        arrows.removeIf(arrow -> arrow.owner == entity);
-        pendingHits.removeIf(hit -> hit.attacker() == entity || hit.target() == entity);
+        pendingHits.removeIf(hit -> hit.attacker() == entity);
         var aim = BowAim.MAPPER.get(entity);
         if (aim != null) { aim.cancel(); }
         var combat = Combat.MAPPER.get(entity);

@@ -26,6 +26,7 @@ public sealed interface Event {
 
     sealed interface Player extends Event {
         record Moved() implements Player { }
-        record KilledEnemy(Entity player, Entity enemy) implements Player { }
+        // World-space feet at the lethal hit, not the corpse's position at event delivery.
+        record KilledEnemy(Entity player, Entity enemy, float feetX, float feetY) implements Player { }
     }
 }

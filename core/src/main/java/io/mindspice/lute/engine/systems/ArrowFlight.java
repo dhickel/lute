@@ -213,7 +213,9 @@ final class ArrowFlight {
                 if (body.getUserData() == owner) { return true; }
                 if (body.getUserData() instanceof Entity entity) {
                     var health = Health.MAPPER.get(entity);
-                    if (health != null && !health.isAlive()) { return true; }
+                    if (health != null && !health.isAlive() && !HitImpulse.canKnockCorpse(entity, knockback)) {
+                        return true;
+                    }
                 }
                 if (fixture.getUserData() != Hurtbox.INSTANCE) {
                     if (fixture.isSensor()) { return true; }
@@ -233,9 +235,9 @@ final class ArrowFlight {
         world.QueryAABB(nearest, Math.min(tip.x, next.x) - collisionPad, Math.min(tip.y, next.y) - collisionPad,
             Math.max(tip.x, next.x) + collisionPad, Math.max(tip.y, next.y) + collisionPad);
         var health = nearest.target == null ? null : Health.MAPPER.get(nearest.target);
-        if (health != null && health.isAlive()) {
+        if (health != null) {
             HitImpulse.apply(nearest.target, knockback, tip, direction);
-            if (HealthFeedback.land(nearest.target, health, damage, drawScale, launchFacing) > 0) {
+            if (health.isAlive() && HealthFeedback.land(nearest.target, health, damage, drawScale, launchFacing) > 0) {
                 damagedVictim = nearest.target;
             }
         }

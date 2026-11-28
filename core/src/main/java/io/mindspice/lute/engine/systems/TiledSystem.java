@@ -112,10 +112,11 @@ public class TiledSystem extends EntitySystem implements EventEmitter {
             if (!active.mapBounds.contains(candidate) || !area.contains(candidate)
                 || (area.polygon() != null && !area.polygon().contains(x, y))) { continue; }
             // Conservative broad phase. Sensors (including awareness and hurtboxes) do not block;
-            // all solid fixtures do, including actors inserted earlier in this same tick.
+            // World solids and living actors do, including actors inserted in this same tick.
             occupied[0] = false;
             physicsWorld.QueryAABB(fixture -> {
-                occupied[0] = !fixture.isSensor();
+                occupied[0] = !fixture.isSensor() && !(fixture.getBody().getUserData() instanceof Entity entity
+                    && DeathSystem.isDeadActor(entity));
                 return !occupied[0];
             }, candidate.x, candidate.y, candidate.x + candidate.width, candidate.y + candidate.height);
             if (occupied[0]) { continue; }
@@ -441,6 +442,8 @@ public class TiledSystem extends EntitySystem implements EventEmitter {
         }
         var sensors = engine.getSystem(MapSensorSystem.class);
         if (sensors != null) { sensors.clearMap(); }
+        var combat = engine.getSystem(CombatSystem.class);
+        if (combat != null) { combat.clearMap(); }
         inputManager.releaseHeldInputs();
         for (var entity : active.entities) { removeEntity(engine, entity); }
         for (var body : active.bodies) { physicsWorld.destroyBody(body); }

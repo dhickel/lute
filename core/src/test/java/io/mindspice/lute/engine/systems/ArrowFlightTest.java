@@ -7,6 +7,7 @@ import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.CircleShape;
 import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
+import io.mindspice.lute.engine.components.Actor;
 import io.mindspice.lute.engine.components.Facing;
 import io.mindspice.lute.engine.components.Health;
 import io.mindspice.lute.engine.components.Hurtbox;
@@ -30,6 +31,7 @@ public final class ArrowFlightTest {
         rangeRolls(Integer.MAX_VALUE, Integer.MAX_VALUE);
         rollsPerHit();
         collisionShapes();
+        corpseImpacts();
         var aim = new Vector2(1, 0);
         var world = new World(Vector2.Zero, true);
         try {
@@ -83,6 +85,40 @@ public final class ArrowFlightTest {
             require(body.getLinearVelocity().x > 0 && body.getLinearVelocity().y < 0
                 && Math.abs(body.getLinearVelocity().len() - 115 * GameConsts.UNIT_SCALE) < .001f,
                 "Arrow kick follows the descending impact segment, not the horizontal release facing");
+        } finally { world.dispose(); }
+    }
+
+    private static void corpseImpacts() {
+        var world = new World(Vector2.Zero, true);
+        try {
+            var victim = hurtbox(world, new Vector2(2, 0)).add(new Actor(Actor.Role.ENEMY, 0, 0));
+            var body = Physic.MAPPER.get(victim).getBody();
+            body.setType(BodyDef.BodyType.DynamicBody);
+            var health = Health.MAPPER.get(victim);
+            health.damage(99);
+            var knockback = new Knockback(115, Knockback.Direction.FORWARD);
+            var owner = new Entity().add(new Facing(Facing.Direction.RIGHT));
+            var lethal = new ArrowFlight(owner, TYPE, new Vector2(), new Vector2(), new AttackDamage.Scalar(10), 1, knockback);
+            require(lethal.finished(world, .25f) && lethal.damagedVictim == victim && !health.isAlive(), "Arrow kills once");
+            float speed = knockback.speedPxS() * GameConsts.UNIT_SCALE;
+            require(Math.abs(body.getLinearVelocity().x - speed) < .001f, "Lethal arrow retains its impulse");
+            var followup = new ArrowFlight(owner, TYPE, new Vector2(), new Vector2(), new AttackDamage.Scalar(10), 1, knockback);
+            require(followup.finished(world, .25f) && followup.damagedVictim == null
+                && Math.abs(body.getLinearVelocity().x - 2 * speed) < .001f
+                && HealthFeedback.MAPPER.get(victim).numbers.size() == 1, "Corpse arrow applies one impulse without damage feedback or attribution");
+            var behind = hurtbox(world, new Vector2(2.75f, 0));
+            require(launch(TYPE, new Vector2()).finished(world, .25f) && oneHit(behind)
+                && Math.abs(body.getLinearVelocity().x - 2 * speed) < .001f, "Zero-impulse arrow passes through to a living hurtbox");
+            var cover = new BodyDef();
+            cover.position.set(1, 0);
+            var shape = new CircleShape();
+            try {
+                shape.setRadius(.1f);
+                world.createBody(cover).createFixture(shape, 0);
+            } finally { shape.dispose(); }
+            var blocked = new ArrowFlight(owner, TYPE, new Vector2(), new Vector2(), new AttackDamage.Scalar(10), 1, knockback);
+            require(blocked.finished(world, .25f) && blocked.damagedVictim == null
+                && Math.abs(body.getLinearVelocity().x - 2 * speed) < .001f, "Terrain intercepts the authored corpse knock");
         } finally { world.dispose(); }
     }
 

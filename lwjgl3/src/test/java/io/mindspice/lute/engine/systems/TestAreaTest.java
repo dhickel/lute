@@ -10,6 +10,7 @@ import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import com.badlogic.gdx.controllers.ControllerMapping;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion;
+import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.controllers.Controllers;
@@ -23,6 +24,7 @@ import io.mindspice.lute.engine.tiled.ManifestLoader;
 
 import java.lang.reflect.Proxy;
 import java.nio.file.Files;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.ArrayList;
 import java.util.List;
@@ -127,14 +129,31 @@ public final class TestAreaTest extends ApplicationAdapter {
         verifyAxePush(remountedPlayer);
         verifySprint(remountedPlayer, area);
 
-        var hp = Health.MAPPER.get(remountedPlayer);
-        hp.damage(hp.getCurrent());
-        screens.render(GameConsts.PHYSIC_INTERVAL);
+        var practiceAttacker = engine.getSystem(EntityFactory.class).getMapActor(
+            AwarenessSystem.feet(remountedPlayer).cpy().scl(1f / GameConsts.UNIT_SCALE),
+            Actor.Role.ENEMY, "brainless_undead", Facing.Direction.RIGHT);
+        engine.addEntity(practiceAttacker);
+        lethalSwordContact(screens, practiceAttacker, remountedPlayer);
         require(area.statusText().equals("Test Area   Game Over") && scores.get().equals(initialScores),
             "Test Area death stays unscored and does not switch to Hoard results");
+        var pose = Animation2D.MAPPER.get(remountedPlayer);
+        require(pose.getType() == Animation2D.AnimationType.DEATH && pose.getFrameIndex() == 0
+            && !Controller.MAPPER.has(remountedPlayer) && Physic.MAPPER.get(remountedPlayer).getBody().isActive(),
+            "Lethal contact publishes the first death frame while the body stays active and control detaches");
+        var lethalPixels = ScreenUtils.getFrameBufferPixels(false);
+        // Render the same timestamp without the player sprite to verify it contributed actual pixels.
+        var color = Graphic.MAPPER.get(remountedPlayer).getColor();
+        float alpha = color.a;
+        color.a = 0f;
+        screens.render(0f);
+        require(!Arrays.equals(lethalPixels, ScreenUtils.getFrameBufferPixels(false)), "Test Area draws the lethal player pose");
+        color.a = alpha;
+        for (int i = 0; i < 10; i++) { screens.render(1f / 30f); }
+        require(pose.getFrameIndex() > 0 && tiled.activePlayer() == remountedPlayer, "Test Area continues to show player death playback");
         int terminalActors = actors.size();
         stepPhysics(ticksFor(31));
         require(actors.size() == terminalActors, "no additional enemies appear after death");
+        engine.removeEntity(practiceAttacker);
 
         screens.unloadScreen("GameScreen");
         screens.switchScreens("Menu");
@@ -165,6 +184,48 @@ public final class TestAreaTest extends ApplicationAdapter {
         engine.getSystem(AwarenessSystem.class).retaliateAfterDamage(hoardVictim, hoardAttacker);
         require(ActorAi.MAPPER.get(hoardVictim).retaliationTarget() == hoardAttacker,
             "normal Hoard still honors guaranteed enemy retaliation");
+        var run = hoard.run();
+        run.enemyKilled(10);
+        long score = run.score();
+        lethalSwordContact(screens, hoardAttacker, hoardPlayer);
+        require(run.isGameOver() && run.score() == score && run.kills() == 1
+            && Animation2D.MAPPER.get(hoardPlayer).getType() == Animation2D.AnimationType.DEATH,
+            "Scored Hoard freezes the run and publishes death on lethal contact");
+        require(engine.getSystems().size() == 0 && scores.getString("topFive.v1").equals("T\t" + score + "\t1\t1\t0"),
+            "Scored Hoard still transitions to Results immediately and persists one result");
+        screens.render(0f);
+        require(scores.getString("topFive.v1").equals("T\t" + score + "\t1\t1\t0"), "Results do not save twice");
+    }
+
+    private static void lethalSwordContact(ScreenManager screens, Entity attacker, Entity player) {
+        var engine = GAME.getEngine();
+        var physics = engine.getSystem(PhysicSystem.class);
+        var awareness = engine.getSystem(AwarenessSystem.class);
+        var body = Physic.MAPPER.get(player).getBody();
+        var attackerBody = Physic.MAPPER.get(attacker).getBody();
+        var health = Health.MAPPER.get(player);
+        var attack = Combat.MAPPER.get(attacker);
+        var controller = Controller.MAPPER.get(player);
+        controller.dash.cancel();
+        body.setLinearVelocity(0f, 0f);
+        attackerBody.setLinearVelocity(0f, 0f);
+        attackerBody.setTransform(body.getPosition().cpy().add(-.85f, 0f), 0f);
+        Loadout.MAPPER.get(attacker).setWeapon("basic_sword");
+        Facing.MAPPER.get(attacker).setDirection(Facing.Direction.RIGHT);
+        health.damage(health.getCurrent() - 1);
+        awareness.setProcessing(false);
+        physics.setProcessing(false);
+        attack.requestAttack(Combat.AttackSlot.PRIMARY);
+        for (int i = 0; i < 60 && attack.getSensor() == null; i++) { engine.update(1f / 60f); }
+        require(attack.getSensor() != null && health.getCurrent() == 1, "An armed sword is waiting for real contact with the live player");
+        // Earlier movement tests teleport actors without following them with the camera.
+        var tiled = engine.getSystem(TiledSystem.class);
+        engine.getSystem(CameraSystem.class).setMap(tiled.getCurrentMap(), player);
+        physics.resetClock();
+        physics.setProcessing(true);
+        screens.render(GameConsts.PHYSIC_INTERVAL);
+        require(!health.isAlive(), "An actual Box2D melee hit kills the player");
+        awareness.setProcessing(true);
     }
 
     private static <T extends ArenaSystem> T waitForArena(Class<T> type) {

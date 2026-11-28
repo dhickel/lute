@@ -14,6 +14,8 @@ final class ActorMotor {
     private final Vector2 correction = new Vector2();
 
     void step(Entity entity, float multiplier, float dt) {
+        var health = Health.MAPPER.get(entity);
+        if (health != null && !health.isAlive()) { return; }
         var move = Move.MAPPER.get(entity);
         var body = Physic.MAPPER.get(entity).getBody();
         if (move == null || !body.isActive() || body.getType() != BodyDef.BodyType.DynamicBody) { return; }

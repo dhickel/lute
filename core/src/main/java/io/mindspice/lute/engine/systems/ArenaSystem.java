@@ -55,7 +55,7 @@ public abstract class ArenaSystem extends EntitySystem implements EventListener 
         // Events may drain after travel or remount. Only credit this visit's actors.
         if (isActive() && !isGameOver() && event.player() == tiled.activePlayer()
             && tiled.owns(event.enemy()) && creditKill(event.enemy()) && dropRandom.nextInt(10) == 0) {
-            drop(tiled, AwarenessSystem.feet(event.enemy()), KILL_HEALTH_KEY);
+            drop(tiled, new Vector2(event.feetX(), event.feetY()), KILL_HEALTH_KEY);
         }
     };
 
