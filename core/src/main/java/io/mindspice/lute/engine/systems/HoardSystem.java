@@ -116,7 +116,7 @@ public final class HoardSystem extends ArenaSystem {
         return List.copyOf(areas);
     }
 
-    private static MapTriggers.SpawnPoint dredgePoint(MapTriggers triggers) {
+    static MapTriggers.SpawnPoint dredgePoint(MapTriggers triggers) {
         var points = triggers.points().stream().filter(p -> "idle_dredge".equals(p.behaviorKey())).toList();
         if (points.size() != 1 || points.getFirst().type() != MapTriggers.SpawnType.ENEMY
             || !"dredge".equals(points.getFirst().spawnKey())) {

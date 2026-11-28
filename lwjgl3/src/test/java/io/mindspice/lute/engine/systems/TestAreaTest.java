@@ -1,6 +1,8 @@
 package io.mindspice.lute.engine.systems;
 
+import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
+import com.badlogic.ashley.utils.ImmutableArray;
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -47,7 +49,7 @@ public final class TestAreaTest extends ApplicationAdapter {
             }
             Files.delete(preferences);
         }
-        System.out.println("TestAreaTest: menu, waves, combat, pause, remount, cleanup and scored Hoard isolation passed");
+        System.out.println("TestAreaTest: menu, Dredge duel, combat, pause, remount, cleanup and scored Hoard isolation passed");
     }
 
     @Override public void create() {
@@ -79,60 +81,21 @@ public final class TestAreaTest extends ApplicationAdapter {
         var mountBodies = world.getBodyCount();
 
         var actors = engine.getEntitiesFor(Family.all(ActorAi.class).get());
-        require(actors.size() == 0 && area.stamina() == 1d, "Test Area starts with no enemies and full stamina");
+        var dredge = requireDredge(actors, tiled);
+        require(area.stamina() == 1d, "Test Area starts with full stamina");
         var clock = engine.getSystem(WorldTimeSystem.class);
         double before = clock.getTotalInGameSeconds();
         clock.update(1f);
         require(clock.getTotalInGameSeconds() == before, "Test Area keeps arena daylight and freezes session time");
-        int firstWave = ticksFor(15);
-        int secondWave = ticksFor(30);
-        stepPhysics(firstWave - 1);
-        require(actors.size() == 0 && area.statusText().equals("Test Area   Next wave in 1s"), "no early wave; new HUD label");
-        String countdown = area.statusText();
+        stepPhysics(ticksFor(31));
+        require(actors.size() == 1 && actors.first() == dredge, "no waves or extra enemies after 31 seconds");
+        require(area.statusText().equals("Test Area   Dredge Duel"), "duel HUD has no wave countdown");
         long steps = engine.getSystem(PhysicSystem.class).completedSteps();
         GAME.pause();
         for (int i = 0; i < 60; i++) { screens.render(1f / 30f); }
-        require(area.statusText().equals(countdown) && engine.getSystem(PhysicSystem.class).completedSteps() == steps
-            && actors.size() == 0, "pause freezes wave time and physics");
+        require(engine.getSystem(PhysicSystem.class).completedSteps() == steps && actors.size() == 1,
+            "pause freezes duel physics");
         GAME.resume();
-        stepPhysics(1);
-        require(actors.size() == 10, "first wave has ten enemies: " + actors.size());
-        var victim = actors.get(0);
-        var attacker = actors.get(1);
-        var originalAi = ActorAi.MAPPER.get(victim);
-        // The mode must override even a guaranteed authored chance.
-        victim.add(new ActorAi(originalAi.behaviorGraphKey(), originalAi.detectionRadius(), 100));
-        var attackerBody = Physic.MAPPER.get(attacker).getBody();
-        var attackerStart = attackerBody.getPosition().cpy();
-        var neighbor = Physic.MAPPER.get(victim).getBody().getPosition().cpy().add(1f, 0f);
-        attackerBody.setTransform(neighbor, 0f);
-        var awareness = engine.getSystem(AwarenessSystem.class);
-        awareness.retaliateAfterDamage(victim, attacker);
-        awareness.retaliateAfterArrow(victim, attacker);
-        require(ActorAi.MAPPER.get(victim).retaliationTarget() == null, "Test Area disables enemy retaliation even at an authored chance of 100");
-        victim.add(originalAi);
-        attackerBody.setTransform(attackerStart, 0f);
-        var center = TestAreaSystem.centerZone(tiled.getMapTriggers()).bounds();
-        engine.getSystem(AwarenessSystem.class).update(1f / 30f);
-        for (var actor : actors) {
-            require(actor.getComponent(ArenaGuard.class) == null
-                && "brainless_undead".equals(Animation2D.MAPPER.get(actor).getAtlasKey()), "only the authored swarm enemies spawn");
-            require(center.contains(AwarenessSystem.feet(actor)), "enemies spawn in the center zone");
-            require(ActorAi.MAPPER.get(actor).mode() == ActorAi.Mode.ENGAGE, "swarm pursues the player");
-        }
-
-        stepPhysics(secondWave - firstWave - 1);
-        require(actors.size() == 10, "no second wave before 30 seconds");
-        stepPhysics(1);
-        require(actors.size() == 20, "second wave adds ten without a scored run");
-        boolean swarmAttacked = false;
-        for (int i = 0; i < 600 && !swarmAttacked; i++) {
-            engine.update(GameConsts.PHYSIC_INTERVAL);
-            for (var actor : actors) {
-                if (Combat.MAPPER.get(actor).getAttackId() > 0) { swarmAttacked = true; break; }
-            }
-        }
-        require(swarmAttacked, "the swarm reaches attack range and swings at the player without player input");
 
         tiled.hideMap();
         require(!area.isActive() && actors.size() == 0 && world.getBodyCount() == 0 && engine.getEntities().size() == 0,
@@ -144,23 +107,15 @@ public final class TestAreaTest extends ApplicationAdapter {
         require(remountedPlayer != player
             && "basic_axe".equals(Loadout.MAPPER.get(remountedPlayer).getWeaponId()),
             "remount rebuilds the axe-equipped player");
-        require(area.isActive() && actors.size() == 0 && area.stamina() == 1d && world.getBodyCount() == mountBodies,
-            "remount resets entities and stamina without leaking bodies");
-        require(area.statusText().endsWith("15s"), "new instance has a fresh countdown");
+        var remountedDredge = requireDredge(actors, tiled);
+        require(area.isActive() && remountedDredge != dredge && area.stamina() == 1d && world.getBodyCount() == mountBodies,
+            "remount resets the duel and stamina without leaking bodies");
         verifyAxeSpin(remountedPlayer, "basic_axe", List.of(Facing.Direction.RIGHT, Facing.Direction.DOWN,
             Facing.Direction.LEFT, Facing.Direction.UP, Facing.Direction.RIGHT));
         verifyAxeSpin(remountedPlayer, "black_axe", List.of(Facing.Direction.UP, Facing.Direction.RIGHT,
             Facing.Direction.DOWN, Facing.Direction.LEFT, Facing.Direction.UP));
         verifyAxePush(remountedPlayer);
-        stepPhysics(firstWave);
-        require(actors.size() == 10, "new instance spawns its own wave");
-        awareness.update(GameConsts.PHYSIC_INTERVAL);
-        for (var actor : actors) {
-            require(ActorAi.MAPPER.get(actor).mode() == ActorAi.Mode.ENGAGE,
-                "remounted swarm acquires the new player, not the removed entity");
-        }
         verifySprint(remountedPlayer, area);
-        verifyCollateral(actors.get(0), actors.get(1));
 
         var hp = Health.MAPPER.get(remountedPlayer);
         hp.damage(hp.getCurrent());
@@ -169,7 +124,7 @@ public final class TestAreaTest extends ApplicationAdapter {
             "Test Area death stays unscored and does not switch to Hoard results");
         int terminalActors = actors.size();
         stepPhysics(ticksFor(16));
-        require(actors.size() == terminalActors, "waves stop after death");
+        require(actors.size() == terminalActors, "no additional enemies appear after death");
 
         screens.unloadScreen("GameScreen");
         screens.switchScreens("Menu");
@@ -331,28 +286,14 @@ public final class TestAreaTest extends ApplicationAdapter {
         }
     }
 
-    private static void verifyCollateral(com.badlogic.ashley.core.Entity attacker, com.badlogic.ashley.core.Entity victim) {
-        var engine = GAME.getEngine();
-        var awareness = engine.getSystem(AwarenessSystem.class);
-        var ai = ActorAi.MAPPER.get(victim);
-        victim.add(new ActorAi(ai.behaviorGraphKey(), ai.detectionRadius(), 100));
-        Physic.MAPPER.get(attacker).getBody().setTransform(-100, -100, 0f);
-        Physic.MAPPER.get(victim).getBody().setTransform(-100 + 36 * GameConsts.UNIT_SCALE, -100, 0f);
-        Move.MAPPER.get(attacker).getDirection().setZero();
-        Move.MAPPER.get(victim).getDirection().setZero();
-        Facing.MAPPER.get(attacker).setDirection(Facing.Direction.RIGHT);
-        var combat = Combat.MAPPER.get(attacker);
-        var health = Health.MAPPER.get(victim);
-        int before = health.getCurrent();
-        awareness.setProcessing(false);
-        try {
-            combat.requestAttack(Combat.AttackSlot.PRIMARY, victim);
-            for (int i = 0; i < 120 && health.getCurrent() == before; i++) { engine.update(GameConsts.PHYSIC_INTERVAL); }
-        } finally {
-            awareness.setProcessing(true);
-        }
-        require(health.isAlive() && health.getCurrent() < before, "production melee still deals nonlethal collateral damage: " + before + " -> " + health.getCurrent());
-        require(ActorAi.MAPPER.get(victim).retaliationTarget() == null, "collateral hit does not provoke infighting");
+    private static Entity requireDredge(ImmutableArray<Entity> actors, TiledSystem tiled) {
+        require(actors.size() == 1, "the duel starts with exactly one actor opponent");
+        var dredge = actors.first();
+        var health = Health.MAPPER.get(dredge);
+        require(tiled.owns(dredge) && Actor.MAPPER.get(dredge).role() == Actor.Role.ENEMY
+            && "dredge".equals(Animation2D.MAPPER.get(dredge).getAtlasKey()), "the sole opponent is Dredge");
+        require(health.getCurrent() == 1_000 && health.getMaximum() == 1_000, "Dredge starts at 1,000/1,000 HP");
+        return dredge;
     }
 
     private static void tap(int key) {
