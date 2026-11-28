@@ -9,8 +9,13 @@ import io.mindspice.lute.engine.events.EventEmitter;
 import io.mindspice.lute.engine.data.json.WeaponsData.WeaponData.CollisionType;
 
 public class ControllerSystem extends IteratingSystem implements EventEmitter {
-    public ControllerSystem() {
+    private final ArenaSystem arena;
+
+    public ControllerSystem() { this(null); }
+
+    public ControllerSystem(ArenaSystem arena) {
         super(Family.all(Controller.class).get());
+        this.arena = arena;
     }
 
     @Override
@@ -33,7 +38,7 @@ public class ControllerSystem extends IteratingSystem implements EventEmitter {
                 if (action == InputAction.ATTACK_PRIMARY) {
                     if (state == 0 || state == 1) { controller.primaryEdge(state == 1); }
                 } else if (action == InputAction.DASH) {
-                    if (state == 0 || state == 1) { controller.dash.input(state == 1, null); }
+                    if (state == 0 || state == 1) { controller.dash.pressEdge(state == 1); }
                 } else { movement(controller, action, state); }
             });
             if (listener.consumeDetach()) { controller.resetInput(); }
@@ -48,7 +53,10 @@ public class ControllerSystem extends IteratingSystem implements EventEmitter {
                 var facing = Facing.MAPPER.get(entity);
                 boolean allowed = alive && move != null && !move.isRooted() && facing != null
                     && !CombatSystem.isLunging(combat) && (aim == null || !aim.isAiming());
-                controller.dash.input(pressed, allowed ? facing.getDirection() : null);
+                if (controller.dash.pressEdge(pressed) && allowed && !controller.dash.active()
+                    && (arena == null || arena.trySpendDashStamina(entity))) {
+                    controller.dash.start(facing.getDirection());
+                }
             } else if (action == InputAction.ATTACK_PRIMARY) {
                 boolean edge = controller.primaryEdge(pressed);
                 if (aim != null && weapon != null && weapon.primary().collisionType() == CollisionType.PROJECTILE) {

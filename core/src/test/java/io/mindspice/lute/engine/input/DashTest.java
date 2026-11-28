@@ -40,7 +40,6 @@ final class DashTest {
     static void run() {
         com.badlogic.gdx.utils.GdxNativesLoader.load();
         Box2D.init();
-        cooldownAtTwentyMilliseconds();
         for (var direction : Facing.Direction.values()) {
             var stationary = new DashTest();
             try { stationary.neutralBackpedal(direction); } finally { stationary.world.dispose(); }
@@ -53,19 +52,6 @@ final class DashTest {
 
     private void edge(InputAction action, int value) { controller.getInputListener().offer(action, value); }
     private void tick() { engine.update(DT); }
-
-    private static void cooldownAtTwentyMilliseconds() {
-        var dash = new Dash();
-        dash.input(true, Facing.Direction.LEFT);
-        for (int i = 0; i < 24; i++) { dash.step(.02f); }
-        dash.input(false, null);
-        dash.input(true, Facing.Direction.LEFT);
-        check(!dash.active(), "Still cooling down at 480 ms");
-        dash.step(.02f);
-        dash.input(false, null);
-        dash.input(true, Facing.Direction.LEFT);
-        check(dash.active(), "Ready at exactly 25 20 ms steps");
-    }
 
     private void neutralBackpedal(Facing.Direction direction) {
         facing.setDirection(direction);
@@ -102,19 +88,13 @@ final class DashTest {
         var pos = body.getPosition();
         check(Math.abs(pos.x + 1.19f) < .001f && Math.abs(pos.y) < .001f,
             "backpedal ignores diagonal stick input and lasts exactly seven steps");
-        edge(MOVE_LEFT, 1);
-        for (int i = 8; i < 29; i++) { tick(); }
-        edge(DASH, 0);
-        edge(DASH, 1);
-        tick();
-        check(!controller.dash.active(), "press one step before cooldown rejected");
         edge(DASH, 2);
         tick();
-        check(!controller.dash.active(), "held or repeated input never retries after cooldown");
+        check(!controller.dash.active(), "held or repeated input never starts another burst");
         edge(DASH, 0);
         edge(DASH, 1);
         tick();
-        check(controller.dash.active(), "fresh ready press accepted");
+        check(controller.dash.active(), "fresh press accepted immediately after the burst");
     }
 
     private void wallAndPause() {
@@ -126,21 +106,19 @@ final class DashTest {
         edge(DASH, 1);
         for (int i = 0; i < 7; i++) { tick(); }
         check(body.getPosition().y > .50f && body.getPosition().y < .57f, "feet stop at thin solid wall");
-        for (int i = 7; i < 30; i++) { tick(); }
         edge(DASH, 0);
         edge(DASH, 1);
         tick();
-        check(controller.dash.active(), "ready at exactly 30 steps from acceptance");
+        check(controller.dash.active(), "wall contact does not add a cooldown");
         var listener = controller.getInputListener();
         edge(DASH, 0);
         edge(DASH, 1);
         listener.invalidateContext();
         engine.getSystem(ControllerSystem.class).update(0f);
         check(!controller.dash.active(), "pause cancels burst and discards stale activation");
-        for (int i = 0; i < 120; i++) { engine.update(0f); }
-        edge(MOVE_LEFT, 1);
+        edge(DASH, 0);
         edge(DASH, 1);
         tick();
-        check(!controller.dash.active(), "paused time grants no cooldown credit");
+        check(controller.dash.active(), "fresh press accepted after cancellation");
     }
 }

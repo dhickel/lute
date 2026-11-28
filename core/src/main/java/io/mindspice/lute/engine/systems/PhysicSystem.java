@@ -110,7 +110,6 @@ public class PhysicSystem extends IteratingSystem implements EntityListener {
                     dashing.add(entity);
                 }
             }
-            if (!dash.active()) { dash.step(interval); }
         }
         if (combat != null) { combat.beforeFixedAttackStep(entity, interval); }
     }

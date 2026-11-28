@@ -209,12 +209,22 @@ public final class TestAreaTest extends ApplicationAdapter {
             var body = Physic.MAPPER.get(player).getBody();
             float x = body.getPosition().x;
             stepPhysics(1);
-            require(body.getPosition().x < x && area.stamina() == 1d,
-                "Backpedal overrides sprint and does not spend stamina");
-            while (controller.dash.active()) { stepPhysics(1); }
+            require(body.getPosition().x < x && Math.abs(area.stamina() - .67) < 1e-9,
+                "Backpedal overrides sprint and spends 33% of maximum stamina once");
+            for (int i = 2; i <= 4; i++) {
+                for (int tick = 0; tick < ticksFor(1) && controller.dash.active(); tick++) { stepPhysics(1); }
+                Gdx.input.getInputProcessor().keyDown(Input.Keys.Q);
+                engine.getSystem(ControllerSystem.class).update(dt);
+                Gdx.input.getInputProcessor().keyUp(Input.Keys.Q);
+                require(controller.dash.active() == (i <= 3), "Immediate fresh dash press is gated only by stamina");
+                require(Math.abs(area.stamina() - (1d - Math.min(i, 3) * .33)) < 1e-9,
+                    "Rejected press does not spend stamina");
+                Move.MAPPER.get(player).getDirection().set(1, 1);
+            }
+            double beforeSprint = area.stamina();
             engine.getSystem(PhysicMoveSystem.class).update(dt);
             engine.getSystem(PhysicSystem.class).update(dt);
-            require(area.stamina() < 1d, "Test Area controller sprint consumes stamina while moving");
+            require(area.stamina() < beforeSprint, "Controller sprint draws from the remaining shared stamina");
         } finally {
             pads.removeValue(pad, true);
             GAME.getInputManager().updateGamepad();
