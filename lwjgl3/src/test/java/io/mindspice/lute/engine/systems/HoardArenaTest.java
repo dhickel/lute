@@ -8,6 +8,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.glutils.HdpiUtils;
 import com.badlogic.gdx.controllers.ControllerManagerStub;
@@ -22,8 +23,11 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.BodyDef;
+import com.badlogic.gdx.physics.box2d.CircleShape;
+import com.badlogic.gdx.physics.box2d.EdgeShape;
 import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.PolygonShape;
+import com.badlogic.gdx.physics.box2d.World;
 import io.mindspice.lute.engine.GameCore;
 import io.mindspice.lute.engine.assets.MapAssets;
 import io.mindspice.lute.engine.tiled.MapTriggers;
@@ -68,11 +72,37 @@ public final class HoardArenaTest extends ApplicationAdapter {
         finally { Gdx.app.exit(); }
     }
 
+    private static void verifyVisionAtBatchBoundary() {
+        var world = new World(Vector2.Zero, true);
+        var overlay = new PhysicDebugRenderSystem(world, new OrthographicCamera(8, 8));
+        var edge = new EdgeShape();
+        var vision = new CircleShape();
+        try {
+            var body = world.createBody(new BodyDef());
+            body.setUserData(new Entity().add(new Actor(Actor.Role.ENEMY, 0, 0))
+                .add(new Facing(Facing.Direction.RIGHT)));
+            edge.set(-1, 0, 1, 0);
+            // Leave 34 vertices in ShapeRenderer's 5,000-vertex batch. The old arc reserves 34 but emits 36.
+            for (int i = 0; i < 2483; i++) { body.createFixture(edge, 0); }
+            vision.setRadius(2);
+            var sensor = body.createFixture(vision, 0);
+            sensor.setSensor(true);
+            sensor.setUserData(AwarenessSystem.SENSOR_TAG);
+            overlay.update(0);
+        } finally {
+            vision.dispose();
+            edge.dispose();
+            overlay.dispose();
+            world.dispose();
+        }
+    }
+
     private void exercise() throws ReflectiveOperationException {
         verifyRoundHealthSampling();
         GAME.create();
         initialized = true;
         GAME.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        verifyVisionAtBatchBoundary();
         Gdx.app.setLogLevel(Application.LOG_ERROR);
         var engine = GAME.getEngine();
         var tiled = engine.getSystem(TiledSystem.class);

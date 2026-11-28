@@ -2,6 +2,7 @@ package io.mindspice.lute.engine.systems;
 
 import com.badlogic.ashley.core.EntitySystem;
 import com.badlogic.gdx.graphics.Camera;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.gdx.physics.box2d.*;
 import com.badlogic.gdx.utils.Disposable;
@@ -62,7 +63,21 @@ public class PhysicDebugRenderSystem extends EntitySystem implements Disposable 
                     case LEFT -> 90f;
                     case DOWN -> 180f;
                 };
-                renderer.arc(center.x, center.y, circle.getRadius(), start, 180f, 16);
+                // ShapeRenderer.arc undercounts its line vertices near a full batch.
+                float radius = circle.getRadius();
+                float firstX = center.x + radius * MathUtils.cosDeg(start);
+                float firstY = center.y + radius * MathUtils.sinDeg(start);
+                float x = firstX, y = firstY;
+                int segments = 16;
+                for (int i = 1; i <= segments; i++) {
+                    float angle = start + 180f * i / segments;
+                    float nextX = center.x + radius * MathUtils.cosDeg(angle);
+                    float nextY = center.y + radius * MathUtils.sinDeg(angle);
+                    renderer.line(x, y, nextX, nextY);
+                    x = nextX;
+                    y = nextY;
+                }
+                renderer.line(x, y, firstX, firstY);
             }
         }
     }
