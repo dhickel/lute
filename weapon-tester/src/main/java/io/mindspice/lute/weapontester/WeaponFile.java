@@ -1,10 +1,22 @@
 package io.mindspice.lute.weapontester;
 
-import com.fasterxml.jackson.core.JsonPointer;
-import com.fasterxml.jackson.core.JsonToken;
-import com.fasterxml.jackson.core.StreamReadFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import io.mindspice.lute.engine.data.json.DataLoader;
+import io.mindspice.lute.engine.data.json.WeaponsData;
+import io.mindspice.lute.engine.data.json.WeaponsData.WeaponData.AttackData;
+import io.mindspice.lute.engine.data.json.WeaponsData.WeaponData.BoundsType;
+import io.mindspice.lute.engine.data.json.WeaponsData.WeaponData.CollisionType;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonPointer;
+import tools.jackson.core.JsonToken;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.ObjectReader;
+import tools.jackson.databind.cfg.CoercionAction;
+import tools.jackson.databind.cfg.CoercionInputShape;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.type.LogicalType;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -13,255 +25,300 @@ import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
+import java.util.Objects;
+import java.util.regex.Pattern;
 
-import static io.mindspice.lute.weapontester.Geometry.*;
 import static java.nio.file.LinkOption.NOFOLLOW_LINKS;
 import static java.nio.file.StandardCopyOption.ATOMIC_MOVE;
 import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 import static java.nio.file.StandardOpenOption.WRITE;
 
 final class WeaponFile {
-    static final List<String> COORDS = List.of("x1", "y1", "x2", "y2");
-    static final List<String> FIELDS = Stream.concat(Stream.of("type", "x1", "y1", "x2", "y2"),
-        Arrays.stream(Direction.values()).flatMap(d -> Stream.of(offset(d) + "/x", offset(d) + "/y"))).toList();
-    private static final JsonMapper JSON = JsonMapper.builder()
+    static final List<String> TIMING_FIELDS = List.of("animation/anim_key", "animation/speed",
+        "animation/frame_interval", "animation/sound_frame", "stats/hit_frame");
+    static final List<String> BOUNDS_FIELDS = List.of("bounds/type", "bounds/x1", "bounds/y1", "bounds/x2", "bounds/y2",
+        "bounds/offset_up/x", "bounds/offset_up/y", "bounds/offset_down/x", "bounds/offset_down/y",
+        "bounds/offset_left/x", "bounds/offset_left/y", "bounds/offset_right/x", "bounds/offset_right/y");
+
+    private static final String INTEGER = "-?(?:0|[1-9][0-9]*)";
+    private static final Pattern FRAME = Pattern.compile(INTEGER);
+    private static final Pattern NUMBER = Pattern.compile(INTEGER + "(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?");
+    private static final JsonMapper JSON = DataLoader.mapper.rebuild()
         .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
-        .enable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build();
+        .enable(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY, DeserializationFeature.FAIL_ON_TRAILING_TOKENS,
+            DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+        .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
+        .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
+        .withCoercionConfig(LogicalType.Textual, cfg -> cfg
+            .setCoercion(CoercionInputShape.Integer, CoercionAction.Fail)
+            .setCoercion(CoercionInputShape.Float, CoercionAction.Fail)
+            .setCoercion(CoercionInputShape.Boolean, CoercionAction.Fail))
+        .withCoercionConfig(LogicalType.Enum, cfg -> cfg.setCoercion(CoercionInputShape.Integer, CoercionAction.Fail))
+        .build();
+    private static final ObjectReader READER = JSON.readerFor(WeaponsData.class);
+    private static final Object SAVE_LOCK = new Object();
 
     enum Slot {
         PRIMARY("primary"), SECONDARY("secondary");
+
         final String key;
         Slot(String key) { this.key = key; }
     }
 
-    record Attack(String action, float speed, float interval, int hitFrame, int soundFrame) {
-        double frameSeconds() { return (double) interval / speed; }
-        boolean sensorActive(int frame) { return frame >= hitFrame; }
+    // Only this baseline can create a candidate. Keep both the runtime data and the exact text it came from.
+    static final class Candidate {
+        private final WeaponFile baseline;
+        private final String source;
+        private final WeaponsData data;
+
+        private Candidate(WeaponFile baseline, String source, WeaponsData data) {
+            this.baseline = baseline;
+            this.source = source;
+            this.data = data;
+        }
+
+        WeaponsData data() { return data; }
     }
 
     private final Path path;
-    private final String source;
-    private final JsonNode weapons;
+    private final Snapshot snapshot;
+    private final WeaponsData data;
+    private final List<String> ids;
 
     static WeaponFile load(Path path) throws IOException {
-        Path target = path.getParent().toRealPath().resolve(path.getFileName());
-        return new WeaponFile(target, readRegular(target));
+        Path absolute = path.toAbsolutePath();
+        Path target = absolute.getParent().toRealPath().resolve(absolute.getFileName());
+        var snapshot = readRegular(target);
+        try {
+            var definitions = parse(snapshot.source());
+            var authored = JSON.readTree(jsonInput(snapshot.source())).path("weapons");
+            checkEnumSpelling(authored, definitions);
+            return new WeaponFile(target, snapshot, definitions, List.copyOf(authored.propertyNames()));
+        } catch (JacksonException | IllegalArgumentException e) {
+            throw new IOException("Invalid weapons.json: " + e.getMessage(), e);
+        }
     }
 
-    private WeaponFile(Path path, String source) throws IOException {
+    private WeaponFile(Path path, Snapshot snapshot, WeaponsData data, List<String> ids) {
         this.path = path;
-        this.source = source;
-        weapons = object(parse(source), "weapons");
-        if (weapons.isEmpty()) { throw new IllegalArgumentException("No weapons in " + path); }
+        this.snapshot = snapshot;
+        this.data = data;
+        this.ids = ids;
     }
 
     Path path() { return path; }
+    List<String> ids() { return ids; }
+    WeaponsData data() { return data; }
 
-    List<String> ids() {
-        var ids = new ArrayList<String>();
-        weapons.fieldNames().forEachRemaining(ids::add);
-        return List.copyOf(ids);
-    }
-
-    String atlas(String id) { return text(object(weapons, id), "atlas_key"); }
-    boolean secondaryOnly(String id) { return projectile(attackNode(id, Slot.PRIMARY)); }
-
-    Attack attack(String id, Slot slot) {
-        var node = attackNode(id, slot);
-        var animation = object(node, "animation");
-        String key = text(animation, "anim_key");
-        boolean projectile = projectile(node);
-        if (key.equals("shot") != projectile) {
-            throw new IllegalArgumentException("Only shot uses PROJECTILE collision.");
-        }
-        if (projectile) {
-            throw new IllegalArgumentException("Projectile attacks have no melee sensor; choose a melee attack.");
-        }
-        String action = switch (key) {
-            case "slash", "lunge" -> "slash";
-            case "jab", "twirl" -> "jab";
-            default -> throw new IllegalArgumentException("Unknown attack anim_key: " + key);
+    AttackData attack(String id, Slot slot) {
+        var attacks = data.requireWeapon(id).attackStats();
+        return switch (slot) {
+            case PRIMARY -> attacks.primary();
+            case SECONDARY -> attacks.secondary();
         };
-        float speed = number(animation, "speed");
-        float interval = number(animation, "frame_interval");
-        if (speed <= 0 || interval <= 0) { throw new IllegalArgumentException("Animation timing must be positive."); }
-        return new Attack(action, speed, interval, index(object(node, "stats"), "hit_frame"),
-            index(animation, "sound_frame"));
     }
 
-    Map<String, String> form(String id, Slot slot) throws IOException {
-        attack(id, slot);
-        var bounds = object(attackNode(id, slot), "bounds");
-        String type = text(bounds, "type");
+    Map<String, String> form(String id, Slot slot) {
         var values = new LinkedHashMap<String, String>();
-        values.put("type", type);
-        for (var token : tokens(id, slot)) {
-            if (!token.field().equals("type")) { values.put(token.field(), token.raw()); }
-        }
-        decode(values);
+        tokens(id, slot).forEach((field, token) -> values.put(field, token.value()));
         return values;
     }
 
-    static AttackBounds decode(Map<String, String> values) {
-        var offsets = new EnumMap<Direction, Point>(Direction.class);
-        for (var d : Direction.values()) {
-            offsets.put(d, new Point(decimal(values, offset(d) + "/x").floatValue(),
-                decimal(values, offset(d) + "/y").floatValue()));
+    Candidate candidate(String id, Slot slot, Map<String, String> values) {
+        var original = tokens(id, slot);
+        if (!values.keySet().equals(original.keySet())) {
+            throw new IllegalArgumentException("Draft fields must match the selected attack; projectile bounds cannot be edited.");
         }
-        return new AttackBounds(AttackShape.valueOf(values.get("type")), new Box(
-            decimal(values, "x1").floatValue(), decimal(values, "y1").floatValue(),
-            decimal(values, "x2").floatValue(), decimal(values, "y2").floatValue()), Map.copyOf(offsets));
+        var patched = new StringBuilder(snapshot.source());
+        var fields = new ArrayList<>(original.keySet());
+        fields.sort(Comparator.comparingInt((String field) -> original.get(field).start()).reversed());
+        for (String field : fields) {
+            var token = original.get(field);
+            String value = values.get(field);
+            // Unchanged values already passed the production reader. Do not normalize or revalidate their spelling.
+            if (token.value().equals(value)) { continue; }
+            if (isText(field)) {
+                if (value == null || value.isBlank()) {
+                    throw new IllegalArgumentException("Expected nonblank text for " + field);
+                }
+                if (field.equals("bounds/type")) { BoundsType.valueOf(value); }
+                patched.replace(token.start(), token.end(), JSON.writeValueAsString(value));
+            } else if (!sameNumber(numericValue(field, value), token.value())) {
+                patched.replace(token.start(), token.end(), value);
+            }
+        }
+        String source = patched.toString();
+        if (snapshot.source().equals(source)) { return new Candidate(this, snapshot.source(), data); }
+        try {
+            // The production records decide collision/animation compatibility and validate the full catalogue.
+            return new Candidate(this, source, parse(source));
+        } catch (JacksonException e) {
+            throw new IllegalArgumentException("Invalid weapon draft: " + e.getMessage(), e);
+        }
     }
 
-    WeaponFile save(String id, Slot slot, Map<String, String> values, Geometry geometry, Point logicalSize) throws IOException {
-        var old = form(id, slot);
-        geometry.weaponPixels(decode(values), logicalSize);
-        var patched = new StringBuilder(source);
-        for (var token : tokens(id, slot)) {
-            String field = token.field();
-            if (field.equals("type")) {
-                if (!old.get(field).equals(values.get(field))) {
-                    patched.replace(token.start(), token.end(), JSON.writeValueAsString(values.get(field)));
-                }
-            } else {
-                var value = decimal(values, field);
-                if (value.compareTo(decimal(old, field)) != 0) {
-                    patched.replace(token.start(), token.end(), value.toString());
-                }
-            }
+    WeaponFile save(Candidate candidate) throws IOException {
+        if (candidate.baseline != this) {
+            throw new IllegalArgumentException("Draft is not from this file snapshot. Reload and apply it again.");
         }
-        String updated = patched.toString();
-        if (updated.equals(source)) {
-            checkCurrent();
-            return this;
-        }
-        var saved = new WeaponFile(path, updated);
+        checkCurrent();
+        if (snapshot.source().equals(candidate.source)) { return this; }
+
         Path temporary = Files.createTempFile(path.getParent(), ".weapons-", ".tmp");
         try {
-            if (Files.getFileStore(path).supportsFileAttributeView("posix")) {
-                Files.setPosixFilePermissions(temporary, Files.getPosixFilePermissions(path, NOFOLLOW_LINKS));
-            }
             try (var channel = FileChannel.open(temporary, WRITE)) {
-                var bytes = ByteBuffer.wrap(updated.getBytes(StandardCharsets.UTF_8));
+                var bytes = ByteBuffer.wrap(candidate.source.getBytes(StandardCharsets.UTF_8));
                 while (bytes.hasRemaining()) { channel.write(bytes); }
+                if (Files.getFileStore(path).supportsFileAttributeView("posix")) {
+                    Files.setPosixFilePermissions(temporary, Files.getPosixFilePermissions(path, NOFOLLOW_LINKS));
+                }
                 channel.force(true);
             }
-            checkCurrent();
-            // Never fall back to a non-atomic overwrite.
-            Files.move(temporary, path, ATOMIC_MOVE, REPLACE_EXISTING);
+            var saved = new Snapshot(stamp(temporary), candidate.source);
+            synchronized (SAVE_LOCK) {
+                // Serialize this editor's publications. An unrelated process can still race the filesystem rename.
+                checkCurrent();
+                Files.move(temporary, path, ATOMIC_MOVE, REPLACE_EXISTING);
+            }
+            return new WeaponFile(path, saved, candidate.data(), ids);
         } finally {
             Files.deleteIfExists(temporary);
         }
-        return saved;
     }
 
     private void checkCurrent() throws IOException {
-        if (!source.equals(readRegular(path))) {
-            throw new IOException("weapons.json changed on disk. Copy your edits if needed, then Reload and reapply them.");
+        try {
+            if (snapshot.equals(readRegular(path))) { return; }
+        } catch (IOException e) {
+            throw new IOException(staleMessage(), e);
         }
+        throw new IOException(staleMessage());
     }
 
-    private record Token(String field, int start, int end, String raw) { }
+    private static String staleMessage() {
+        return "weapons.json changed on disk or is no longer readable. Reload and reapply your edits.";
+    }
 
-    private List<Token> tokens(String id, Slot slot) throws IOException {
+    private record Token(int start, int end, String value) { }
+
+    private Map<String, Token> tokens(String id, Slot slot) {
         var prefix = JsonPointer.compile("/weapons").appendProperty(id)
-            .appendProperty("attack_stats").appendProperty(slot.key).appendProperty("bounds");
-        var fields = new LinkedHashMap<JsonPointer, String>();
-        for (String field : FIELDS) { fields.put(prefix.append(JsonPointer.compile("/" + field)), field); }
-        var matches = new ArrayList<Token>();
+            .appendProperty("attack_stats").appendProperty(slot.key);
+        var allowed = new ArrayList<>(TIMING_FIELDS);
+        if (attack(id, slot).collisionType() == CollisionType.MELEE) { allowed.addAll(BOUNDS_FIELDS); }
+        var paths = new HashMap<JsonPointer, String>();
+        for (String field : allowed) { paths.put(prefix.append(JsonPointer.compile("/" + field)), field); }
+
+        var source = snapshot.source();
+        var matches = new HashMap<String, Token>();
         try (var parser = JSON.createParser(jsonInput(source))) {
             for (JsonToken token; (token = parser.nextToken()) != null;) {
                 if (!token.isScalarValue()) { continue; }
-                String field = fields.get(parser.getParsingContext().pathAsPointer());
+                String field = paths.get(parser.streamReadContext().pathAsPointer());
                 if (field == null) { continue; }
-                if (!(field.equals("type") ? token == JsonToken.VALUE_STRING : token.isNumeric())) {
-                    throw new IllegalArgumentException("Invalid bounds value for " + field);
-                }
                 parser.finishToken();
                 int start = (int) parser.currentTokenLocation().getCharOffset();
                 int end = (int) parser.currentLocation().getCharOffset();
-                matches.add(new Token(field, start, end, source.substring(start, end)));
+                String value = isText(field) ? parser.getString() : source.substring(start, end);
+                matches.put(field, new Token(start, end, value));
             }
         }
-        if (matches.size() != fields.size()) {
-            throw new IllegalArgumentException("Bounds require a type, four coordinates and all four directional offsets.");
+        var ordered = new LinkedHashMap<String, Token>();
+        for (String field : allowed) {
+            ordered.put(field, Objects.requireNonNull(matches.get(field), field));
         }
-        matches.sort(Comparator.comparingInt(Token::start).reversed());
-        return matches;
+        return ordered;
     }
 
-    private JsonNode attackNode(String id, Slot slot) {
-        return object(object(object(weapons, id), "attack_stats"), slot.key);
+    private static WeaponsData parse(String source) {
+        var definitions = READER.<WeaponsData>readValue(jsonInput(source));
+        if (definitions == null) { throw new IllegalArgumentException("Expected a weapons catalogue"); }
+        return definitions;
     }
 
-    private static boolean projectile(JsonNode node) {
-        return switch (text(node, "collision_type")) {
-            case "MELEE" -> false;
-            case "PROJECTILE" -> true;
-            default -> throw new IllegalArgumentException("Unknown attack collision_type.");
-        };
+    private static void checkEnumSpelling(JsonNode authored, WeaponsData definitions) {
+        // Jackson trims ordinary enum strings. Require the exact authored names without replacing production binding.
+        definitions.weapons().forEach((id, weapon) -> {
+            var slots = authored.path(id).path("attack_stats");
+            for (var slot : Slot.values()) {
+                var json = slots.path(slot.key);
+                var attack = slot == Slot.PRIMARY ? weapon.attackStats().primary() : weapon.attackStats().secondary();
+                var location = id + "/attack_stats/" + slot.key;
+                requireEnum(json, "/collision_type", attack.collisionType(), location);
+                requireEnum(json, "/bounds/type", attack.bounds().type(), location);
+                requireEnum(json, "/stats/knockback/direction", attack.stats().knockback().direction(), location);
+            }
+        });
     }
 
-    static String offset(Direction d) { return "offset_" + d.key(); }
-    static JsonNode parse(String json) throws IOException {
-        // Retain any UTF-8 BOM in the source and token offsets by treating it as leading whitespace.
-        return JSON.readTree(jsonInput(json));
+    private static void requireEnum(JsonNode json, String field, Enum<?> value, String location) {
+        if (!value.name().equals(json.at(field).stringValue())) {
+            throw new IllegalArgumentException("Expected exact enum spelling at " + location + field);
+        }
     }
 
     private static String jsonInput(String json) {
+        // Preserve source offsets when an optional UTF-8 BOM is present.
         return json.startsWith("\ufeff") ? " " + json.substring(1) : json;
     }
 
-    private static String readRegular(Path path) throws IOException {
-        if (!Files.isRegularFile(path, NOFOLLOW_LINKS)) {
-            throw new IOException("Missing or not a regular file: " + path);
+    private record Stamp(Object fileKey, FileTime modified, long size) { }
+    private record Snapshot(Stamp stamp, String source) { }
+
+    private static Stamp stamp(Path path) throws IOException {
+        var attributes = Files.readAttributes(path, BasicFileAttributes.class, NOFOLLOW_LINKS);
+        if (!attributes.isRegularFile()) { throw new IOException("Not a regular file: " + path); }
+        return new Stamp(attributes.fileKey(), attributes.lastModifiedTime(), attributes.size());
+    }
+
+    private static Snapshot readRegular(Path path) throws IOException {
+        var before = stamp(path);
+        byte[] bytes;
+        try (var input = Files.newInputStream(path, NOFOLLOW_LINKS)) {
+            bytes = input.readAllBytes();
         }
-        return Files.readString(path, StandardCharsets.UTF_8);
-    }
-
-    static JsonNode object(JsonNode node, String field) {
-        var value = node.path(field);
-        if (!value.isObject()) { throw new IllegalArgumentException("Expected object: " + field); }
-        return value;
-    }
-
-    static String text(JsonNode node, String field) {
-        var value = node.path(field);
-        if (!value.isTextual() || value.textValue().isBlank()) {
-            throw new IllegalArgumentException("Expected nonblank text: " + field);
+        if (!before.equals(stamp(path)) || before.size() != bytes.length) {
+            throw new IOException("File changed while reading: " + path);
         }
-        return value.textValue();
+        return new Snapshot(before, StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString());
     }
 
-    static float number(JsonNode node, String field) {
-        var value = node.path(field);
-        if (!value.isNumber() || !Float.isFinite(value.floatValue())) {
-            throw new IllegalArgumentException("Expected finite number: " + field);
-        }
-        return value.floatValue();
+    private static boolean isText(String field) {
+        return field.equals("animation/anim_key") || field.equals("bounds/type");
     }
 
-    private static int index(JsonNode node, String field) {
-        var value = node.path(field);
-        if (!value.isIntegralNumber() || !value.canConvertToInt() || value.intValue() < 0) {
-            throw new IllegalArgumentException("Expected nonnegative frame index: " + field);
-        }
-        return value.intValue();
-    }
-
-    private static BigDecimal decimal(Map<String, String> values, String name) {
+    private static boolean sameNumber(BigDecimal draft, String original) {
         try {
-            var number = new BigDecimal(values.getOrDefault(name, "").strip());
-            if (Float.isFinite(number.floatValue())) { return number; }
+            return draft.compareTo(new BigDecimal(original)) == 0;
+        } catch (NumberFormatException ignored) {
+            // A legal authored float token may have an exponent outside BigDecimal's scale range.
+            return false;
+        }
+    }
+
+    private static BigDecimal numericValue(String field, String value) {
+        boolean frame = field.equals("animation/sound_frame") || field.equals("stats/hit_frame");
+        try {
+            if (value != null && (frame ? FRAME : NUMBER).matcher(value).matches()) {
+                if (frame) {
+                    int index = Integer.parseInt(value);
+                    if (index >= 0) { return BigDecimal.valueOf(index); }
+                } else {
+                    var decimal = new BigDecimal(value);
+                    float number = decimal.floatValue();
+                    if (Float.isFinite(number) && (number != 0 || decimal.signum() == 0)) { return decimal; }
+                }
+            }
         } catch (NumberFormatException ignored) { }
-        throw new IllegalArgumentException("Enter a finite number for " + name.replace('_', ' ') + ".");
+        throw new IllegalArgumentException("Expected " + (frame ? "a nonnegative integer" : "a finite float")
+            + " for " + field);
     }
 }

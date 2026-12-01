@@ -50,6 +50,18 @@ dependencies {
   }
 }
 
+// The weapon tester needs the desktop ServiceLoader provider, not the game fat JAR or its assets.
+configurations.consumable('rendererAdapter')
+artifacts.add('rendererAdapter', tasks.register('rendererAdapterJar', Jar) {
+  archiveClassifier = 'renderer-adapter'
+  from(tasks.named('compileJava')) {
+    include 'io/mindspice/lute/engine/lwjgl3/LwjglCompatibilityVertexArrays*.class'
+  }
+  from('src/main/resources') {
+    include 'META-INF/services/io.mindspice.lute.engine.systems.CompatibilityVertexArrays'
+  }
+})
+
 tasks.register('compositeRenderTest', JavaExec) {
   dependsOn testClasses
   classpath = sourceSets.test.runtimeClasspath

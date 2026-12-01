@@ -26,9 +26,12 @@ import io.mindspice.lute.engine.screen.ScreenManager;
 import io.mindspice.lute.engine.singletons.GameConsts;
 import io.mindspice.lute.engine.input.InputAction;
 import io.mindspice.lute.engine.screen.MenuScreen;
+import io.mindspice.lute.engine.systems.AttackRehearsal;
 import io.mindspice.lute.engine.systems.TestAreaSystem;
 import io.mindspice.lute.gameplay.HoardRun;
 
+import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 import java.util.Arrays;
@@ -52,11 +55,13 @@ public class GameCore extends Game {
     private int windowWidth, windowHeight;
     private Engine engine;
     private GameData gameData;
+    private boolean rehearsalOpen;
 
 
     @Override
     public void create() {
         gameData = null;
+        rehearsalOpen = false;
         GameConsts.loadSettings();
         Gdx.app.setLogLevel(Application.LOG_DEBUG);
 
@@ -98,12 +103,35 @@ public class GameCore extends Game {
     private void startMap(String mapId) { startMap(mapId, GameScreen::new); }
 
     private void startMap(String mapId, Function<MapAssets, GameScreen> createScreen) {
-        if (gameData == null) { gameData = DataLoader.loadGameData(); }
+        startMap(mapId, createScreen, screen -> { });
+    }
 
-        Runnable switchToGameScreen = () -> {
-            screenManager.getSwitchScreenThunk("GameScreen").run();
-            screenManager.unloadScreen("InitialLoading");
-        };
+    /** Render-thread entry point, independent of the ordinary Test Area menu action. */
+    public void startAttackRehearsal(Consumer<AttackRehearsal> ready) {
+        Objects.requireNonNull(ready, "ready");
+        if (rehearsalOpen) { throw new IllegalStateException("Attack rehearsal is already open"); }
+        rehearsalOpen = true;
+        try {
+            startMap("hoard_mode", assets -> new GameScreen(assets,
+                new GameConsts.DebugLayers(false, false, false, false, true), null,
+                TestAreaSystem.forRehearsal(inputManager)), screen -> ready.accept(screen.attackRehearsal()));
+        } catch (RuntimeException | Error failure) {
+            rehearsalOpen = false;
+            throw failure;
+        }
+    }
+
+    /** Disposes the rehearsal (or cancels its loading) and returns to the main menu, if present. */
+    public void exitAttackRehearsal() {
+        if (!rehearsalOpen) { return; }
+        rehearsalOpen = false;
+        screenManager.unloadScreen("InitialLoading");
+        screenManager.unloadScreen("GameScreen");
+        if (menu != null) { screenManager.switchScreens("Menu"); }
+    }
+
+    private void startMap(String mapId, Function<MapAssets, GameScreen> createScreen, Consumer<GameScreen> ready) {
+        if (gameData == null) { gameData = DataLoader.loadGameData(); }
 
         MapAssets assets = ManifestLoader.parseMapManifest(mapId);
         var initialAssets = new ArrayList<>(CharacterAssets.all(gameData.weaponsData().atlas()));
@@ -111,8 +139,16 @@ public class GameCore extends Game {
         for (String id : gameData.weaponsData().weapons().keySet()) {
             initialAssets.addAll(WeaponAssets.of(id, gameData.weaponsData()).all());
         }
-        screenManager.loadScreen("GameScreen", createScreen.apply(assets));
-        screenManager.loadScreen("InitialLoading", new LoadingScreen(assetService, switchToGameScreen, initialAssets));
+        // Systems are installed into the shared engine by the constructor; dispose any previous visit first.
+        screenManager.unloadScreen("InitialLoading");
+        screenManager.unloadScreen("GameScreen");
+        var screen = createScreen.apply(assets);
+        screenManager.loadScreen("GameScreen", screen);
+        screenManager.loadScreen("InitialLoading", new LoadingScreen(assetService, () -> {
+            screenManager.switchScreens("GameScreen");
+            screenManager.unloadScreen("InitialLoading");
+            ready.accept(screen);
+        }, initialAssets));
 
         screenManager.switchScreens("InitialLoading");
     }

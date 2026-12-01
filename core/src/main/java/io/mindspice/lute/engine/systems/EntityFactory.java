@@ -22,6 +22,7 @@ import io.mindspice.lute.engine.assets.MapAssets;
 import io.mindspice.lute.engine.assets.WeaponAssets;
 import io.mindspice.lute.engine.assets.CharacterAssets;
 import io.mindspice.lute.engine.assets.ObjectAssets;
+import io.mindspice.lute.engine.data.json.AttackAnimKey;
 import io.mindspice.lute.engine.data.json.CharacterBounds;
 import io.mindspice.lute.engine.data.json.CollisionData;
 import io.mindspice.lute.engine.behaviorgraph.BehaviorGraphs;
@@ -62,6 +63,11 @@ public class EntityFactory extends EntitySystem {
     }
 
     public Entity getPlayerEntity(Vector2 pixelPosition, PlayerState state, Facing.Direction spawnFacing) {
+        return getPlayerEntity(pixelPosition, state, spawnFacing, null);
+    }
+
+    Entity getPlayerEntity(Vector2 pixelPosition, PlayerState state, Facing.Direction spawnFacing,
+                           Map<String, CombatWeapon.Weapon> preparedWeapons) {
         var facing = state == null ? spawnFacing : state.facing().getDirection();
         var data = GameCore.INSTANCE.getGameData();
         var playerAnimation = data.playerData().animation();
@@ -78,7 +84,8 @@ public class EntityFactory extends EntitySystem {
         }
         var transform = characterTransform(pixelPosition, logical.width(), logical.height());
         var size = transform.getSize();
-        var weapons = createWeapons(data.weaponsData(), animation, new Vector2(size.x * 0.5f, size.y * 0.5f));
+        var anchor = new Vector2(size.x * 0.5f, size.y * 0.5f);
+        var weapons = preparedWeapons == null ? createWeapons(data.weaponsData(), animation, anchor) : preparedWeapons;
         if (state == null) {
             var equipment = new Loadout.Equipment(player.loadout().head(), player.loadout().body(),
                 player.loadout().hands(), player.loadout().feet());
@@ -245,6 +252,54 @@ public class EntityFactory extends EntitySystem {
         }
         validateAttackFrames(animation, base, requiredFrames);
         return Map.copyOf(weapons);
+    }
+
+    AttackRehearsal.PreparedCatalog prepareRehearsalCatalog(WeaponsData candidate, Entity player, float tick) {
+        var animation = Animation2D.MAPPER.get(player);
+        var anchor = Transform.MAPPER.get(player).getSize().cpy().scl(.5f);
+        var base = assetService.get(TextureAtlas.class, animation.getAtlasId());
+        var weaponAtlas = assetService.get(TextureAtlas.class, CharacterAssets.WEAPONS.id());
+        // Unlike gameplay catalogs, drafts are never placed in the shared factory cache.
+        var weapons = validateWeapons(candidate, animation, anchor, base, weaponAtlas);
+        var counts = new HashMap<AttackRehearsal.Clip, Integer>();
+        weapons.forEach((id, weapon) -> {
+            validateRehearsalClip(id + "/primary", weapon.primary(), animation, base, tick, counts);
+            validateRehearsalClip(id + "/secondary", weapon.secondary(), animation, base, tick, counts);
+        });
+        return new AttackRehearsal.PreparedCatalog(weapons, counts);
+    }
+
+    private static void validateRehearsalClip(String label, CombatWeapon.Attack attack, Animation2D animation,
+                                               TextureAtlas atlas, float tick, Map<AttackRehearsal.Clip, Integer> counts) {
+        var action = attack.animation().action();
+        for (var facing : Facing.Direction.values()) {
+            int count = counts.computeIfAbsent(new AttackRehearsal.Clip(action, facing),
+                key -> atlas.findRegions(animation.regionKey(key.action(), key.facing())).size);
+            validateRehearsalTiming(label + "/" + facing, attack, count, tick);
+        }
+    }
+
+    private static void validateRehearsalTiming(String label, CombatWeapon.Attack attack, int frames, float tick) {
+        var animation = attack.animation();
+        float interval = animation.frameInterval();
+        float speed = animation.speed();
+        float clip = frames * interval; // LibGDX uses a float clock; a finite wall time cannot rescue this overflow.
+        float step = tick * speed;
+        double seconds = (double) clip / speed;
+        boolean lunge = attack.animKey() == AttackAnimKey.LUNGE;
+        boolean twirl = attack.animKey() == AttackAnimKey.TWIRL;
+        float windup = lunge ? (2f * tick) * speed : step;
+        // Compare against the runtime cue in clip-clock units, without subtracting rounded wall times.
+        double live = (double) clip - attack.hitFrame() * interval;
+        double release = (double) clip - (BowAim.FULL_DRAW_FRAME + 1) * interval;
+        boolean missedWindow = attack.collisionType() == WeaponsData.WeaponData.CollisionType.MELEE
+            && !twirl && live < windup;
+        boolean missedRelease = attack.animKey() == AttackAnimKey.SHOT && release < step;
+        if (!Float.isFinite(clip) || !Float.isFinite(clip + windup) || !(interval / speed > 0f)
+            || seconds > 60d || step < Math.ulp(clip) || missedWindow || missedRelease
+            || (twirl && seconds <= 8d * tick)) {
+            throw new IllegalArgumentException(label + ": attack timing does not fit the rehearsal physics tick or 60s clip limit");
+        }
     }
 
     private static void validateAttackFrames(Animation2D animation, TextureAtlas atlas, Map<String, Long> requiredFrames) {

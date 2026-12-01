@@ -64,6 +64,7 @@ public class RenderSystem extends SortedIteratingSystem implements Disposable {
     private final GameConsts.DebugLayers debugLayers;
     private LightingOutlines outlines;
     private GameplayHud hud;
+    private Entity framedPlayer;
 
     public RenderSystem(Batch batch, Viewport viewport, OrthographicCamera camera, AssetService assets,
                         GameConsts.DebugLayers debugLayers) {
@@ -95,12 +96,31 @@ public class RenderSystem extends SortedIteratingSystem implements Disposable {
         this.sessionSeconds = sessionSeconds;
     }
 
+    public void drawRehearsal(OrthographicCamera preview, PhysicDebugRenderSystem debug) {
+        if (viewport.getScreenWidth() <= 0 || viewport.getScreenHeight() <= 0) { return; }
+        Entity player = getEngine().getSystem(TiledSystem.class).activePlayer();
+        var transform = Transform.MAPPER.get(player);
+        // Frame three player heights; stay at the take's origin even through a lunge.
+        preview.viewportHeight = transform.getSize().y * 3f;
+        preview.viewportWidth = preview.viewportHeight * viewport.getScreenWidth() / viewport.getScreenHeight();
+        if (player != framedPlayer) {
+            preview.position.set(transform.centerX(), transform.centerY(), 0f);
+            framedPlayer = player;
+        }
+        preview.update();
+        drawFrame(0f, preview, player, debug);
+    }
+
     @Override
     public void update(float deltaTime) {
+        drawFrame(deltaTime, camera, null, null);
+    }
+
+    private void drawFrame(float deltaTime, OrthographicCamera view, Entity focus, PhysicDebugRenderSystem debug) {
         if (disposed) { throw new IllegalStateException("Render system is disposed"); }
         if (batch.isDrawing()) { throw new IllegalStateException("Render system requires an idle batch"); }
         if (world != null && (viewport.getScreenWidth() <= 0 || viewport.getScreenHeight() <= 0)) { return; }
-        AnimatedTiledMapTile.updateAnimationBaseTime();
+        if (focus == null) { AnimatedTiledMapTile.updateAnimationBaseTime(); }
         var state = new RenderState(desktop);
         float packedColor = batch.getPackedColor();
         var color = batch.getColor().cpy();
@@ -114,29 +134,38 @@ public class RenderSystem extends SortedIteratingSystem implements Disposable {
             this.viewport.apply();
             state.prepare();
             // Query the *applied* GL viewport: FitViewport's logical bounds have already been HiDPI-scaled.
-            int[] pixels = world == null ? null : state.currentViewport();
+            int[] pixels = world != null || focus != null ? state.currentViewport() : null;
             if (pixels != null) {
                 if (pixels[2] == 0 || pixels[3] == 0) { return; }
                 state.isolateOutputZero();
                 Gdx.gl.glEnable(GL20.GL_SCISSOR_TEST);
                 Gdx.gl.glScissor(pixels[0], pixels[1], pixels[2], pixels[3]);
-                Gdx.gl.glClearColor(0, 0, 0, 0);
+                if (focus == null) { Gdx.gl.glClearColor(0, 0, 0, 0); }
+                else { Gdx.gl.glClearColor(0.10f, 0.11f, 0.13f, 1f); }
                 Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
                 Gdx.gl.glDisable(GL20.GL_SCISSOR_TEST);
             }
-            compositor.compose(getEntities(), camera);
+            compositor.compose(focus == null ? getEntities() : List.of(focus), view);
             batch.setTransformMatrix(new Matrix4());
             batch.setShader(worldShader);
             batch.enableBlending();
             straightBlend();
-            batch.setProjectionMatrix(camera.combined);
+            batch.setProjectionMatrix(view.combined);
             batch.begin();
             batch.setColor(Color.WHITE);
-            mapRenderer.setView(camera);
-            bgLayers.forEach(mapRenderer::renderMapLayer);
+            if (focus == null) {
+                mapRenderer.setView(camera);
+                bgLayers.forEach(mapRenderer::renderMapLayer);
+            }
             batch.setColor(Color.WHITE);
             var combat = getEngine().getSystem(CombatSystem.class);
             if (combat != null) { for (var arrow : combat.arrows()) { drawArrow(arrow); } }
+            if (focus != null) {
+                processEntity(focus, deltaTime);
+                batch.end();
+                if (debug != null) { debug.drawPlayer(focus, view); }
+                return;
+            }
             forceSort();
             super.update(deltaTime);
             straightBlend();

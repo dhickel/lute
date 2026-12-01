@@ -5,6 +5,7 @@ import com.badlogic.ashley.core.EntitySystem;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.glutils.HdpiUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.World;
@@ -34,6 +35,10 @@ public class GameScreen extends ScreenAdapter {
     private final TiledSystem tiled;
     private final RenderSystem renderer;
     private final ArenaSystem arena;
+    private final boolean rehearsalMode;
+    private final OrthographicCamera rehearsalCamera;
+    private PhysicDebugRenderSystem physicsDebug;
+    private AttackRehearsal rehearsal;
     private final IntBuffer callerViewport = BufferUtils.newIntBuffer(4);
     private final GameConsts.NightAmbient ambient = GameConsts.NIGHT_AMBIENT;
     private final Consumer<HoardRun> onDeath;
@@ -58,6 +63,8 @@ public class GameScreen extends ScreenAdapter {
                       Consumer<HoardRun> onDeath, ArenaSystem arena) {
         this.onDeath = onDeath;
         this.arena = arena;
+        this.rehearsalMode = arena instanceof TestAreaSystem testArea && testArea.isRehearsal();
+        this.rehearsalCamera = rehearsalMode ? new OrthographicCamera() : null;
         this.game = GameCore.INSTANCE;
         this.inputManager = this.game.getInputManager();
         this.engine = this.game.getEngine();
@@ -68,7 +75,10 @@ public class GameScreen extends ScreenAdapter {
 
         try {
             addSystem(new WorldTimeSystem(GameConsts.DAY_LENGTH_MINUTES, arena::isActive));
-            addSystem(new EventSystem());
+            var events = new EventSystem();
+            // Flush this tick's sounds before it can be paused or replaced by another take.
+            if (rehearsalMode) { events.priority = 1; }
+            addSystem(events);
             addSystem(arena);
             addSystem(new AttackCooldownSystem());
             addSystem(new ControllerSystem(game.bowCrosshairSensitivity()));
@@ -89,8 +99,15 @@ public class GameScreen extends ScreenAdapter {
             addSystem(new EntityFactory(physicWorld, game.getAssetService()));
             tiled = new TiledSystem(game.getAssetService(), physicWorld, inputManager, debugLayers.assetValidation(), arena);
             addSystem(tiled);
-            if (debugLayers.physics()) { addSystem(new PhysicDebugRenderSystem(physicWorld, game.getCamera())); }
-            if (debugLayers.triggers()) { addSystem(new TriggerDebugRenderSystem(physicWorld, game.getCamera())); }
+            if (debugLayers.physics() || rehearsalMode) {
+                physicsDebug = new PhysicDebugRenderSystem(physicWorld, game.getCamera());
+                addSystem(physicsDebug);
+            }
+            if (rehearsalMode) {
+                renderer.setProcessing(false);
+                physicsDebug.setProcessing(false);
+            }
+            if (!rehearsalMode && debugLayers.triggers()) { addSystem(new TriggerDebugRenderSystem(physicWorld, game.getCamera())); }
         } catch (RuntimeException | Error failure) {
             try { dispose(); }
             catch (RuntimeException | Error cleanupFailure) { failure.addSuppressed(cleanupFailure); }
@@ -112,6 +129,12 @@ public class GameScreen extends ScreenAdapter {
         game.setInputProcessors(inputManager);
         inputManager.regKeyListener(lightingInput);
         visible = true;
+        if (rehearsalMode) { rehearsal = new AttackRehearsal(engine, tiled, game.getGameData().weaponsData()); }
+    }
+
+    public AttackRehearsal attackRehearsal() {
+        if (rehearsal == null) { throw new IllegalStateException("Rehearsal is not mounted"); }
+        return rehearsal;
     }
 
     @Override
@@ -120,6 +143,10 @@ public class GameScreen extends ScreenAdapter {
         inputManager.unRegKeyListener(lightingInput);
         visible = false;
         paused = false;
+        if (rehearsal != null) {
+            rehearsal.close();
+            rehearsal = null;
+        }
         tiled.hideMap();
     }
 
@@ -152,6 +179,11 @@ public class GameScreen extends ScreenAdapter {
             if (state == 1) { game.windowAction(action); }
             if (action == InputAction.TOGGLE_NIGHT && state == 1 && !arena.isActive()) { night = !night; }
         });
+        if (rehearsal != null) {
+            rehearsal.update(delta);
+            updateGameplayFrame(0f);
+            return;
+        }
         float step = delta > 0f ? Math.min(delta, 1 / 30f) : 0f;
         sessionSeconds += step;
         renderer.gameplayFrame(physicWorld, ambient, night, sessionSeconds);
@@ -172,7 +204,11 @@ public class GameScreen extends ScreenAdapter {
             // all three passes the gameplay bounds without updating the camera here.
             HdpiUtils.glViewport(viewport.getScreenX(), viewport.getScreenY(),
                 viewport.getScreenWidth(), viewport.getScreenHeight());
-            engine.update(step);
+            if (rehearsal == null) {
+                engine.update(step);
+            } else {
+                renderer.drawRehearsal(rehearsalCamera, rehearsal.isPhysicsDebug() ? physicsDebug : null);
+            }
         } finally {
             // The saved GL viewport is already in framebuffer pixels.
             Gdx.gl.glViewport(callerViewport.get(0), callerViewport.get(1), callerViewport.get(2), callerViewport.get(3));

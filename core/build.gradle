@@ -151,6 +151,14 @@ tasks.register('combatSystemTest', JavaExec) {
 }
 check.dependsOn combatSystemTest
 
+tasks.register('attackRehearsalTest', JavaExec) {
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath + files(rootProject.file('assets'))
+  mainClass = 'io.mindspice.lute.engine.systems.AttackRehearsalTest'
+  workingDir = rootProject.projectDir
+}
+check.dependsOn attackRehearsalTest
+
 tasks.register('triggerDebugRenderSystemTest', JavaExec) {
   dependsOn testClasses
   classpath = sourceSets.test.runtimeClasspath

@@ -25,26 +25,36 @@ public final class TestAreaSystem extends ArenaSystem {
     private double waveIn;
     private double retryIn;
     private boolean ended;
+    private final boolean rehearsal;
 
-    public TestAreaSystem(InputManager input) { super(input); }
+    public TestAreaSystem(InputManager input) { this(input, false); }
+
+    public static TestAreaSystem forRehearsal(InputManager input) { return new TestAreaSystem(input, true); }
+
+    private TestAreaSystem(InputManager input, boolean rehearsal) {
+        super(input);
+        this.rehearsal = rehearsal;
+    }
+
+    public boolean isRehearsal() { return rehearsal; }
 
     @Override MapRules rulesFor(String mapId, MapTriggers triggers) {
         if (!"hoard_mode".equals(mapId)) { return null; }
-        var areas = HoardSystem.waveAreas(triggers);
+        var areas = rehearsal ? List.<MapTriggers.SpawnArea>of() : HoardSystem.waveAreas(triggers);
         var weapons = GameCore.INSTANCE.getGameData().weaponsData().weapons().keySet().stream().sorted().toList();
         return new MapRules() {
             @Override public List<MapTriggers.SpawnArea> enemyAreas() { return areas; }
             @Override public boolean includeAuthoredEnemyAreas() { return false; }
             @Override public boolean spawnPoint(MapTriggers.SpawnPoint point) {
-                return point.type() != MapTriggers.SpawnType.ENEMY && point.type() != MapTriggers.SpawnType.NPC;
+                return !rehearsal && point.type() != MapTriggers.SpawnType.ENEMY && point.type() != MapTriggers.SpawnType.NPC;
             }
             @Override public Controller setupLoadout(Loadout loadout) {
                 loadout.setWeapon("basic_axe");
-                return Controller.forArenaInventory(weapons);
+                return rehearsal ? new Controller(List.of()) : Controller.forArenaInventory(weapons);
             }
             @Override public void validate(EntityFactory factory, Entity player,
                                            BiFunction<String, Facing.Direction, Rectangle> enemyFootprint) {
-                validateKillDrop(factory);
+                if (!rehearsal) { validateKillDrop(factory); }
             }
             @Override public void start(TiledSystem tiled, RandomGenerator random) {
                 zones = areas;
@@ -58,6 +68,7 @@ public final class TestAreaSystem extends ArenaSystem {
 
     @Override public AwarenessSystem createAwareness(World world) { return new AwarenessSystem(world, false); }
     @Override void advance(TiledSystem tiled, float interval) {
+        if (rehearsal) { return; }
         waveIn -= interval;
         retryIn -= interval;
         if (waveIn <= 0) {
@@ -85,10 +96,11 @@ public final class TestAreaSystem extends ArenaSystem {
         remaining = null;
     }
 
-    @Override boolean creditKill(Entity enemy) { return true; }
+    @Override boolean creditKill(Entity enemy) { return !rehearsal; }
     @Override boolean isGameOver() { return ended; }
     @Override void endRun() { ended = true; }
     @Override String statusText() {
+        if (rehearsal) { return "Attack Rehearsal"; }
         return ended ? "Test Area   Game Over" : "Test Area   Next wave in " + (int) Math.ceil(waveIn) + "s";
     }
 }

@@ -2,51 +2,64 @@ plugins {
   id 'application'
 }
 
-repositories { mavenCentral() }
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
-
-// JavaFX publishes platform jars; only the tester needs them.
-def javafxPlatform = providers.systemProperty('os.name').zip(providers.systemProperty('os.arch')) { name, arch ->
-  def os = name.toLowerCase(Locale.ROOT)
-  def arm = arch in ['aarch64', 'arm64']
-  def platform = os.startsWith('linux') ? 'linux' : os.startsWith('mac') ? 'mac' : os.startsWith('windows') ? 'win' : null
-  if (platform == null || (!(arch in ['amd64', 'x86_64']) && !arm) || (arm && platform == 'win')) {
-    throw new GradleException("Unsupported JavaFX platform: $os / $arch")
-  }
-  arm ? "$platform-aarch64" : platform
-}
-
 dependencies {
-  ['base', 'graphics', 'controls'].each { module ->
-    addProvider('implementation', javafxPlatform.map { platform -> "org.openjfx:javafx-$module:25.0.2:$platform" }) {
-      transitive = false
-    }
-  }
-  implementation 'com.fasterxml.jackson.core:jackson-databind:2.22.0'
-  implementation 'com.badlogicgames.gdx:gdx:1.14.2'
+  implementation project(':core')
+  runtimeOnly project(path: ':lwjgl3', configuration: 'rendererAdapter')
+  implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+  implementation "com.badlogicgames.gdx-controllers:gdx-controllers-desktop:$gdxControllersVersion"
+  implementation "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
+  runtimeOnly "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+  runtimeOnly "com.badlogicgames.gdx:gdx-box2d-platform:$gdxVersion:natives-desktop"
+  runtimeOnly "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-desktop"
+  implementation 'tools.jackson.core:jackson-databind:3.3.0' // matches :core's weapon loader
+  implementation 'com.fasterxml.jackson.core:jackson-databind:2.22.0' // legacy preview and geometry fixtures
   testImplementation 'org.junit.jupiter:junit-jupiter:5.14.3'
   testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.14.3'
+
+  // Match :lwjgl3's Java 25-compatible LWJGL modules and their native artifacts.
+  constraints {
+    ['lwjgl', 'lwjgl-glfw', 'lwjgl-jemalloc', 'lwjgl-openal', 'lwjgl-opengl', 'lwjgl-stb'].each { module ->
+      implementation "org.lwjgl:$module:$lwjgl3Version"
+    }
+  }
+}
+
+// Game resource paths are relative to assets/; authored input stays separate.
+def runtimeAssets = rootProject.file('assets')
+def rawAssets = rootProject.file('raw_assets')
+def desktopJvmArgs = ['--enable-native-access=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED']
+if (System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('mac')) {
+  desktopJvmArgs += '-XstartOnFirstThread'
 }
 
 application {
   mainClass = 'io.mindspice.lute.weapontester.WeaponTester'
-  applicationDefaultJvmArgs = ['--enable-native-access=ALL-UNNAMED']
+  applicationDefaultJvmArgs = desktopJvmArgs
 }
 
-sourceSets.test.resources.srcDir('../test-fixtures')
+sourceSets.test.resources.srcDir(rootProject.file('test-fixtures'))
 
-tasks.named('run', JavaExec) { workingDir = projectDir.parentFile }
-tasks.named('test', Test) { useJUnitPlatform { excludeTags 'display' } }
+tasks.named('run', JavaExec) {
+  workingDir = runtimeAssets
+  systemProperty 'tester.rawInput', rawAssets.absolutePath
+  environment '__GL_THREADED_OPTIMIZATIONS', '0'
+}
 
-tasks.register('uiSmokeTest', Test) {
-  description = 'Exercises the editor and Canvas on a desktop JavaFX display.'
+tasks.named('test', Test) {
+  jvmArgs '--enable-native-access=ALL-UNNAMED'
+  useJUnitPlatform { excludeTags 'gl' }
+}
+
+tasks.register('glTest', Test) {
+  group = 'verification'
+  description = 'Runs weapon tester GL tests on a desktop display.'
   testClassesDirs = sourceSets.test.output.classesDirs
   classpath = sourceSets.test.runtimeClasspath
-  def raw = file('../raw_assets')
-  inputs.files(fileTree(raw) {
-    include 'data/player.json', 'data/weapons.json', 'game.settings.json', 'sprites/**/*.png'
-  })
-  systemProperty 'tester.rawInput', raw.absolutePath
-  jvmArgs '--enable-native-access=ALL-UNNAMED'
-  useJUnitPlatform { includeTags 'display' }
+  workingDir = runtimeAssets
+  inputs.dir(runtimeAssets)
+  inputs.dir(rawAssets)
+  systemProperty 'tester.rawInput', rawAssets.absolutePath
+  jvmArgs desktopJvmArgs
+  environment '__GL_THREADED_OPTIMIZATIONS', '0'
+  useJUnitPlatform { includeTags 'gl' }
 }

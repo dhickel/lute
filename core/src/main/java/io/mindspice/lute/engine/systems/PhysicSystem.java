@@ -21,6 +21,7 @@ public class PhysicSystem extends IteratingSystem implements EntityListener {
     private final Array<Entity> dashing = new Array<>();
 
     long completedSteps() { return completedSteps; }
+    float stepInterval() { return interval; }
     float pendingTime() { return (float) accumulator; }
 
 
@@ -68,7 +69,9 @@ public class PhysicSystem extends IteratingSystem implements EntityListener {
         }
         world.clearForces();
 
-        float alpha = (float) (accumulator / interval);
+        // Rehearsal renders exactly the inspected physics tick, not the previous interpolation sample.
+        float alpha = arena instanceof TestAreaSystem testArea && testArea.isRehearsal()
+            ? 1f : (float) (accumulator / interval);
         getEntities().forEach(e -> interpolateEntity(e, alpha));
 
 //        for(int i = 0; i < getEntities().size(); ++i) {

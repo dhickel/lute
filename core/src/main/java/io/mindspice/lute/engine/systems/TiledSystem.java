@@ -22,6 +22,7 @@ import io.mindspice.lute.engine.assets.Asset;
 import io.mindspice.lute.engine.assets.AssetService;
 import io.mindspice.lute.engine.assets.MapAssets;
 import io.mindspice.lute.engine.components.*;
+import io.mindspice.lute.engine.data.json.WeaponsData;
 import io.mindspice.lute.engine.events.Event;
 import io.mindspice.lute.engine.events.EventEmitter;
 import io.mindspice.lute.engine.input.InputManager;
@@ -135,6 +136,24 @@ public class TiledSystem extends EntitySystem implements EventEmitter {
 
     Entity activePlayer() { return active.player; }
 
+    private boolean isRehearsal() { return arena instanceof TestAreaSystem testArea && testArea.isRehearsal(); }
+
+    AttackRehearsal.PreparedCatalog prepareRehearsalCatalog(WeaponsData candidate, float tick) {
+        if (!isRehearsal() || active == null) { throw new IllegalStateException("Rehearsal is not mounted"); }
+        return getEngine().getSystem(EntityFactory.class).prepareRehearsalCatalog(candidate, active.player, tick);
+    }
+
+    private record AttackTake(String weaponId, AttackRehearsal.Pose pose, Map<String, CombatWeapon.Weapon> weapons) { }
+
+    void replayAttack(AttackRehearsal.Replay replay, Map<String, CombatWeapon.Weapon> weapons) {
+        var pose = replay.pose();
+        if (!active.mapBounds.contains(pose.centerX() * GameConsts.UNIT_SCALE, pose.centerY() * GameConsts.UNIT_SCALE)) {
+            throw new IllegalArgumentException("Replay center must be inside the arena");
+        }
+        var next = prepareRuntime(active.map, active.entry, new ArrayList<>(), new AttackTake(replay.weaponId(), pose, weapons));
+        install(next);
+    }
+
     void addArenaEntity(Entity entity) {
         active.entities.add(entity);
         if (ActorAi.MAPPER.has(entity)) { active.arrivingEnemies.add(entity); }
@@ -212,10 +231,11 @@ public class TiledSystem extends EntitySystem implements EventEmitter {
         bindMap(engine, null);
         releaseAssets(active.ownedAssets, List.of());
         active = null;
+        if (isRehearsal()) { playerState = null; }
     }
 
     boolean requestTravel(Entity player, String mapId, String spawn) {
-        if (active == null || active.player != player || !Health.MAPPER.get(player).isAlive()) { return false; }
+        if (isRehearsal() || active == null || active.player != player || !Health.MAPPER.get(player).isAlive()) { return false; }
         if (pendingTravel == null) { pendingTravel = new Travel(player, mapId, spawn); }
         return true;
     }
@@ -310,6 +330,11 @@ public class TiledSystem extends EntitySystem implements EventEmitter {
     // Build the replacement without registering entities or stepping the shared World.
     // Authored-data failures leave the active runtime intact.
     private RuntimeMap prepareRuntime(TiledMap map, Entry destination, List<Asset<?>> acquired) {
+        return prepareRuntime(map, destination, acquired, null);
+    }
+
+    private RuntimeMap prepareRuntime(TiledMap map, Entry destination, List<Asset<?>> acquired,
+                                      AttackTake replay) {
         if (physicsWorld.isLocked()) { throw new IllegalStateException("Cannot change maps during a physics step"); }
         var triggers = MapTriggers.parse(map);
         var mapId = destination.assets().mapAsset().id();
@@ -324,7 +349,7 @@ public class TiledSystem extends EntitySystem implements EventEmitter {
             initMapBoundary(next);
             loadMapObjects(next);
             if (point != null) {
-                next.player = createPlayer(next, point);
+                next.player = createPlayer(next, point, replay);
                 if (hiddenPlayerCorpse != null) { death.restore(next.player, hiddenPlayerCorpse, simulationSeconds); }
             }
             var factory = getEngine().getSystem(EntityFactory.class);
@@ -365,7 +390,8 @@ public class TiledSystem extends EntitySystem implements EventEmitter {
                 }
             }
             if (assetValidation && rules != null) { rules.validate(factory, next.player, enemyFootprint); }
-            next.sensors = getEngine().getSystem(MapSensorSystem.class).prepareMap(triggers);
+            // Terrain remains physical; authored triggers must not relocate or otherwise interrupt a take.
+            next.sensors = isRehearsal() ? List.of() : getEngine().getSystem(MapSensorSystem.class).prepareMap(triggers);
             return next;
         } catch (RuntimeException | Error failure) {
             for (var entity : next.entities) {
@@ -409,7 +435,7 @@ public class TiledSystem extends EntitySystem implements EventEmitter {
             playerState = next.sessionPlayer;
             var controller = Controller.MAPPER.get(next.player);
             if (controller != null) {
-                inputManager.regKeyListener(controller.getInputListener());
+                if (!isRehearsal()) { inputManager.regKeyListener(controller.getInputListener()); }
                 if (entry.spawn() != null) { sensors.suppressArrivalPortals(next.player); }
             }
         }
@@ -418,7 +444,9 @@ public class TiledSystem extends EntitySystem implements EventEmitter {
         if (next.arena != null) { engine.addEntityListener(next); }
         bindMap(engine, next);
         if (previous != null) { releaseAssets(previous.ownedAssets, next.ownedAssets); }
-        eventEmitter.accept(new Event.Map.Changed(next.entry.assets().mapAsset().id()));
+        if (!isRehearsal() || previous == null) {
+            eventEmitter.accept(new Event.Map.Changed(next.entry.assets().mapAsset().id()));
+        }
     }
 
     private Map<String, DeathSystem.Corpse> activeCorpses() {
@@ -499,7 +527,21 @@ public class TiledSystem extends EntitySystem implements EventEmitter {
     }
 
     private Entity createPlayer(RuntimeMap runtime, MapTriggers.SpawnPoint point) {
-        var player = getEngine().getSystem(EntityFactory.class).getPlayerEntity(point.position(), playerState, point.facing());
+        return createPlayer(runtime, point, null);
+    }
+
+    private Entity createPlayer(RuntimeMap runtime, MapTriggers.SpawnPoint point, AttackTake replay) {
+        var factory = getEngine().getSystem(EntityFactory.class);
+        var position = point.position();
+        var facing = point.facing();
+        if (replay != null) {
+            var pose = replay.pose();
+            position = new Vector2(pose.centerX(), pose.centerY());
+            facing = pose.facing();
+        }
+        var player = replay == null
+            ? factory.getPlayerEntity(position, isRehearsal() ? null : playerState, facing)
+            : factory.getPlayerEntity(position, null, facing, replay.weapons());
         try {
             runtime.entities.add(player);
             // Keep ordinary health and equipment out of the visit's temporary inventory and health pool.
@@ -507,6 +549,7 @@ public class TiledSystem extends EntitySystem implements EventEmitter {
             if (runtime.arenaHealth != null) {
                 var loadout = sessionPlayer.loadout().copy();
                 var controller = runtime.arena.setupLoadout(loadout);
+                if (replay != null) { loadout.setWeapon(replay.weaponId()); }
                 player.add(runtime.arenaHealth).add(loadout).add(controller);
             }
             var properties = runtime.map.getProperties();
