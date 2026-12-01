@@ -2,6 +2,7 @@ package io.mindspice.lute.weapontester;
 
 import io.mindspice.lute.engine.data.json.AttackAnimKey;
 import io.mindspice.lute.engine.data.json.AttackDamage;
+import io.mindspice.lute.engine.data.json.Knockback;
 import io.mindspice.lute.engine.data.json.WeaponsData.WeaponData.CollisionType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -195,7 +196,9 @@ class WeaponFileTest {
         assertEquals(CollisionType.PROJECTILE, file.attack(ID, PRIMARY).collisionType());
         assertEquals(CollisionType.MELEE, file.attack(ID, SECONDARY).collisionType());
         var draft = file.form(ID, PRIMARY);
-        assertEquals(WeaponFile.TIMING_FIELDS, draft.keySet().stream().toList());
+        assertTrue(draft.keySet().containsAll(WeaponFile.TIMING_FIELDS));
+        assertTrue(draft.keySet().containsAll(WeaponFile.STATS_FIELDS));
+        assertTrue(draft.keySet().stream().noneMatch(key -> key.startsWith("bounds/")));
         draft.put("bounds/x1", "9");
         assertThrows(IllegalArgumentException.class, () -> file.candidate(ID, PRIMARY, draft));
         draft.remove("bounds/x1");
@@ -207,6 +210,82 @@ class WeaponFileTest {
         assertEquals(file.attack(ID, PRIMARY).bounds(), candidate.data().requireWeapon(ID).attackStats().primary().bounds());
         file.save(candidate);
         assertEquals(bow.replaceFirst("\"hit_frame\":2", "\"hit_frame\":4"), Files.readString(path));
+    }
+
+    @Test void changesBothDamageFormatsAndAllStatsWithoutRewritingAdjacentSource() throws IOException {
+        // Reverse the keys and vary whitespace to show same-format edits keep the object layout.
+        String range = "{ \"max\" : 19,\r\n \"min\" : 11 }";
+        String source = SOURCE.replace("{\"min\":11,\"max\":19}", range);
+        var path = write(source);
+        var file = WeaponFile.load(path);
+        var draft = file.form(ID, PRIMARY);
+        draft.put(WeaponFile.DAMAGE_MIN, "13");
+        var leafEdit = file.candidate(ID, PRIMARY, draft);
+        assertTrue(leafEdit.hasChanges());
+        file = file.save(leafEdit);
+        String editedRange = range.replace("11", "13");
+        String leafSource = source.replaceFirst(java.util.regex.Pattern.quote(range), editedRange);
+        assertEquals(leafSource, Files.readString(path));
+
+        draft.remove(WeaponFile.DAMAGE_MIN);
+        draft.remove(WeaponFile.DAMAGE_MAX);
+        draft.put(WeaponFile.DAMAGE, "23");
+        draft.put("stats/cost", "7");
+        draft.put("stats/hit_frame", "4");
+        draft.put("stats/cooldown_seconds", "0.75");
+        draft.put("stats/knockback/speed_px_s", "87.5");
+        draft.put("stats/knockback/direction", "FORWARD");
+        file = file.save(file.candidate(ID, PRIMARY, draft));
+        String scalarSource = leafSource.replaceFirst(java.util.regex.Pattern.quote(editedRange), "23")
+            .replaceFirst("\"cost\":3", "\"cost\":7").replaceFirst("\"hit_frame\":2", "\"hit_frame\":4")
+            .replaceFirst("1\\.1234567890123456789", "0.75")
+            .replaceFirst("\"speed_px_s\":63", "\"speed_px_s\":87.5").replaceFirst("ASIDE", "FORWARD");
+        assertEquals(scalarSource, Files.readString(path));
+        var stats = WeaponFile.load(path).attack(ID, PRIMARY).stats();
+        assertEquals(new AttackDamage.Scalar(23), stats.damage());
+        assertEquals(7, stats.cost());
+        assertEquals(4, stats.hitFrame());
+        assertEquals(.75f, stats.cooldownSeconds());
+        assertEquals(new Knockback(87.5f, Knockback.Direction.FORWARD), stats.knockback());
+
+        draft.put("stats/cooldown_seconds", "75e-2");
+        assertFalse(file.candidate(ID, PRIMARY, draft).hasChanges());
+        draft.remove(WeaponFile.DAMAGE);
+        draft.put(WeaponFile.DAMAGE_MIN, "23");
+        draft.put(WeaponFile.DAMAGE_MAX, "23");
+        file.save(file.candidate(ID, PRIMARY, draft));
+        assertEquals(scalarSource.replaceFirst("\"damage\":23", "\"damage\":{\"min\": 23, \"max\": 23}"),
+            Files.readString(path));
+        assertEquals(new AttackDamage.Range(23, 23), WeaponFile.load(path).attack(ID, PRIMARY).stats().damage());
+    }
+
+    @Test void rejectsInvalidStatsInEitherDamageFormat() throws IOException {
+        var path = write(SOURCE);
+        var file = WeaponFile.load(path);
+        var invalid = Map.of(
+            WeaponFile.DAMAGE_MIN, new String[]{"0", "1.0", "2147483648"},
+            WeaponFile.DAMAGE_MAX, new String[]{"10", "<invalid>"},
+            "stats/cost", new String[]{"-1", "2.0", "2147483648"},
+            "stats/cooldown_seconds", new String[]{"0", "-1", "1e100"},
+            "stats/knockback/speed_px_s", new String[]{"-1", "NaN"},
+            "stats/knockback/direction", new String[]{"away", " ASIDE "});
+        invalid.forEach((field, badValues) -> {
+            for (String value : badValues) {
+                var draft = file.form(ID, SECONDARY);
+                draft.put(field, value);
+                assertThrows(IllegalArgumentException.class, () -> file.candidate(ID, SECONDARY, draft), field + "=" + value);
+            }
+        });
+        var scalar = file.form(ID, PRIMARY);
+        scalar.put(WeaponFile.DAMAGE, "22");
+        assertThrows(IllegalArgumentException.class, () -> file.candidate(ID, PRIMARY, scalar));
+        scalar.remove(WeaponFile.DAMAGE_MIN);
+        scalar.remove(WeaponFile.DAMAGE_MAX);
+        for (String value : new String[]{"", "0", "3e1", "2147483648", "1,\"cost\":0"}) {
+            scalar.put(WeaponFile.DAMAGE, value);
+            assertThrows(IllegalArgumentException.class, () -> file.candidate(ID, PRIMARY, scalar), value);
+        }
+        assertEquals(SOURCE, Files.readString(path));
     }
 
     @Test void rejectsStrictDraftErrorsAndUsesProductionCompatibility() throws IOException {

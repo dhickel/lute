@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.List.ListStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane.ScrollPaneStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.SelectBox.SelectBoxStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Window.WindowStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField.TextFieldStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
@@ -44,6 +45,11 @@ final class EditorSkin {
         skin.add("default", new Label.LabelStyle(font, text));
         skin.add("muted", new Label.LabelStyle(font, muted));
         skin.add("error", new Label.LabelStyle(font, Color.valueOf("ffae91")));
+        var dialogPanel = box(skin, "33465a", 0, 0);
+        dialogPanel.setTopHeight(30);
+        var window = new WindowStyle(font, text, dialogPanel);
+        window.stageBackground = skin.newDrawable("pixel", new Color(0, 0, 0, 0.65f));
+        skin.add("default", window);
 
         var button = new TextButtonStyle(normal, active, null, font);
         button.over = hover;

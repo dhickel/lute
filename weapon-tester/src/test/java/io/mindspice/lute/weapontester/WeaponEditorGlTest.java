@@ -33,6 +33,8 @@ import io.mindspice.lute.engine.components.Physic;
 import io.mindspice.lute.engine.components.Player;
 import io.mindspice.lute.engine.components.Transform;
 import io.mindspice.lute.engine.data.json.AttackAnimKey;
+import io.mindspice.lute.engine.data.json.AttackDamage;
+import io.mindspice.lute.engine.data.json.Knockback;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -62,6 +64,7 @@ final class WeaponEditorGlTest {
             Files.write(raw, generated);
             ui.click("reload");
             ui.checkPreviewSize();
+            draftNavigation(ui, raw, generated);
             meleePlayback(ui);
             projectilePlayback(ui);
             loopPlayback(ui, false);
@@ -133,7 +136,10 @@ final class WeaponEditorGlTest {
         for (String key : WeaponFile.BOUNDS_FIELDS) { assertNull(ui.find(key), key); }
         var draw = ui.<TextField>actor("draw-ticks");
         ui.type(draw, "0");
-        ui.assertDraftBlocked();
+        ui.draw();
+        assertTrue(ui.button("replay").isDisabled());
+        assertTrue(ui.button("loop").isDisabled());
+        assertFalse(ui.button("save").isDisabled(), "Preview-only errors do not block authored saves");
         ui.type(draw, "8");
         ui.draw();
         ui.click("replay");
@@ -204,6 +210,12 @@ final class WeaponEditorGlTest {
         ui.type(field, bow ? "9" : field.getText().equals("0") ? "1" : "0");
         ui.draw();
         assertEquals(off, ui.button("loop").getText().toString(), "Editing turns Loop off");
+        ui.click("reload");
+        if (!bow) {
+            ui.resolveDraft("discard");
+        } else {
+            assertNull(ui.find("draft-dialog"), "Reload does not guard preview-only draw edits");
+        }
     }
 
     private void rawSaveAndValidation(EditorDriver ui, Path raw, byte[] generated) throws Exception {
@@ -278,7 +290,7 @@ final class WeaponEditorGlTest {
         assertEquals(1, ui.tick(), "Saving does not alter the active take");
         ui.type(cue, initialCue);
         ui.click("reload");
-        ui.draw();
+        ui.resolveDraft("discard");
         assertEquals(editedCue, ui.<TextField>actor("stats/hit_frame").getText(), "Reload discards form edits");
         assertSame(active, Loadout.MAPPER.get(ui.player()).getWeapon(), "Reload preserves the mounted take");
         assertEquals(1, ui.tick());
@@ -287,8 +299,100 @@ final class WeaponEditorGlTest {
         Files.delete(raw);
         ui.click("save");
         assertTrue(ui.text("validation").contains("Save failed"));
-        ui.assertDraftBlocked();
         assertFalse(Files.exists(raw));
+    }
+
+    private void draftNavigation(EditorDriver ui, Path raw, byte[] generated) throws Exception {
+        ui.selectAttack(AttackAnimKey.SHOT, WeaponFile.Slot.PRIMARY, Facing.Direction.LEFT);
+        var weapon = ui.<SelectBox<String>>actor("weapon");
+        var slot = ui.<SelectBox<WeaponFile.Slot>>actor("slot");
+        String bow = weapon.getSelected();
+        String other = weapon.getItems().get((weapon.getSelectedIndex() + 1) % weapon.getItems().size);
+        var cooldown = ui.<TextField>actor("stats/cooldown_seconds");
+        String decimal = new java.math.BigDecimal(cooldown.getText()).toPlainString();
+        ui.type(cooldown, decimal + (decimal.contains(".") ? "0" : ".0"));
+        ui.type(ui.actor("draw-ticks"), "0");
+        ui.choose(ui.<SelectBox<Facing.Direction>>actor("facing"), Facing.Direction.RIGHT);
+        ui.choose(slot, WeaponFile.Slot.SECONDARY);
+        assertNull(ui.find("draft-dialog"), "Equivalent authored numbers and preview-only edits are clean");
+        ui.choose(slot, WeaponFile.Slot.PRIMARY);
+        ui.type(ui.actor("draw-ticks"), "17");
+
+        ui.chooseNamed("damage-format", "Range");
+        ui.type(ui.actor(WeaponFile.DAMAGE_MIN), "25");
+        ui.type(ui.actor(WeaponFile.DAMAGE_MAX), "29");
+        ui.type(ui.actor("stats/cost"), "37");
+        ui.type(ui.actor("stats/hit_frame"), "0");
+        ui.type(ui.actor("stats/cooldown_seconds"), "2.750");
+        ui.type(ui.actor("stats/knockback/speed_px_s"), "147.5");
+        ui.choose(ui.<SelectBox<String>>actor("stats/knockback/direction"), "FORWARD");
+        ui.click("replay");
+        var preview = Loadout.MAPPER.get(ui.player()).getWeapon().primary();
+        assertEquals(new AttackDamage.Range(25, 29), preview.damage());
+        assertEquals(0, preview.hitFrame());
+        assertEquals(2.75f, preview.cooldownSeconds());
+        assertEquals(new Knockback(147.5f, Knockback.Direction.FORWARD), preview.knockback());
+        assertArrayEquals(generated, Files.readAllBytes(raw));
+
+        var max = ui.<TextField>actor(WeaponFile.DAMAGE_MAX);
+        ui.pick(weapon, other);
+        assertEquals(bow, weapon.getSelected(), "Tentative mouse selection is rolled back before asking");
+        assertEquals(WeaponFile.Slot.PRIMARY, slot.getSelected());
+        ui.resolveDraft("cancel");
+        assertEquals(bow, weapon.getSelected());
+        assertSame(max, ui.find(WeaponFile.DAMAGE_MAX), "Cancel keeps the actual draft controls");
+        assertEquals("29", max.getText());
+        assertEquals("2.750", ui.<TextField>actor("stats/cooldown_seconds").getText());
+        assertEquals("17", ui.<TextField>actor("draw-ticks").getText());
+        ui.choose(weapon, bow);
+        assertNull(ui.find("draft-dialog"), "Choosing the current weapon is a no-op even with a dirty draft");
+        ui.pick(slot, WeaponFile.Slot.SECONDARY);
+        assertEquals(WeaponFile.Slot.PRIMARY, slot.getSelected());
+        ui.resolveDraft("save");
+        assertEquals(WeaponFile.Slot.SECONDARY, slot.getSelected());
+        var persisted = WeaponFile.load(raw).attack(bow, WeaponFile.Slot.PRIMARY).stats();
+        assertEquals(37, persisted.cost());
+        assertEquals(preview.damage(), persisted.damage());
+        assertEquals(preview.hitFrame(), persisted.hitFrame());
+        assertEquals(preview.cooldownSeconds(), persisted.cooldownSeconds());
+        assertEquals(preview.knockback(), persisted.knockback());
+
+        ui.chooseNamed("damage-format", "Scalar");
+        ui.type(ui.actor(WeaponFile.DAMAGE), "0");
+        ui.pick(weapon, other);
+        assertTrue(ui.button("draft-save").isDisabled());
+        assertTrue(ui.text("draft-dialog-error").contains("damage"));
+        ui.click("draft-save");
+        assertNotNull(ui.find("draft-dialog"));
+        assertEquals(bow, weapon.getSelected());
+        ui.resolveDraft("discard");
+        assertEquals(other, weapon.getSelected());
+        assertEquals(persisted, WeaponFile.load(raw).attack(bow, WeaponFile.Slot.PRIMARY).stats());
+
+        ui.chooseNamed("damage-format", "Scalar");
+        var scalar = ui.<TextField>actor(WeaponFile.DAMAGE);
+        ui.type(scalar, "43");
+        byte[] saved = Files.readAllBytes(raw);
+        Files.write(raw, generated); // Simulate an external replacement while editing the temporary raw fixture.
+        ui.click("reload");
+        assertNotNull(ui.find("draft-dialog"));
+        assertFalse(ui.button("draft-save").isDisabled());
+        ui.click("draft-save");
+        ui.draw();
+        assertTrue(ui.text("draft-dialog-error").contains("Save failed"));
+        assertEquals(other, weapon.getSelected());
+        assertSame(scalar, ui.find(WeaponFile.DAMAGE));
+        assertEquals("43", scalar.getText());
+        assertArrayEquals(generated, Files.readAllBytes(raw));
+        ui.resolveDraft("cancel");
+        assertSame(scalar, ui.find(WeaponFile.DAMAGE));
+        ui.click("reload");
+        ui.resolveDraft("discard");
+        assertNotSame(scalar, ui.find(WeaponFile.DAMAGE));
+        assertEquals(other, weapon.getSelected());
+        assertArrayEquals(generated, Files.readAllBytes(raw));
+        assertArrayEquals(generated, Files.readAllBytes(GENERATED));
+        assertFalse(Arrays.equals(saved, generated));
     }
 
     private void exercise(Path source, Scenario scenario) throws Exception {
@@ -407,8 +511,32 @@ final class WeaponEditorGlTest {
             draw();
         }
 
-        <T> void choose(SelectBox<T> box, T value) {
+        void chooseNamed(String name, String item) {
+            var box = this.<SelectBox<Object>>actor(name);
+            for (Object value : box.getItems()) {
+                if (value.toString().equals(item)) {
+                    choose(box, value);
+                    return;
+                }
+            }
+            fail("No option " + item + " in " + name);
+        }
+
+        void resolveDraft(String choice) {
             draw();
+            assertNotNull(find("draft-dialog"));
+            click("draft-" + choice);
+            draw();
+            assertNull(find("draft-dialog"));
+        }
+
+        <T> void choose(SelectBox<T> box, T value) {
+            pick(box, value);
+            assertEquals(value, box.getSelected());
+        }
+
+        <T> void pick(SelectBox<T> box, T value) {
+            reveal(box);
             clickActor(box);
             var menu = box.getScrollPane();
             var list = menu.getList();
@@ -424,10 +552,25 @@ final class WeaponEditorGlTest {
             assertSame(list, stage.hit(row.x, row.y, true), "Menu row is reachable: " + value);
             clickPoint(row);
             draw();
-            assertEquals(value, box.getSelected());
+        }
+
+        private void reveal(Actor actor) {
+            draw();
+            Actor hit = hitAtCenter(actor);
+            if (hit != null && hit.isDescendantOf(actor)) { return; }
+            for (Actor parent = actor.getParent(); parent != null; parent = parent.getParent()) {
+                if (parent instanceof ScrollPane pane) {
+                    var point = actor.localToAscendantCoordinates(pane.getActor(), new Vector2());
+                    pane.setScrollY(pane.getMaxY() + (pane.getScrollHeight() - actor.getHeight()) / 2 - point.y);
+                    pane.updateVisualScroll();
+                    draw();
+                    return;
+                }
+            }
         }
 
         void type(TextField field, String text) {
+            reveal(field);
             clickActor(field);
             assertSame(field, stage.getKeyboardFocus());
             field.selectAll();

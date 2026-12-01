@@ -1,6 +1,8 @@
 package io.mindspice.lute.weapontester;
 
+import io.mindspice.lute.engine.data.json.AttackDamage;
 import io.mindspice.lute.engine.data.json.DataLoader;
+import io.mindspice.lute.engine.data.json.Knockback;
 import io.mindspice.lute.engine.data.json.WeaponsData;
 import io.mindspice.lute.engine.data.json.WeaponsData.WeaponData.AttackData;
 import io.mindspice.lute.engine.data.json.WeaponsData.WeaponData.BoundsType;
@@ -43,13 +45,18 @@ import static java.nio.file.StandardOpenOption.WRITE;
 
 final class WeaponFile {
     static final List<String> TIMING_FIELDS = List.of("animation/anim_key", "animation/speed",
-        "animation/frame_interval", "animation/sound_frame", "stats/hit_frame");
+        "animation/frame_interval", "animation/sound_frame");
+    static final String DAMAGE = "stats/damage";
+    static final String DAMAGE_MIN = DAMAGE + "/min";
+    static final String DAMAGE_MAX = DAMAGE + "/max";
+    static final List<String> STATS_FIELDS = List.of("stats/cost", "stats/hit_frame", "stats/cooldown_seconds",
+        "stats/knockback/speed_px_s", "stats/knockback/direction");
     static final List<String> BOUNDS_FIELDS = List.of("bounds/type", "bounds/x1", "bounds/y1", "bounds/x2", "bounds/y2",
         "bounds/offset_up/x", "bounds/offset_up/y", "bounds/offset_down/x", "bounds/offset_down/y",
         "bounds/offset_left/x", "bounds/offset_left/y", "bounds/offset_right/x", "bounds/offset_right/y");
 
     private static final String INTEGER = "-?(?:0|[1-9][0-9]*)";
-    private static final Pattern FRAME = Pattern.compile(INTEGER);
+    private static final Pattern WHOLE = Pattern.compile(INTEGER);
     private static final Pattern NUMBER = Pattern.compile(INTEGER + "(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?");
     private static final JsonMapper JSON = DataLoader.mapper.rebuild()
         .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
@@ -86,6 +93,7 @@ final class WeaponFile {
         }
 
         WeaponsData data() { return data; }
+        boolean hasChanges() { return !source.equals(baseline.snapshot.source()); }
     }
 
     private final Path path;
@@ -128,20 +136,34 @@ final class WeaponFile {
 
     Map<String, String> form(String id, Slot slot) {
         var values = new LinkedHashMap<String, String>();
-        tokens(id, slot).forEach((field, token) -> values.put(field, token.value()));
+        tokens(id, slot).fields().forEach((field, token) -> values.put(field, token.value()));
         return values;
     }
 
     Candidate candidate(String id, Slot slot, Map<String, String> values) {
-        var original = tokens(id, slot);
-        if (!values.keySet().equals(original.keySet())) {
-            throw new IllegalArgumentException("Draft fields must match the selected attack; projectile bounds cannot be edited.");
+        var tokens = tokens(id, slot);
+        var original = tokens.fields();
+        boolean range = original.containsKey(DAMAGE_MIN);
+        boolean draftRange = !values.containsKey(DAMAGE);
+        var expected = new ArrayList<>(original.keySet());
+        if (range != draftRange) {
+            expected.removeAll(List.of(DAMAGE, DAMAGE_MIN, DAMAGE_MAX));
+            expected.addAll(draftRange ? List.of(DAMAGE_MIN, DAMAGE_MAX) : List.of(DAMAGE));
         }
-        var patched = new StringBuilder(snapshot.source());
-        var fields = new ArrayList<>(original.keySet());
-        fields.sort(Comparator.comparingInt((String field) -> original.get(field).start()).reversed());
-        for (String field : fields) {
-            var token = original.get(field);
+        if (values.size() != expected.size() || !values.keySet().containsAll(expected)) {
+            throw new IllegalArgumentException("Draft fields must match the selected attack and damage format; projectile bounds cannot be edited.");
+        }
+        var patches = new ArrayList<Patch>();
+        if (range != draftRange) {
+            String replacement = draftRange
+                ? "{\"min\": " + damageNumber(values, DAMAGE_MIN) + ", \"max\": " + damageNumber(values, DAMAGE_MAX) + "}"
+                : damageNumber(values, DAMAGE);
+            patches.add(new Patch(tokens.damage(), replacement));
+        }
+        for (var entry : original.entrySet()) {
+            String field = entry.getKey();
+            if (!values.containsKey(field)) { continue; } // Format switch replaces the entire damage value.
+            var token = entry.getValue();
             String value = values.get(field);
             // Unchanged values already passed the production reader. Do not normalize or revalidate their spelling.
             if (token.value().equals(value)) { continue; }
@@ -150,13 +172,19 @@ final class WeaponFile {
                     throw new IllegalArgumentException("Expected nonblank text for " + field);
                 }
                 if (field.equals("bounds/type")) { BoundsType.valueOf(value); }
-                patched.replace(token.start(), token.end(), JSON.writeValueAsString(value));
+                if (field.equals("stats/knockback/direction")) { Knockback.Direction.valueOf(value); }
+                patches.add(new Patch(token, JSON.writeValueAsString(value)));
             } else if (!sameNumber(numericValue(field, value), token.value())) {
-                patched.replace(token.start(), token.end(), value);
+                patches.add(new Patch(token, value));
             }
         }
+        if (patches.isEmpty()) { return new Candidate(this, snapshot.source(), data); }
+        var patched = new StringBuilder(snapshot.source());
+        patches.sort(Comparator.comparingInt((Patch patch) -> patch.token().start()).reversed());
+        for (var patch : patches) {
+            patched.replace(patch.token().start(), patch.token().end(), patch.replacement());
+        }
         String source = patched.toString();
-        if (snapshot.source().equals(source)) { return new Candidate(this, snapshot.source(), data); }
         try {
             // The production records decide collision/animation compatibility and validate the full catalogue.
             return new Candidate(this, source, parse(source));
@@ -208,21 +236,39 @@ final class WeaponFile {
     }
 
     private record Token(int start, int end, String value) { }
+    private record Patch(Token token, String replacement) { }
+    private record AttackTokens(Map<String, Token> fields, Token damage) { }
 
-    private Map<String, Token> tokens(String id, Slot slot) {
+    private AttackTokens tokens(String id, Slot slot) {
         var prefix = JsonPointer.compile("/weapons").appendProperty(id)
             .appendProperty("attack_stats").appendProperty(slot.key);
         var allowed = new ArrayList<>(TIMING_FIELDS);
-        if (attack(id, slot).collisionType() == CollisionType.MELEE) { allowed.addAll(BOUNDS_FIELDS); }
+        var attack = attack(id, slot);
+        boolean range = attack.stats().damage() instanceof AttackDamage.Range;
+        allowed.addAll(range ? List.of(DAMAGE_MIN, DAMAGE_MAX) : List.of(DAMAGE));
+        allowed.addAll(STATS_FIELDS);
+        if (attack.collisionType() == CollisionType.MELEE) { allowed.addAll(BOUNDS_FIELDS); }
+        var damagePath = prefix.append(JsonPointer.compile("/" + DAMAGE));
         var paths = new HashMap<JsonPointer, String>();
         for (String field : allowed) { paths.put(prefix.append(JsonPointer.compile("/" + field)), field); }
 
         var source = snapshot.source();
         var matches = new HashMap<String, Token>();
+        Token damage = null;
+        int rangeStart = -1;
         try (var parser = JSON.createParser(jsonInput(source))) {
             for (JsonToken token; (token = parser.nextToken()) != null;) {
+                var pointer = parser.streamReadContext().pathAsPointer();
+                if (token == JsonToken.START_OBJECT && pointer.equals(damagePath)) {
+                    rangeStart = (int) parser.currentTokenLocation().getCharOffset();
+                } else if (token == JsonToken.END_OBJECT && rangeStart >= 0) {
+                    // A validated damage range contains only the scalar min and max leaves.
+                    int end = (int) parser.currentLocation().getCharOffset();
+                    damage = new Token(rangeStart, end, source.substring(rangeStart, end));
+                    rangeStart = -1;
+                }
                 if (!token.isScalarValue()) { continue; }
-                String field = paths.get(parser.streamReadContext().pathAsPointer());
+                String field = paths.get(pointer);
                 if (field == null) { continue; }
                 parser.finishToken();
                 int start = (int) parser.currentTokenLocation().getCharOffset();
@@ -235,7 +281,7 @@ final class WeaponFile {
         for (String field : allowed) {
             ordered.put(field, Objects.requireNonNull(matches.get(field), field));
         }
-        return ordered;
+        return new AttackTokens(ordered, Objects.requireNonNull(range ? damage : ordered.get(DAMAGE), DAMAGE));
     }
 
     private static WeaponsData parse(String source) {
@@ -292,7 +338,7 @@ final class WeaponFile {
     }
 
     private static boolean isText(String field) {
-        return field.equals("animation/anim_key") || field.equals("bounds/type");
+        return field.equals("animation/anim_key") || field.equals("bounds/type") || field.equals("stats/knockback/direction");
     }
 
     private static boolean sameNumber(BigDecimal draft, String original) {
@@ -304,11 +350,20 @@ final class WeaponFile {
         }
     }
 
+    private static String damageNumber(Map<String, String> values, String field) {
+        String value = values.get(field);
+        numericValue(field, value);
+        return value;
+    }
+
     private static BigDecimal numericValue(String field, String value) {
-        boolean frame = field.equals("animation/sound_frame") || field.equals("stats/hit_frame");
+        boolean whole = switch (field) {
+            case "animation/sound_frame", "stats/hit_frame", "stats/cost", DAMAGE, DAMAGE_MIN, DAMAGE_MAX -> true;
+            default -> false;
+        };
         try {
-            if (value != null && (frame ? FRAME : NUMBER).matcher(value).matches()) {
-                if (frame) {
+            if (value != null && (whole ? WHOLE : NUMBER).matcher(value).matches()) {
+                if (whole) {
                     int index = Integer.parseInt(value);
                     if (index >= 0) { return BigDecimal.valueOf(index); }
                 } else {
@@ -318,7 +373,7 @@ final class WeaponFile {
                 }
             }
         } catch (NumberFormatException ignored) { }
-        throw new IllegalArgumentException("Expected " + (frame ? "a nonnegative integer" : "a finite float")
+        throw new IllegalArgumentException("Expected " + (whole ? "a nonnegative integer" : "a finite float")
             + " for " + field);
     }
 }

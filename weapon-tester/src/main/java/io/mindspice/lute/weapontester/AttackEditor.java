@@ -1,9 +1,12 @@
 package io.mindspice.lute.weapontester;
 
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.SelectBox;
@@ -19,6 +22,7 @@ import io.mindspice.lute.engine.GameCore;
 import io.mindspice.lute.engine.components.Combat;
 import io.mindspice.lute.engine.components.Facing;
 import io.mindspice.lute.engine.data.json.AttackAnimKey;
+import io.mindspice.lute.engine.data.json.Knockback;
 import io.mindspice.lute.engine.data.json.WeaponsData.WeaponData.BoundsType;
 import io.mindspice.lute.engine.data.json.WeaponsData.WeaponData.CollisionType;
 import io.mindspice.lute.engine.systems.AttackRehearsal;
@@ -31,10 +35,17 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
+import static io.mindspice.lute.weapontester.WeaponFile.DAMAGE;
+import static io.mindspice.lute.weapontester.WeaponFile.DAMAGE_MAX;
+import static io.mindspice.lute.weapontester.WeaponFile.DAMAGE_MIN;
+
 /** Scene2D authoring controls; the mounted rehearsal owns all gameplay and fixed-tick state. */
 final class AttackEditor implements Disposable {
     private static final int HEADER = 79;
     private static final int FOOTER = 132;
+
+    private enum DamageFormat { Scalar, Range }
+    private enum DraftDecision { SAVE, DISCARD, CANCEL }
 
     private final Path source;
     private final Stage stage = new Stage(new ScreenViewport());
@@ -67,6 +78,10 @@ final class AttackEditor implements Disposable {
     private WeaponFile file;
     private AttackRehearsal lab;
     private TextField drawTicks;
+    private SelectBox<DamageFormat> damageFormat;
+    private String formWeapon;
+    private WeaponFile.Slot formSlot;
+    private boolean navigationPending;
     private AttackRehearsal.Replay activeTake;
     private WeaponFile.Candidate checkedCandidate;
     private AttackRehearsal.Replay checkedReplay;
@@ -104,7 +119,7 @@ final class AttackEditor implements Disposable {
         var commands = new Table();
         commands.pad(8, 12, 8, 12);
         commands.add(new Label("Draft", skin)).expandX().left();
-        commands.add(button("reload", "Reload raw", this::reload)).height(33).padRight(6);
+        commands.add(button("reload", "Reload raw", () -> requestNavigation(this::reload))).height(33).padRight(6);
         commands.add(save).height(33);
         sidebar.setBackground(skin.getDrawable("panel"));
         sidebar.add(commands).growX().row();
@@ -121,8 +136,8 @@ final class AttackEditor implements Disposable {
         root.add(preview).grow();
         root.add(sidebar).growY().width(410);
         stage.addActor(root);
-        onChange(weapon, this::rebuildForm);
-        onChange(slot, this::rebuildForm);
+        guardSelection(weapon, () -> formWeapon);
+        guardSelection(slot, () -> formSlot);
         onChange(facing, this::invalidateDraft);
         reload();
         updateTransport();
@@ -165,7 +180,7 @@ final class AttackEditor implements Disposable {
         sourceMessage = null;
         try {
             file = WeaponFile.load(source);
-            sourceNote.setText("Switching weapon or slot discards unsaved edits.");
+            sourceNote.setText("Save writes raw data only. Unsaved edits stay in this draft.");
         } catch (IOException e) {
             sourceNote.setText(source.toString());
             String help = e instanceof NoSuchFileException
@@ -193,11 +208,15 @@ final class AttackEditor implements Disposable {
         form.clearChildren();
         fields.clear();
         drawTicks = null;
-        if (file != null && weapon.getSelected() != null) {
-            var authored = file.attack(weapon.getSelected(), slot.getSelected());
+        damageFormat = null;
+        formWeapon = weapon.getSelected();
+        formSlot = slot.getSelected();
+        if (file != null && formWeapon != null) {
+            var authored = file.attack(formWeapon, formSlot);
             boolean melee = authored.collisionType() == CollisionType.MELEE;
             section(melee ? "MELEE TIMING" : "PROJECTILE TIMING");
-            file.form(weapon.getSelected(), slot.getSelected()).forEach((key, value) -> {
+            var values = file.form(formWeapon, formSlot);
+            values.forEach((key, value) -> {
                 if (key.equals("bounds/type")) { section("MELEE BOUNDS  /  PIXELS"); }
                 switch (key) {
                     case "animation/anim_key" -> choice(key, value,
@@ -205,13 +224,20 @@ final class AttackEditor implements Disposable {
                             .map(AttackAnimKey::dataKey).toArray(String[]::new));
                     case "bounds/type" -> choice(key, value,
                         Arrays.stream(BoundsType.values()).map(Enum::name).toArray(String[]::new));
+                    case "stats/knockback/direction" -> choice(key, value,
+                        Arrays.stream(Knockback.Direction.values()).map(Enum::name).toArray(String[]::new));
+                    case DAMAGE, DAMAGE_MIN -> {
+                        section("ATTACK STATS");
+                        addDamageControls(values);
+                    }
+                    case DAMAGE_MAX -> { } // Both endpoints are shown by the damage controls.
                     default -> {
                         var input = text(key, value);
                         fields.put(key, input::getText);
                         row(form, caption(key), input);
                     }
                 }
-                if (key.equals("stats/hit_frame")) {
+                if (key.equals("animation/sound_frame")) {
                     if (!melee) {
                         drawTicks = text("draw-ticks", "24");
                         row(form, "Hold to draw (ticks)", drawTicks);
@@ -222,6 +248,140 @@ final class AttackEditor implements Disposable {
             });
         }
         invalidateDraft();
+    }
+
+    private void addDamageControls(Map<String, String> values) {
+        boolean authoredRange = values.containsKey(DAMAGE_MIN);
+        String base = values.get(authoredRange ? DAMAGE_MIN : DAMAGE);
+        damageFormat = select("damage-format", DamageFormat.values());
+        damageFormat.setSelected(authoredRange ? DamageFormat.Range : DamageFormat.Scalar);
+        row(form, "Damage format", damageFormat);
+        var scalar = new Table();
+        var range = new Table();
+        addDamageField(scalar, DAMAGE, base);
+        addDamageField(range, DAMAGE_MIN, base);
+        addDamageField(range, DAMAGE_MAX, values.getOrDefault(DAMAGE_MAX, base));
+        var damageRows = form.add(authoredRange ? range : scalar).colspan(2).growX();
+        form.row();
+        onChange(damageFormat, () -> {
+            stage.unfocus(damageRows.getActor());
+            damageRows.setActor(damageFormat.getSelected() == DamageFormat.Range ? range : scalar);
+            form.invalidateHierarchy();
+            invalidateDraft();
+        });
+    }
+
+    private void addDamageField(Table table, String key, String value) {
+        var input = text(key, value);
+        fields.put(key, input::getText);
+        row(table, caption(key), input);
+    }
+
+    private Map<String, String> draftValues() {
+        var values = new LinkedHashMap<String, String>();
+        boolean range = damageFormat.getSelected() == DamageFormat.Range;
+        fields.forEach((key, read) -> {
+            if (!(range ? key.equals(DAMAGE) : key.equals(DAMAGE_MIN) || key.equals(DAMAGE_MAX))) {
+                values.put(key, read.get());
+            }
+        });
+        return values;
+    }
+
+    private boolean hasUnsavedDraft() {
+        if (fields.isEmpty()) { return false; }
+        try {
+            return file.candidate(formWeapon, formSlot, draftValues()).hasChanges();
+        } catch (IllegalArgumentException e) {
+            // Invalid authored input is still a draft, even though it cannot be saved.
+            return true;
+        }
+    }
+
+    private <T> void guardSelection(SelectBox<T> box, Supplier<T> committed) {
+        box.addListener(new ChangeListener() {
+            @Override public void changed(ChangeEvent event, Actor target) {
+                T requested = box.getSelected();
+                if (rebuilding || requested == null || requested.equals(committed.get())) { return; }
+                if (!navigationPending && !hasUnsavedDraft()) {
+                    rebuildForm();
+                    return;
+                }
+                event.cancel();
+                if (navigationPending) { return; }
+                navigationPending = true;
+                // The popup clears the selection before firing on mouse clicks, so cancel alone can
+                // restore an empty selection. Repair it after libGDX finishes rollback and closes the popup.
+                stage.addAction(Actions.run(() -> {
+                    rebuilding = true;
+                    weapon.setSelected(formWeapon);
+                    slot.setSelected(formSlot);
+                    rebuilding = false;
+                    confirmNavigation(() -> {
+                        rebuilding = true;
+                        box.setSelected(requested);
+                        rebuilding = false;
+                        rebuildForm();
+                    });
+                }));
+            }
+        });
+    }
+
+    private void requestNavigation(Runnable navigate) {
+        if (navigationPending) { return; }
+        if (hasUnsavedDraft()) {
+            navigationPending = true;
+            confirmNavigation(navigate);
+        } else {
+            navigate.run();
+        }
+    }
+
+    private void confirmNavigation(Runnable navigate) {
+        if (validating) { validateDraft(); }
+        var detail = label("draft-dialog-error", "", "error");
+        var saveDraft = new TextButton("Save", skin);
+        saveDraft.setName("draft-save");
+        saveDraft.setDisabled(checkedCandidate == null);
+        if (saveDraft.isDisabled()) { detail.setText(validity.getText()); }
+        var dialog = new Dialog("Unsaved draft", skin) {
+            @Override protected void result(Object result) {
+                if (result == DraftDecision.SAVE && !save()) {
+                    detail.setText(validity.getText());
+                    pack();
+                    centerDialog(this);
+                    cancel();
+                    return;
+                }
+                navigationPending = false;
+                if (result != DraftDecision.CANCEL) { navigate.run(); }
+            }
+
+            @Override public void hide() { hide(null); }
+        };
+        dialog.setName("draft-dialog");
+        dialog.getTitleTable().padLeft(12);
+        dialog.getContentTable().pad(14).defaults().width(420).left();
+        dialog.getContentTable().add(label("draft-dialog-message",
+            "Save authored changes before leaving this draft?", "default")).row();
+        dialog.getContentTable().add(detail).padTop(6);
+        dialog.getButtonTable().pad(0, 12, 12, 12).defaults().width(100).height(34).pad(4);
+        dialog.button(saveDraft, DraftDecision.SAVE);
+        var discardDraft = new TextButton("Discard", skin);
+        discardDraft.setName("draft-discard");
+        dialog.button(discardDraft, DraftDecision.DISCARD);
+        var cancelDraft = new TextButton("Cancel", skin);
+        cancelDraft.setName("draft-cancel");
+        dialog.button(cancelDraft, DraftDecision.CANCEL);
+        dialog.key(Input.Keys.ESCAPE, DraftDecision.CANCEL);
+        dialog.show(stage, null);
+        centerDialog(dialog);
+    }
+
+    private void centerDialog(Dialog dialog) {
+        dialog.setPosition(Math.round((stage.getWidth() - dialog.getWidth()) / 2),
+            Math.round((stage.getHeight() - dialog.getHeight()) / 2));
     }
 
     private void choice(String key, String value, String[] options) {
@@ -262,12 +422,11 @@ final class AttackEditor implements Disposable {
             return;
         }
         try {
-            String id = weapon.getSelected();
-            var selectedSlot = slot.getSelected();
+            String id = formWeapon;
+            var selectedSlot = formSlot;
             var attackSlot = Combat.AttackSlot.valueOf(selectedSlot.name());
             var direction = facing.getSelected();
-            var values = new LinkedHashMap<String, String>();
-            fields.forEach((key, read) -> values.put(key, read.get()));
+            var values = draftValues();
             behavior.setText(switch (values.get("animation/anim_key")) {
                 case "twirl" -> "Twirl spins clockwise through all four facings. The sensor is live from frame 0; hit_frame does not delay it.";
                 case "lunge" -> "Lunge moves in the start facing with a live sensor after its faster windup.";
@@ -277,15 +436,16 @@ final class AttackEditor implements Disposable {
             var candidate = file.candidate(id, selectedSlot, values);
             var prepared = lab.prepare(candidate.data());
             count.setText("Loaded clip: " + prepared.frameCount(id, attackSlot, direction) + " frames (" + direction + ")");
+            // Draw duration is a preview input, not part of the authored save.
+            checkedCandidate = candidate;
+            save.setDisabled(false);
             var spawn = lab.spawnPose();
             var request = new AttackRehearsal.Replay(candidate.data(), id, attackSlot,
                 new AttackRehearsal.Pose(spawn.centerX(), spawn.centerY(), direction), drawDuration());
-            checkedCandidate = candidate;
             checkedReplay = request;
             draftMatchesTake = request.equals(activeTake);
             replay.setDisabled(false);
             loop.setDisabled(false);
-            save.setDisabled(false);
             status("Ready. Replay resets; Loop repeats.", false);
         } catch (IllegalArgumentException e) {
             status(message(e), true);
@@ -317,18 +477,22 @@ final class AttackEditor implements Disposable {
         }
     }
 
-    private void save() {
-        if (checkedCandidate == null) { return; }
+    private boolean save() {
+        if (validating) { validateDraft(); }
+        if (checkedCandidate == null) { return false; }
         try {
             file = file.save(checkedCandidate);
             invalidateDraft();
             validateDraft();
-            status("Saved raw weapons.json. Generated assets were not changed.", false);
+            if (checkedReplay != null) {
+                status("Saved raw weapons.json. Generated assets were not changed.", false);
+            } else {
+                status("Saved raw weapons.json. Preview unavailable: " + validity.getText(), true);
+            }
+            return true;
         } catch (IOException e) {
-            invalidateDraft();
-            // A stale or inaccessible baseline needs a successful reload before another save or preview.
-            sourceMessage = "Save failed: " + message(e);
-            status(sourceMessage, true);
+            status("Save failed: " + message(e), true);
+            return false;
         }
     }
 
@@ -414,7 +578,14 @@ final class AttackEditor implements Disposable {
             case "animation/speed" -> "Speed multiplier";
             case "animation/frame_interval" -> "Seconds / frame";
             case "animation/sound_frame" -> "Sound frame";
+            case DAMAGE -> "Damage";
+            case DAMAGE_MIN -> "Minimum damage";
+            case DAMAGE_MAX -> "Maximum damage";
             case "stats/hit_frame" -> "Hit frame";
+            case "stats/cost" -> "Stamina cost (not used in combat)";
+            case "stats/cooldown_seconds" -> "Cooldown (s)";
+            case "stats/knockback/speed_px_s" -> "Knockback (px/s)";
+            case "stats/knockback/direction" -> "Knockback direction";
             case "bounds/type" -> "Shape";
             default -> field.substring("bounds/".length()).replace("offset_", "Offset ").replace('/', ' ');
         };
