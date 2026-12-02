@@ -1,0 +1,1 @@
+./gradlew :weapon-tester:run
