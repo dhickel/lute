@@ -1,0 +1,2773 @@
+{
+  "schema": 2,
+  "cellSize": 32,
+  "sets": {
+    "village-lanes": {
+      "kind": "terrain",
+      "biomes": ["city"],
+      "members": {
+        "grass": {"localId": 84, "role": "ground", "weight": 3},
+        "meadow": {"localId": 85, "role": "ground", "weight": 1},
+        "dirt": {"localId": 7, "role": "route", "weight": 1},
+        "upper-left": {"localId": 0, "role": "transition", "edge": "nw", "weight": 1},
+        "top": {"localId": 1, "role": "transition", "edge": "n", "weight": 1},
+        "upper-right": {"localId": 2, "role": "transition", "edge": "ne", "weight": 1},
+        "left": {"localId": 6, "role": "transition", "edge": "w", "weight": 1},
+        "right": {"localId": 8, "role": "transition", "edge": "e", "weight": 1},
+        "lower-left": {"localId": 12, "role": "transition", "edge": "sw", "weight": 1},
+        "bottom": {"localId": 13, "role": "transition", "edge": "s", "weight": 1},
+        "lower-right": {"localId": 14, "role": "transition", "edge": "se", "weight": 1},
+        "notch-nw": {"localId": 17, "role": "transition", "edge": "inner-nw", "weight": 1},
+        "notch-ne": {"localId": 15, "role": "transition", "edge": "inner-ne", "weight": 1},
+        "notch-sw": {"localId": 5, "role": "transition", "edge": "inner-sw", "weight": 1},
+        "notch-se": {"localId": 3, "role": "transition", "edge": "inner-se", "weight": 1}
+      }
+    },
+    "woodland-trails": {
+      "kind": "terrain",
+      "biomes": ["forest"],
+      "members": {
+        "moss": {"localId": 136, "role": "ground", "weight": 8},
+        "grass-stems": {"localId": 8, "role": "ground", "weight": 2},
+        "pebble": {"localId": 11, "role": "ground", "weight": 1},
+        "loam": {"localId": 131, "role": "route", "weight": 4},
+        "swept-loam": {"localId": 159, "role": "route", "weight": 1},
+        "upper-left": {"localId": 117, "role": "transition", "edge": "nw", "weight": 1},
+        "top": {"localId": 118, "role": "transition", "edge": "n", "weight": 1},
+        "upper-right": {"localId": 121, "role": "transition", "edge": "ne", "weight": 1},
+        "left": {"localId": 130, "role": "transition", "edge": "w", "weight": 1},
+        "right": {"localId": 134, "role": "transition", "edge": "e", "weight": 1},
+        "lower-left": {"localId": 169, "role": "transition", "edge": "sw", "weight": 1},
+        "bottom": {"localId": 170, "role": "transition", "edge": "s", "weight": 1},
+        "lower-right": {"localId": 173, "role": "transition", "edge": "se", "weight": 1},
+        "notch-nw": {"localId": 109, "role": "transition", "edge": "inner-nw", "weight": 1},
+        "notch-ne": {"localId": 108, "role": "transition", "edge": "inner-ne", "weight": 1},
+        "notch-sw": {"localId": 96, "role": "transition", "edge": "inner-sw", "weight": 1},
+        "notch-se": {"localId": 95, "role": "transition", "edge": "inner-se", "weight": 1},
+        "frayed-top": {"localId": 120, "role": "transition", "edge": "n", "weight": 1},
+        "ragged-bottom": {"localId": 172, "role": "transition", "edge": "s", "weight": 1}
+      }
+    },
+    "grotto-paths": {
+      "kind": "terrain",
+      "biomes": ["cave"],
+      "members": {
+        "moss-stone": {"localId": 36, "role": "ground", "weight": 3},
+        "cracked-moss": {"localId": 58, "role": "ground", "weight": 1},
+        "tuff": {"localId": 31, "role": "route", "weight": 3},
+        "pebbled-tuff": {"localId": 53, "role": "route", "weight": 1},
+        "upper-left": {"localId": 20, "role": "transition", "edge": "nw", "weight": 1},
+        "top": {"localId": 21, "role": "transition", "edge": "n", "weight": 1},
+        "upper-right": {"localId": 24, "role": "transition", "edge": "ne", "weight": 1},
+        "left": {"localId": 30, "role": "transition", "edge": "w", "weight": 1},
+        "right": {"localId": 34, "role": "transition", "edge": "e", "weight": 1},
+        "lower-left": {"localId": 60, "role": "transition", "edge": "sw", "weight": 1},
+        "bottom": {"localId": 61, "role": "transition", "edge": "s", "weight": 1},
+        "lower-right": {"localId": 64, "role": "transition", "edge": "se", "weight": 1},
+        "notch-nw": {"localId": 15, "role": "transition", "edge": "inner-nw", "weight": 1},
+        "notch-ne": {"localId": 14, "role": "transition", "edge": "inner-ne", "weight": 1},
+        "notch-sw": {"localId": 5, "role": "transition", "edge": "inner-sw", "weight": 1},
+        "notch-se": {"localId": 4, "role": "transition", "edge": "inner-se", "weight": 1},
+        "rocky-top": {"localId": 23, "role": "transition", "edge": "n", "weight": 1},
+        "rocky-left": {"localId": 50, "role": "transition", "edge": "w", "weight": 1}
+      }
+    },
+    "grotto-ledges": {
+      "kind": "terrain",
+      "biomes": ["cave"],
+      "members": {
+        "bedrock": {"localId": 13, "role": "solid-terrain", "weight": 1},
+        "upper-left": {"localId": 0, "role": "transition", "edge": "nw", "weight": 1},
+        "top": {"localId": 1, "role": "transition", "edge": "n", "weight": 1},
+        "upper-right": {"localId": 5, "role": "transition", "edge": "ne", "weight": 1},
+        "left": {"localId": 12, "role": "transition", "edge": "w", "weight": 1},
+        "right": {"localId": 17, "role": "transition", "edge": "e", "weight": 1},
+        "lower-left": {"localId": 30, "role": "transition", "edge": "sw", "weight": 1},
+        "bottom": {"localId": 31, "role": "transition", "edge": "s", "weight": 1},
+        "lower-right": {"localId": 35, "role": "transition", "edge": "se", "weight": 1},
+        "notch-nw": {"localId": 47, "role": "transition", "edge": "inner-nw", "weight": 1},
+        "notch-ne": {"localId": 42, "role": "transition", "edge": "inner-ne", "weight": 1},
+        "notch-sw": {"localId": 48, "role": "transition", "edge": "inner-sw", "weight": 1},
+        "notch-se": {"localId": 53, "role": "transition", "edge": "inner-se", "weight": 1},
+        "split-face": {"localId": 33, "role": "transition", "edge": "s", "weight": 1},
+        "split-rim": {"localId": 3, "role": "transition", "edge": "n", "weight": 1}
+      }
+    },
+    "vault-paving": {
+      "kind": "terrain",
+      "biomes": ["dungeon"],
+      "members": {
+        "cobbles": {"localId": 91, "role": "ground", "weight": 3},
+        "weathered-cobbles": {"localId": 102, "role": "ground", "weight": 1},
+        "slate": {"localId": 15, "role": "route", "weight": 1},
+        "upper-left": {"localId": 4, "role": "transition", "edge": "nw", "weight": 1},
+        "top": {"localId": 5, "role": "transition", "edge": "n", "weight": 1},
+        "upper-right": {"localId": 7, "role": "transition", "edge": "ne", "weight": 1},
+        "left": {"localId": 14, "role": "transition", "edge": "w", "weight": 1},
+        "right": {"localId": 17, "role": "transition", "edge": "e", "weight": 1},
+        "lower-left": {"localId": 34, "role": "transition", "edge": "sw", "weight": 1},
+        "bottom": {"localId": 35, "role": "transition", "edge": "s", "weight": 1},
+        "lower-right": {"localId": 37, "role": "transition", "edge": "se", "weight": 1},
+        "notch-nw": {"localId": 8, "role": "transition", "edge": "inner-nw", "weight": 1},
+        "notch-ne": {"localId": 9, "role": "transition", "edge": "inner-ne", "weight": 1},
+        "notch-sw": {"localId": 18, "role": "transition", "edge": "inner-sw", "weight": 1},
+        "notch-se": {"localId": 19, "role": "transition", "edge": "inner-se", "weight": 1}
+      }
+    },
+    "vault-walls": {
+      "kind": "terrain",
+      "biomes": ["dungeon"],
+      "members": {
+        "wall-core": {"localId": 16, "role": "solid-terrain", "weight": 1},
+        "upper-left": {"localId": 0, "role": "transition", "edge": "nw", "weight": 1},
+        "top": {"localId": 2, "role": "transition", "edge": "n", "weight": 1},
+        "upper-right": {"localId": 4, "role": "transition", "edge": "ne", "weight": 1},
+        "left": {"localId": 14, "role": "transition", "edge": "w", "weight": 1},
+        "right": {"localId": 18, "role": "transition", "edge": "e", "weight": 1},
+        "lower-left": {"localId": 28, "role": "transition", "edge": "sw", "weight": 1},
+        "bottom": {"localId": 30, "role": "transition", "edge": "s", "weight": 1},
+        "lower-right": {"localId": 32, "role": "transition", "edge": "se", "weight": 1},
+        "notch-nw": {"localId": 34, "role": "transition", "edge": "inner-nw", "weight": 1},
+        "notch-ne": {"localId": 33, "role": "transition", "edge": "inner-ne", "weight": 1},
+        "notch-sw": {"localId": 27, "role": "transition", "edge": "inner-sw", "weight": 1},
+        "notch-se": {"localId": 26, "role": "transition", "edge": "inner-se", "weight": 1},
+        "upper-buttress": {"localId": 1, "role": "transition", "edge": "n", "weight": 1},
+        "lower-buttress": {"localId": 29, "role": "transition", "edge": "s", "weight": 1},
+        "left-buttress": {"localId": 7, "role": "transition", "edge": "w", "weight": 1},
+        "right-buttress": {"localId": 11, "role": "transition", "edge": "e", "weight": 1}
+      }
+    },
+    "village-yards": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "cottage": {"localId": 3, "role": "building", "weight": 3, "use": "front"},
+        "flowers": {"localId": 7, "role": "decor", "weight": 2, "use": "garden"},
+        "blooms": {"localId": 11, "role": "decor", "weight": 1, "use": "garden"},
+        "guildhall": {"localId": 15, "role": "building", "weight": 1, "use": "front"},
+        "timber-loft": {"localId": 19, "role": "building", "weight": 2, "use": "front"},
+        "handcart": {"localId": 23, "role": "solid-prop", "weight": 1, "use": "wares"},
+        "laden-cart": {"localId": 27, "role": "solid-prop", "weight": 1, "use": "wares"}
+      }
+    },
+    "woodland-understory": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "ash": {"localId": 1, "role": "solid-prop", "weight": 6, "use": "canopy"},
+        "snag": {"localId": 4, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "beech": {"localId": 6, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "stump": {"localId": 7, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "wood-sorrel": {"localId": 9, "role": "decor", "weight": 3, "use": "understory"},
+        "fiddleheads": {"localId": 12, "role": "decor", "weight": 2, "use": "understory"},
+        "berry-sprig": {"localId": 14, "role": "decor", "weight": 1, "use": "understory"}
+      }
+    },
+    "grotto-outcrops": {
+      "kind": "collection",
+      "biomes": ["cave"],
+      "members": {
+        "spire": {"localId": 2, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "reed-organ": {"localId": 5, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "cap-pair": {"localId": 8, "role": "decor", "weight": 3, "use": "accent"},
+        "sulphur-cap": {"localId": 11, "role": "decor", "weight": 2, "use": "accent"},
+        "pale-tuft": {"localId": 14, "role": "decor", "weight": 1, "use": "accent"}
+      }
+    },
+    "vault-reliquary": {
+      "kind": "collection",
+      "biomes": ["dungeon"],
+      "members": {
+        "pillar": {"localId": 2, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "brazier": {"localId": 5, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "lectern": {"localId": 8, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "discarded-books": {"localId": 11, "role": "decor", "weight": 2, "use": "accent"},
+        "earthenware": {"localId": 14, "role": "decor", "weight": 1, "use": "accent"}
+      }
+    },
+    "village-courtstones": {
+      "kind": "terrain",
+      "biomes": ["city"],
+      "members": {
+        "russet-pavers": {"localId": 0, "role": "court", "weight": 1},
+        "banded-pavers": {"localId": 1, "role": "court", "weight": 1}
+      }
+    },
+    "harbor-tide": {
+      "kind": "terrain",
+      "biomes": ["city"],
+      "members": {
+        "deep-water": {"localId": 0, "role": "solid-terrain", "weight": 1},
+        "ripples": {"localId": 1, "role": "solid-terrain", "weight": 1},
+        "deep-current": {"localId": 2, "role": "solid-terrain", "weight": 1},
+        "glints": {"localId": 3, "role": "solid-terrain", "weight": 1}
+      }
+    },
+    "quayside-setts": {
+      "kind": "terrain",
+      "biomes": ["city"],
+      "members": {
+        "bonded-flags": {"localId": 0, "role": "route", "weight": 1},
+        "paved-street": {"localId": 1, "role": "route", "weight": 1}
+      }
+    },
+    "fable-trails": {
+      "kind": "terrain",
+      "biomes": ["forest"],
+      "members": {
+        "leaf-green": {"localId": 25, "role": "ground", "weight": 19},
+        "rose-clay": {"localId": 22, "role": "route", "weight": 14},
+        "short-stems": {"localId": 298, "role": "ground", "weight": 4},
+        "sun-grass": {"localId": 321, "role": "ground", "weight": 2},
+        "heath-pebbles": {"localId": 316, "role": "ground", "weight": 1},
+        "golden-heads": {"localId": 361, "role": "ground", "weight": 1},
+        "clay-grit": {"localId": 332, "role": "route", "weight": 2},
+        "weathered-clay": {"localId": 377, "role": "route", "weight": 2},
+        "grass-nw": {"localId": 0, "role": "transition", "weight": 1, "edge": "nw"},
+        "grass-n": {"localId": 1, "role": "transition", "weight": 1, "edge": "n"},
+        "grass-ne": {"localId": 2, "role": "transition", "weight": 1, "edge": "ne"},
+        "grass-w": {"localId": 21, "role": "transition", "weight": 1, "edge": "w"},
+        "grass-e": {"localId": 23, "role": "transition", "weight": 1, "edge": "e"},
+        "grass-sw": {"localId": 42, "role": "transition", "weight": 1, "edge": "sw"},
+        "grass-s": {"localId": 43, "role": "transition", "weight": 1, "edge": "s"},
+        "grass-se": {"localId": 44, "role": "transition", "weight": 1, "edge": "se"},
+        "grass-inner-se": {"localId": 3, "role": "transition", "weight": 1, "edge": "inner-se"},
+        "grass-inner-sw": {"localId": 5, "role": "transition", "weight": 1, "edge": "inner-sw"},
+        "grass-inner-ne": {"localId": 45, "role": "transition", "weight": 1, "edge": "inner-ne"},
+        "grass-inner-nw": {"localId": 47, "role": "transition", "weight": 1, "edge": "inner-nw"}
+      }
+    },
+    "fable-landscape-canopy": {
+      "kind": "collection",
+      "biomes": ["forest", "city"],
+      "members": {
+        "round-oak": {"localId": 0, "role": "solid-prop", "weight": 12, "use": "canopy"},
+        "copper-oak": {"localId": 1, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "plum-oak": {"localId": 2, "role": "solid-prop", "weight": 2, "use": "canopy"},
+        "broad-crown": {"localId": 3, "role": "solid-prop", "weight": 14, "use": "canopy"},
+        "ember-crown": {"localId": 4, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "wine-crown": {"localId": 5, "role": "solid-prop", "weight": 2, "use": "canopy"},
+        "young-oak": {"localId": 6, "role": "solid-prop", "weight": 6, "use": "canopy"},
+        "young-rowan": {"localId": 7, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "young-plum": {"localId": 8, "role": "solid-prop", "weight": 2, "use": "canopy"}
+      }
+    },
+    "fable-landscape-outcrops": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "ochre-pinnacles": {"localId": 0, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "broken-pinnacles": {"localId": 1, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "riven-spire": {"localId": 2, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "paired-spires": {"localId": 3, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "stepped-outcrop": {"localId": 4, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "shouldered-stone": {"localId": 5, "role": "solid-prop", "weight": 5, "use": "rock"},
+        "thin-needle": {"localId": 6, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "ochre-ridge": {"localId": 7, "role": "solid-prop", "weight": 5, "use": "rock"},
+        "heath-boulder": {"localId": 8, "role": "solid-prop", "weight": 6, "use": "rock"},
+        "little-cairn": {"localId": 9, "role": "solid-prop", "weight": 7, "use": "rock"},
+        "chalk-pipes": {"localId": 10, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "chalk-trident": {"localId": 11, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "chalk-finger": {"localId": 12, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "crooked-chalk": {"localId": 13, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "turf-capped-knoll": {"localId": 14, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "chalk-twins": {"localId": 15, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "frog-on-a-cairn": {"localId": 16, "role": "solid-prop", "weight": 1, "use": "rock"}
+      }
+    },
+    "fable-landscape-underbrush": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "goldleaf-cushions": {"localId": 0, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "goldleaf-bush": {"localId": 1, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "honey-shrub": {"localId": 2, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "tall-honey-shrub": {"localId": 3, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "tall-bilberry": {"localId": 4, "role": "solid-prop", "weight": 5, "use": "understory"},
+        "bilberry": {"localId": 5, "role": "solid-prop", "weight": 7, "use": "understory"},
+        "cut-stump": {"localId": 6, "role": "solid-prop", "weight": 5, "use": "understory"},
+        "crooked-stump": {"localId": 7, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "scarlet-fruit-spray": {"localId": 8, "role": "decor", "weight": 4, "use": "understory"},
+        "scarlet-fruit-patch": {"localId": 9, "role": "decor", "weight": 3, "use": "understory"},
+        "scarlet-pair": {"localId": 10, "role": "decor", "weight": 4, "use": "understory"},
+        "single-scarlet": {"localId": 11, "role": "decor", "weight": 3, "use": "understory"},
+        "white-campion": {"localId": 12, "role": "decor", "weight": 4, "use": "understory"},
+        "white-cushion": {"localId": 13, "role": "decor", "weight": 3, "use": "understory"},
+        "tiny-star": {"localId": 14, "role": "decor", "weight": 2, "use": "understory"},
+        "honey-spike": {"localId": 15, "role": "decor", "weight": 3, "use": "understory"},
+        "saffron-flowers": {"localId": 16, "role": "decor", "weight": 3, "use": "understory"},
+        "yellow-dock": {"localId": 17, "role": "decor", "weight": 3, "use": "understory"},
+        "russet-dock": {"localId": 18, "role": "decor", "weight": 3, "use": "understory"},
+        "mouse-at-stump": {"localId": 19, "role": "solid-prop", "weight": 1, "use": "understory"}
+      }
+    },
+    "fable-landscape-details": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "bent-leaf": {"localId": 0, "role": "decor", "weight": 3, "use": "accent"},
+        "broad-sprout": {"localId": 1, "role": "decor", "weight": 5, "use": "accent"},
+        "stone-chips": {"localId": 2, "role": "decor", "weight": 3, "use": "accent"},
+        "buttercups": {"localId": 3, "role": "decor", "weight": 4, "use": "accent"},
+        "pale-blades": {"localId": 4, "role": "decor", "weight": 2, "use": "accent"},
+        "first-shoots": {"localId": 5, "role": "decor", "weight": 4, "use": "accent"},
+        "young-blades": {"localId": 6, "role": "decor", "weight": 5, "use": "accent"},
+        "meadow-curls": {"localId": 7, "role": "decor", "weight": 3, "use": "accent"},
+        "coppice-rail": {"localId": 8, "role": "solid-prop", "weight": 1, "use": "accent"},
+        "bluewing-flowers": {"localId": 9, "role": "decor", "weight": 2, "use": "accent"}
+      }
+    },
+    "fable-village-fronts": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "coopers-cottage": {"localId": 0, "role": "building", "weight": 5, "use": "front"},
+        "market-thatcher": {"localId": 1, "role": "building", "weight": 4, "use": "front"},
+        "hearth-longhouse": {"localId": 2, "role": "building", "weight": 3, "use": "front"},
+        "dormer-inn": {"localId": 3, "role": "building", "weight": 2, "use": "front"},
+        "white-sail-mill": {"localId": 4, "role": "building", "weight": 2, "use": "front"},
+        "stepside-manor": {"localId": 5, "role": "building", "weight": 3, "use": "front"},
+        "thistle-hut": {"localId": 6, "role": "building", "weight": 7, "use": "front"},
+        "red-tile-trader": {"localId": 7, "role": "building", "weight": 3, "use": "front"},
+        "dyers-house": {"localId": 8, "role": "building", "weight": 4, "use": "front"},
+        "twin-dormer-bakery": {"localId": 9, "role": "building", "weight": 4, "use": "front"},
+        "yardkeepers-lodge": {"localId": 10, "role": "building", "weight": 5, "use": "front"},
+        "teal-roof-court": {"localId": 11, "role": "building", "weight": 1, "use": "front"},
+        "honey-gable-house": {"localId": 12, "role": "building", "weight": 4, "use": "front"},
+        "cross-sail-mill": {"localId": 13, "role": "building", "weight": 2, "use": "front"},
+        "millers-depot": {"localId": 14, "role": "building", "weight": 1, "use": "front"},
+        "merchants-court": {"localId": 15, "role": "building", "weight": 1, "use": "front"}
+      }
+    },
+    "fable-village-workyards": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "bale-shelter": {"localId": 0, "role": "solid-prop", "weight": 3, "use": "work"},
+        "threshing-barn": {"localId": 1, "role": "solid-prop", "weight": 2, "use": "work"},
+        "fuel-shelter": {"localId": 2, "role": "solid-prop", "weight": 3, "use": "work"},
+        "crated-byre": {"localId": 3, "role": "solid-prop", "weight": 3, "use": "work"},
+        "wainshed-range": {"localId": 4, "role": "solid-prop", "weight": 1, "use": "work"},
+        "plank-stock": {"localId": 5, "role": "solid-prop", "weight": 3, "use": "work"},
+        "cordwood": {"localId": 6, "role": "solid-prop", "weight": 5, "use": "work"},
+        "hewn-beams": {"localId": 7, "role": "solid-prop", "weight": 4, "use": "work"},
+        "timber-rick": {"localId": 8, "role": "solid-prop", "weight": 3, "use": "work"},
+        "piled-billets": {"localId": 9, "role": "solid-prop", "weight": 4, "use": "work"},
+        "chopping-round": {"localId": 10, "role": "solid-prop", "weight": 3, "use": "work"},
+        "split-kindling": {"localId": 11, "role": "solid-prop", "weight": 3, "use": "work"},
+        "sawn-boards": {"localId": 12, "role": "solid-prop", "weight": 3, "use": "work"},
+        "standing-sheaf": {"localId": 13, "role": "solid-prop", "weight": 4, "use": "work"},
+        "straw-bundle": {"localId": 14, "role": "solid-prop", "weight": 3, "use": "work"},
+        "offcut-vat": {"localId": 15, "role": "solid-prop", "weight": 2, "use": "work"},
+        "hoop-parts-bin": {"localId": 16, "role": "solid-prop", "weight": 1, "use": "work"},
+        "crossbuck-saw": {"localId": 17, "role": "solid-prop", "weight": 5, "use": "work"},
+        "loaded-crossbuck": {"localId": 18, "role": "solid-prop", "weight": 4, "use": "work"},
+        "empty-crossbuck": {"localId": 19, "role": "solid-prop", "weight": 3, "use": "work"},
+        "barrow-frame": {"localId": 20, "role": "solid-prop", "weight": 2, "use": "work"},
+        "straw-barrow": {"localId": 21, "role": "solid-prop", "weight": 4, "use": "work"},
+        "rubble-barrow": {"localId": 22, "role": "solid-prop", "weight": 3, "use": "work"},
+        "wood-barrow": {"localId": 23, "role": "solid-prop", "weight": 3, "use": "work"},
+        "lumber-wain": {"localId": 24, "role": "solid-prop", "weight": 3, "use": "work"},
+        "grain-dray": {"localId": 25, "role": "solid-prop", "weight": 2, "use": "work"},
+        "barrel-dray": {"localId": 26, "role": "solid-prop", "weight": 2, "use": "work"},
+        "broken-axle": {"localId": 27, "role": "solid-prop", "weight": 1, "use": "work"},
+        "wrecked-barrow": {"localId": 28, "role": "solid-prop", "weight": 1, "use": "work"},
+        "brick-charcoal-grate": {"localId": 29, "role": "solid-prop", "weight": 3, "use": "work"},
+        "tall-bake-oven": {"localId": 30, "role": "solid-prop", "weight": 2, "use": "work"},
+        "tinkers-table": {"localId": 31, "role": "solid-prop", "weight": 3, "use": "work"},
+        "wax-dippers-bench": {"localId": 32, "role": "solid-prop", "weight": 3, "use": "work"},
+        "courtyard-hearth": {"localId": 33, "role": "solid-prop", "weight": 2, "use": "work"},
+        "long-flue-kiln": {"localId": 34, "role": "solid-prop", "weight": 1, "use": "work"}
+      }
+    },
+    "fable-village-details": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "shuttered-croft": {"localId": 0, "role": "solid-prop", "weight": 1, "use": "accent"},
+        "straw-broom": {"localId": 1, "role": "decor", "weight": 2, "use": "accent"},
+        "carpenters-saw": {"localId": 2, "role": "decor", "weight": 1, "use": "accent"},
+        "loose-wheat": {"localId": 3, "role": "decor", "weight": 3, "use": "accent"},
+        "flattened-sack": {"localId": 4, "role": "decor", "weight": 2, "use": "accent"}
+      }
+    },
+    "fable-village-lights": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "hook-lantern-left": {"localId": 0, "role": "solid-prop", "weight": 4, "use": "lamp"},
+        "hook-lantern-right": {"localId": 1, "role": "solid-prop", "weight": 4, "use": "lamp"},
+        "low-lantern-left": {"localId": 2, "role": "solid-prop", "weight": 3, "use": "lamp"},
+        "low-lantern-right": {"localId": 3, "role": "solid-prop", "weight": 3, "use": "lamp"},
+        "double-lantern-left": {"localId": 4, "role": "solid-prop", "weight": 2, "use": "lamp"},
+        "double-lantern-right": {"localId": 5, "role": "solid-prop", "weight": 2, "use": "lamp"},
+        "chandlers-table": {"localId": 6, "role": "solid-prop", "weight": 3, "use": "lamp"}
+      }
+    },
+    "fable-village-wares": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "lidded-packing-case": {"localId": 0, "role": "solid-prop", "weight": 4, "use": "wares"},
+        "open-packing-case": {"localId": 1, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "nested-cases": {"localId": 2, "role": "solid-prop", "weight": 2, "use": "wares"},
+        "freight-crates": {"localId": 3, "role": "solid-prop", "weight": 4, "use": "wares"},
+        "tower-of-crates": {"localId": 4, "role": "solid-prop", "weight": 2, "use": "wares"},
+        "bale-stack": {"localId": 5, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "stacked-fodder": {"localId": 6, "role": "solid-prop", "weight": 2, "use": "wares"},
+        "bound-bale": {"localId": 7, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "barrel-crate-lot": {"localId": 8, "role": "solid-prop", "weight": 4, "use": "wares"},
+        "coopers-stock": {"localId": 9, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "tied-parcels": {"localId": 10, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "sack-bale-lot": {"localId": 11, "role": "solid-prop", "weight": 2, "use": "wares"},
+        "dispatch-pile": {"localId": 12, "role": "solid-prop", "weight": 1, "use": "wares"},
+        "shallow-parts-box": {"localId": 13, "role": "solid-prop", "weight": 2, "use": "wares"},
+        "cellar-casks": {"localId": 14, "role": "solid-prop", "weight": 4, "use": "wares"},
+        "honey-kegs": {"localId": 15, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "hooped-cask": {"localId": 16, "role": "solid-prop", "weight": 4, "use": "wares"},
+        "recumbent-cask": {"localId": 17, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "harvest-hamper": {"localId": 18, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "produce-basket": {"localId": 19, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "shallow-basket": {"localId": 20, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "wash-tub": {"localId": 21, "role": "solid-prop", "weight": 4, "use": "wares"},
+        "oval-wash-tub": {"localId": 22, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "drawstring-sack": {"localId": 23, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "flour-sack": {"localId": 24, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "tall-feed-sack": {"localId": 25, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "iron-bucket": {"localId": 26, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "crockery-hutch": {"localId": 27, "role": "solid-prop", "weight": 2, "use": "wares"},
+        "potters-cupboard": {"localId": 28, "role": "solid-prop", "weight": 2, "use": "wares"},
+        "book-pedlars-hutch": {"localId": 29, "role": "solid-prop", "weight": 2, "use": "wares"},
+        "clothiers-hutch": {"localId": 30, "role": "solid-prop", "weight": 2, "use": "wares"},
+        "herbalists-hutch": {"localId": 31, "role": "solid-prop", "weight": 2, "use": "wares"},
+        "scribes-counter": {"localId": 32, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "potters-counter": {"localId": 33, "role": "solid-prop", "weight": 3, "use": "wares"}
+      }
+    },
+    "fable-village-commons": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "water-vat": {"localId": 0, "role": "solid-prop", "weight": 3, "use": "civic"},
+        "ladder-vat": {"localId": 1, "role": "solid-prop", "weight": 2, "use": "civic"},
+        "village-windlass": {"localId": 2, "role": "solid-prop", "weight": 4, "use": "civic"},
+        "low-stone-well": {"localId": 3, "role": "solid-prop", "weight": 3, "use": "civic"},
+        "broken-windlass": {"localId": 4, "role": "solid-prop", "weight": 1, "use": "civic"},
+        "crossroads-sign": {"localId": 5, "role": "solid-prop", "weight": 4, "use": "civic"},
+        "posting-board": {"localId": 6, "role": "solid-prop", "weight": 4, "use": "civic"},
+        "yard-board": {"localId": 7, "role": "solid-prop", "weight": 2, "use": "civic"},
+        "round-common-table": {"localId": 8, "role": "solid-prop", "weight": 2, "use": "civic"},
+        "market-trestle": {"localId": 9, "role": "solid-prop", "weight": 4, "use": "civic"},
+        "washday-yard": {"localId": 10, "role": "solid-prop", "weight": 3, "use": "civic"},
+        "festival-counter": {"localId": 11, "role": "solid-prop", "weight": 2, "use": "civic"}
+      }
+    },
+    "fable-village-gardens": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "white-daisies": {"localId": 0, "role": "decor", "weight": 3, "use": "garden"},
+        "meadow-stars": {"localId": 1, "role": "decor", "weight": 3, "use": "garden"},
+        "amber-daisies": {"localId": 2, "role": "decor", "weight": 4, "use": "garden"},
+        "tall-saffron": {"localId": 3, "role": "decor", "weight": 3, "use": "garden"},
+        "little-gold-shrub": {"localId": 4, "role": "solid-prop", "weight": 2, "use": "garden"},
+        "green-herb-bed": {"localId": 5, "role": "solid-prop", "weight": 4, "use": "garden"},
+        "short-herb-bed": {"localId": 6, "role": "solid-prop", "weight": 3, "use": "garden"},
+        "golden-thicket": {"localId": 7, "role": "solid-prop", "weight": 2, "use": "garden"},
+        "low-gold-thicket": {"localId": 8, "role": "solid-prop", "weight": 3, "use": "garden"},
+        "leafy-yard-tree": {"localId": 9, "role": "solid-prop", "weight": 4, "use": "garden"},
+        "plum-yard-tree": {"localId": 10, "role": "solid-prop", "weight": 2, "use": "garden"},
+        "orchard-stump": {"localId": 11, "role": "solid-prop", "weight": 2, "use": "garden"},
+        "feeding-trough": {"localId": 12, "role": "solid-prop", "weight": 3, "use": "garden"},
+        "grain-crib": {"localId": 13, "role": "solid-prop", "weight": 3, "use": "garden"},
+        "herb-nursery": {"localId": 14, "role": "solid-prop", "weight": 3, "use": "garden"},
+        "paddock-rail": {"localId": 15, "role": "solid-prop", "weight": 3, "use": "garden"},
+        "marigold-pot": {"localId": 16, "role": "solid-prop", "weight": 4, "use": "garden"},
+        "scarlet-planter": {"localId": 17, "role": "solid-prop", "weight": 3, "use": "garden"},
+        "bluebell-planter": {"localId": 18, "role": "solid-prop", "weight": 3, "use": "garden"},
+        "seedling-pot": {"localId": 19, "role": "solid-prop", "weight": 3, "use": "garden"},
+        "herb-tray": {"localId": 20, "role": "solid-prop", "weight": 3, "use": "garden"}
+      }
+    },
+    "crypt-lozenges": {
+      "kind": "terrain",
+      "biomes": ["dungeon"],
+      "members": {
+        "basalt": {"localId": 10, "role": "ground", "weight": 6},
+        "mottled-basalt": {"localId": 16, "role": "ground", "weight": 3},
+        "dim-basalt": {"localId": 14, "role": "ground", "weight": 2},
+        "garnet-slate": {"localId": 0, "role": "route", "weight": 8},
+        "pitted-garnet": {"localId": 6, "role": "route", "weight": 3},
+        "old-garnet": {"localId": 4, "role": "route", "weight": 2}
+      }
+    },
+    "crypt-ashlar": {
+      "kind": "terrain",
+      "biomes": ["dungeon"],
+      "members": {
+        "rough-dressed-course": {"localId": 0, "role": "solid-terrain", "weight": 8},
+        "long-course": {"localId": 2, "role": "solid-terrain", "weight": 5},
+        "split-course": {"localId": 3, "role": "solid-terrain", "weight": 3},
+        "pilaster-course": {"localId": 1, "role": "solid-terrain", "weight": 1}
+      }
+    },
+    "mp-crypt-canopy": {
+      "kind": "collection",
+      "biomes": ["dungeon"],
+      "members": {
+        "mausoleum-mouth": {"localId": 0, "role": "solid-prop", "weight": 1, "use": "canopy"},
+        "narthex-arch": {"localId": 1, "role": "solid-prop", "weight": 2, "use": "canopy"},
+        "violet-triptych": {"localId": 2, "role": "solid-prop", "weight": 2, "use": "canopy"}
+      }
+    },
+    "mp-crypt-outcrops": {
+      "kind": "collection",
+      "biomes": ["dungeon"],
+      "members": {
+        "faceted-pier": {"localId": 0, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "narrow-pier": {"localId": 1, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "cluster-column": {"localId": 2, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "broken-flutes": {"localId": 3, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "sheared-flutes": {"localId": 4, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "carved-effigy": {"localId": 5, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "empty-niche": {"localId": 6, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "chained-library": {"localId": 7, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "verdigris-trunk": {"localId": 8, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "iron-strongbox": {"localId": 9, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "open-verdigris-coffer": {"localId": 10, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "open-iron-box": {"localId": 11, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "oxblood-trunk": {"localId": 12, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "cedar-strongbox": {"localId": 13, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "open-oxblood-coffer": {"localId": 14, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "open-cedar-box": {"localId": 15, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "gold-band-trunk": {"localId": 16, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "gold-band-strongbox": {"localId": 17, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "open-gilt-coffer": {"localId": 18, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "open-gilt-box": {"localId": 19, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "ruined-vigil": {"localId": 20, "role": "solid-prop", "weight": 2, "use": "rock"}
+      }
+    },
+    "mp-crypt-underbrush": {
+      "kind": "collection",
+      "biomes": ["dungeon"],
+      "members": {
+        "split-flame-stand": {"localId": 0, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "amethyst-stand": {"localId": 1, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "single-book-rest": {"localId": 2, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "stacked-book-rest": {"localId": 3, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "fallen-book-rest": {"localId": 4, "role": "solid-prop", "weight": 2, "use": "understory"},
+        "splintered-rest": {"localId": 5, "role": "solid-prop", "weight": 2, "use": "understory"},
+        "leaning-folios": {"localId": 6, "role": "decor", "weight": 3, "use": "understory"},
+        "blue-folios": {"localId": 7, "role": "decor", "weight": 4, "use": "understory"},
+        "heavy-folios": {"localId": 8, "role": "decor", "weight": 3, "use": "understory"},
+        "scattered-ransom": {"localId": 9, "role": "solid-prop", "weight": 2, "use": "understory"},
+        "garnet-tithe": {"localId": 10, "role": "solid-prop", "weight": 2, "use": "understory"},
+        "keepers-offering": {"localId": 11, "role": "solid-prop", "weight": 2, "use": "understory"},
+        "ossuary-jars": {"localId": 12, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "small-altar": {"localId": 13, "role": "solid-prop", "weight": 3, "use": "understory"}
+      }
+    },
+    "mp-crypt-details": {
+      "kind": "collection",
+      "biomes": ["dungeon"],
+      "members": {
+        "clay-urn": {"localId": 0, "role": "solid-prop", "weight": 3, "use": "accent"},
+        "moss-urn": {"localId": 1, "role": "solid-prop", "weight": 3, "use": "accent"},
+        "violet-urn": {"localId": 2, "role": "solid-prop", "weight": 3, "use": "accent"},
+        "tribute-coins": {"localId": 3, "role": "decor", "weight": 4, "use": "accent"},
+        "small-tribute": {"localId": 4, "role": "decor", "weight": 3, "use": "accent"},
+        "lone-votive": {"localId": 5, "role": "decor", "weight": 4, "use": "accent"},
+        "votive-trio": {"localId": 6, "role": "decor", "weight": 6, "use": "accent"},
+        "root-fissure": {"localId": 7, "role": "decor", "weight": 3, "use": "accent"},
+        "short-fissure": {"localId": 8, "role": "decor", "weight": 4, "use": "accent"},
+        "forked-fissure": {"localId": 9, "role": "decor", "weight": 3, "use": "accent"}
+      }
+    },
+    "heath-tracks": {
+      "kind": "terrain",
+      "biomes": ["forest"],
+      "members": {
+        "dry-sward": {"localId": 40, "role": "ground", "weight": 18},
+        "peat": {"localId": 37, "role": "route", "weight": 12},
+        "faded-straw": {"localId": 297, "role": "ground", "weight": 3},
+        "short-heath": {"localId": 299, "role": "ground", "weight": 1},
+        "moraine-grass": {"localId": 315, "role": "ground", "weight": 1},
+        "grass-nw": {"localId": 15, "role": "transition", "weight": 1, "edge": "nw"},
+        "grass-n": {"localId": 16, "role": "transition", "weight": 1, "edge": "n"},
+        "grass-ne": {"localId": 17, "role": "transition", "weight": 1, "edge": "ne"},
+        "grass-w": {"localId": 36, "role": "transition", "weight": 1, "edge": "w"},
+        "grass-e": {"localId": 38, "role": "transition", "weight": 1, "edge": "e"},
+        "grass-sw": {"localId": 57, "role": "transition", "weight": 1, "edge": "sw"},
+        "grass-s": {"localId": 58, "role": "transition", "weight": 1, "edge": "s"},
+        "grass-se": {"localId": 59, "role": "transition", "weight": 1, "edge": "se"},
+        "grass-inner-se": {"localId": 18, "role": "transition", "weight": 1, "edge": "inner-se"},
+        "grass-inner-sw": {"localId": 20, "role": "transition", "weight": 1, "edge": "inner-sw"},
+        "grass-inner-ne": {"localId": 60, "role": "transition", "weight": 1, "edge": "inner-ne"},
+        "grass-inner-nw": {"localId": 62, "role": "transition", "weight": 1, "edge": "inner-nw"}
+      }
+    },
+    "wilderness-camp-tents": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "sand-tent-se": {"localId": 0, "role": "solid-prop", "weight": 4, "use": "camp"},
+        "sand-split-flap-ridge": {"localId": 1, "role": "solid-prop", "weight": 4, "use": "camp"},
+        "sand-drawn-flap-ridge": {"localId": 2, "role": "solid-prop", "weight": 3, "use": "camp"},
+        "sand-broadside-tent": {"localId": 3, "role": "solid-prop", "weight": 3, "use": "camp"},
+        "sand-tent-sw": {"localId": 4, "role": "solid-prop", "weight": 4, "use": "camp"},
+        "sage-tent-se": {"localId": 5, "role": "solid-prop", "weight": 4, "use": "camp"},
+        "sage-split-flap-ridge": {"localId": 6, "role": "solid-prop", "weight": 4, "use": "camp"},
+        "sage-drawn-flap-ridge": {"localId": 7, "role": "solid-prop", "weight": 3, "use": "camp"},
+        "sage-broadside-tent": {"localId": 8, "role": "solid-prop", "weight": 3, "use": "camp"},
+        "sage-tent-sw": {"localId": 9, "role": "solid-prop", "weight": 4, "use": "camp"},
+        "lichen-tent-se": {"localId": 10, "role": "solid-prop", "weight": 4, "use": "camp"},
+        "lichen-split-flap-ridge": {"localId": 11, "role": "solid-prop", "weight": 4, "use": "camp"},
+        "lichen-drawn-flap-ridge": {"localId": 12, "role": "solid-prop", "weight": 3, "use": "camp"},
+        "lichen-broadside-tent": {"localId": 13, "role": "solid-prop", "weight": 3, "use": "camp"},
+        "lichen-tent-sw": {"localId": 14, "role": "solid-prop", "weight": 4, "use": "camp"},
+        "heather-tent-se": {"localId": 15, "role": "solid-prop", "weight": 3, "use": "camp"},
+        "heather-split-flap-ridge": {"localId": 16, "role": "solid-prop", "weight": 3, "use": "camp"},
+        "heather-drawn-flap-ridge": {"localId": 17, "role": "solid-prop", "weight": 2, "use": "camp"},
+        "heather-broadside-tent": {"localId": 18, "role": "solid-prop", "weight": 2, "use": "camp"},
+        "heather-tent-sw": {"localId": 19, "role": "solid-prop", "weight": 3, "use": "camp"}
+      }
+    },
+    "wilderness-camp-bedrolls": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "sand-roll-ne": {"localId": 0, "role": "decor", "weight": 2, "use": "bedroll"},
+        "sand-roll-nw": {"localId": 1, "role": "decor", "weight": 2, "use": "bedroll"},
+        "sand-roll-east": {"localId": 2, "role": "decor", "weight": 3, "use": "bedroll"},
+        "sand-roll-west": {"localId": 3, "role": "decor", "weight": 3, "use": "bedroll"},
+        "sage-roll-ne": {"localId": 4, "role": "decor", "weight": 2, "use": "bedroll"},
+        "sage-roll-nw": {"localId": 5, "role": "decor", "weight": 2, "use": "bedroll"},
+        "sage-roll-east": {"localId": 6, "role": "decor", "weight": 3, "use": "bedroll"},
+        "sage-roll-west": {"localId": 7, "role": "decor", "weight": 3, "use": "bedroll"},
+        "lichen-roll-ne": {"localId": 8, "role": "decor", "weight": 2, "use": "bedroll"},
+        "lichen-roll-nw": {"localId": 9, "role": "decor", "weight": 2, "use": "bedroll"},
+        "lichen-roll-east": {"localId": 10, "role": "decor", "weight": 3, "use": "bedroll"},
+        "lichen-roll-west": {"localId": 11, "role": "decor", "weight": 3, "use": "bedroll"},
+        "heather-roll-ne": {"localId": 12, "role": "decor", "weight": 1, "use": "bedroll"},
+        "heather-roll-nw": {"localId": 13, "role": "decor", "weight": 1, "use": "bedroll"},
+        "heather-roll-east": {"localId": 14, "role": "decor", "weight": 2, "use": "bedroll"},
+        "heather-roll-west": {"localId": 15, "role": "decor", "weight": 2, "use": "bedroll"}
+      }
+    },
+    "wilderness-camp-stones": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "inscribed-slab-east": {"localId": 0, "role": "solid-prop", "weight": 4, "use": "grave"},
+        "inscribed-slab-west": {"localId": 1, "role": "solid-prop", "weight": 4, "use": "grave"},
+        "plain-slab-east": {"localId": 2, "role": "solid-prop", "weight": 4, "use": "grave"},
+        "plain-slab-west": {"localId": 3, "role": "solid-prop", "weight": 4, "use": "grave"},
+        "low-slab-east": {"localId": 4, "role": "solid-prop", "weight": 3, "use": "grave"},
+        "low-slab-west": {"localId": 5, "role": "solid-prop", "weight": 3, "use": "grave"},
+        "edge-marker-east": {"localId": 6, "role": "solid-prop", "weight": 2, "use": "grave"},
+        "edge-marker-west": {"localId": 7, "role": "solid-prop", "weight": 2, "use": "grave"},
+        "broad-edge-east": {"localId": 8, "role": "solid-prop", "weight": 2, "use": "grave"},
+        "broad-edge-west": {"localId": 9, "role": "solid-prop", "weight": 2, "use": "grave"},
+        "round-headstone": {"localId": 10, "role": "solid-prop", "weight": 6, "use": "grave"},
+        "pointed-headstone": {"localId": 11, "role": "solid-prop", "weight": 6, "use": "grave"},
+        "round-ledger": {"localId": 12, "role": "solid-prop", "weight": 5, "use": "grave"},
+        "pointed-ledger": {"localId": 13, "role": "solid-prop", "weight": 5, "use": "grave"},
+        "gable-ledger": {"localId": 14, "role": "solid-prop", "weight": 4, "use": "grave"},
+        "narrow-ledger": {"localId": 15, "role": "solid-prop", "weight": 4, "use": "grave"},
+        "weathered-tilted-cross": {"localId": 16, "role": "solid-prop", "weight": 3, "use": "grave"},
+        "weathered-cross": {"localId": 17, "role": "solid-prop", "weight": 4, "use": "grave"},
+        "weathered-plain-cross": {"localId": 18, "role": "solid-prop", "weight": 3, "use": "grave"},
+        "weathered-short-cross": {"localId": 19, "role": "solid-prop", "weight": 3, "use": "grave"},
+        "weathered-slant-cross": {"localId": 20, "role": "solid-prop", "weight": 3, "use": "grave"},
+        "weathered-snapped-stake": {"localId": 21, "role": "solid-prop", "weight": 2, "use": "grave"},
+        "weathered-tall-wayside-cross": {"localId": 22, "role": "solid-prop", "weight": 4, "use": "grave"},
+        "weathered-leaning-stake": {"localId": 23, "role": "solid-prop", "weight": 2, "use": "grave"},
+        "weathered-squared-stake": {"localId": 24, "role": "solid-prop", "weight": 2, "use": "grave"},
+        "weathered-low-stake": {"localId": 25, "role": "solid-prop", "weight": 2, "use": "grave"},
+        "weathered-hewn-stake": {"localId": 26, "role": "solid-prop", "weight": 2, "use": "grave"},
+        "weathered-bent-stake": {"localId": 27, "role": "solid-prop", "weight": 2, "use": "grave"},
+        "weathered-shortarm-cross": {"localId": 28, "role": "solid-prop", "weight": 3, "use": "grave"},
+        "redwood-tilted-cross": {"localId": 29, "role": "solid-prop", "weight": 3, "use": "grave"},
+        "redwood-cross": {"localId": 30, "role": "solid-prop", "weight": 4, "use": "grave"},
+        "redwood-plain-cross": {"localId": 31, "role": "solid-prop", "weight": 3, "use": "grave"},
+        "redwood-short-cross": {"localId": 32, "role": "solid-prop", "weight": 3, "use": "grave"},
+        "redwood-slant-cross": {"localId": 33, "role": "solid-prop", "weight": 3, "use": "grave"},
+        "redwood-snapped-stake": {"localId": 34, "role": "solid-prop", "weight": 2, "use": "grave"},
+        "redwood-tall-wayside-cross": {"localId": 35, "role": "solid-prop", "weight": 4, "use": "grave"},
+        "redwood-leaning-stake": {"localId": 36, "role": "solid-prop", "weight": 2, "use": "grave"},
+        "redwood-squared-stake": {"localId": 37, "role": "solid-prop", "weight": 2, "use": "grave"},
+        "redwood-low-stake": {"localId": 38, "role": "solid-prop", "weight": 2, "use": "grave"},
+        "redwood-hewn-stake": {"localId": 39, "role": "solid-prop", "weight": 2, "use": "grave"},
+        "redwood-bent-stake": {"localId": 40, "role": "solid-prop", "weight": 2, "use": "grave"},
+        "redwood-shortarm-cross": {"localId": 41, "role": "solid-prop", "weight": 3, "use": "grave"}
+      }
+    },
+    "wilderness-camp-firepits": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "spent-fire-ring": {"localId": 0, "role": "solid-prop", "weight": 4, "use": "hearth"},
+        "laid-firewood": {"localId": 1, "role": "solid-prop", "weight": 4, "use": "hearth"},
+        "banked-embers": {"localId": 2, "role": "solid-prop", "weight": 4, "use": "hearth"},
+        "amber-campfire": {"localId": 3, "role": "solid-prop", "weight": 5, "use": "hearth"},
+        "rose-campfire": {"localId": 4, "role": "solid-prop", "weight": 5, "use": "hearth"}
+      }
+    },
+    "alpine-switchbacks": {
+      "kind": "terrain",
+      "biomes": ["forest"],
+      "members": {
+        "sage-turf": {"localId": 36, "role": "ground", "weight": 6},
+        "upland-meadow": {"localId": 37, "role": "ground", "weight": 4},
+        "lichen-turf": {"localId": 46, "role": "ground", "weight": 4},
+        "fescue": {"localId": 57, "role": "ground", "weight": 3},
+        "quiet-turf": {"localId": 48, "role": "ground", "weight": 4},
+        "scattered-flint": {"localId": 143, "role": "ground", "weight": 2},
+        "gravel-flecks": {"localId": 148, "role": "ground", "weight": 2},
+        "scree-fan": {"localId": 149, "role": "ground", "weight": 1},
+        "turf-stones": {"localId": 156, "role": "ground", "weight": 1},
+        "buff-earth": {"localId": 31, "role": "route", "weight": 4},
+        "rock-dust": {"localId": 41, "role": "route", "weight": 4},
+        "shale-cracks": {"localId": 32, "role": "route", "weight": 3},
+        "crooked-joint": {"localId": 42, "role": "route", "weight": 3},
+        "worn-tread": {"localId": 33, "role": "route", "weight": 3},
+        "fissured-track": {"localId": 43, "role": "route", "weight": 2},
+        "earth-scales": {"localId": 51, "role": "route", "weight": 2},
+        "northwest": {"localId": 20, "role": "transition", "weight": 1, "edge": "nw"},
+        "northeast": {"localId": 24, "role": "transition", "weight": 1, "edge": "ne"},
+        "southwest": {"localId": 60, "role": "transition", "weight": 1, "edge": "sw"},
+        "southeast": {"localId": 64, "role": "transition", "weight": 1, "edge": "se"},
+        "north": {"localId": 21, "role": "transition", "weight": 3, "edge": "n"},
+        "north-ripple": {"localId": 22, "role": "transition", "weight": 2, "edge": "n"},
+        "north-break": {"localId": 23, "role": "transition", "weight": 2, "edge": "n"},
+        "south": {"localId": 61, "role": "transition", "weight": 3, "edge": "s"},
+        "south-ripple": {"localId": 62, "role": "transition", "weight": 2, "edge": "s"},
+        "south-break": {"localId": 63, "role": "transition", "weight": 2, "edge": "s"},
+        "west": {"localId": 30, "role": "transition", "weight": 3, "edge": "w"},
+        "west-ripple": {"localId": 40, "role": "transition", "weight": 2, "edge": "w"},
+        "west-break": {"localId": 50, "role": "transition", "weight": 2, "edge": "w"},
+        "east": {"localId": 34, "role": "transition", "weight": 3, "edge": "e"},
+        "east-ripple": {"localId": 44, "role": "transition", "weight": 2, "edge": "e"},
+        "east-break": {"localId": 54, "role": "transition", "weight": 2, "edge": "e"},
+        "notch-nw": {"localId": 15, "role": "transition", "weight": 1, "edge": "inner-nw"},
+        "notch-ne": {"localId": 14, "role": "transition", "weight": 1, "edge": "inner-ne"},
+        "notch-sw": {"localId": 5, "role": "transition", "weight": 1, "edge": "inner-sw"},
+        "notch-se": {"localId": 4, "role": "transition", "weight": 1, "edge": "inner-se"}
+      }
+    },
+    "alpine-canopy": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "summer-leaner": {"localId": 0, "role": "solid-prop", "weight": 5, "use": "canopy"},
+        "summer-high-crown": {"localId": 1, "role": "solid-prop", "weight": 5, "use": "canopy"},
+        "summer-broad-crown": {"localId": 2, "role": "solid-prop", "weight": 6, "use": "canopy"},
+        "ochre-leaner": {"localId": 3, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "ochre-high-crown": {"localId": 4, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "ochre-broad-crown": {"localId": 5, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "east-leaner": {"localId": 6, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "forked-summer-tree": {"localId": 7, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "open-grown-tree": {"localId": 8, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "gilt-lee-tree": {"localId": 9, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "gilt-fork-tree": {"localId": 10, "role": "solid-prop", "weight": 2, "use": "canopy"},
+        "gilt-low-tree": {"localId": 11, "role": "solid-prop", "weight": 2, "use": "canopy"}
+      }
+    },
+    "alpine-outcrops": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "sunlit-tor": {"localId": 0, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "ochre-spine": {"localId": 1, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "stone-terrace": {"localId": 2, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "window-crag": {"localId": 3, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "table-split": {"localId": 4, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "great-cirque": {"localId": 5, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "flat-topped-bluff": {"localId": 6, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "double-terrace": {"localId": 7, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "rock-candle": {"localId": 8, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "broken-tooth": {"localId": 9, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "low-ochre-slab": {"localId": 10, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "pocket-stone": {"localId": 11, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "umber-tor": {"localId": 12, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "old-ochre-cirque": {"localId": 13, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "sheltered-notch": {"localId": 14, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "ash-table": {"localId": 15, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "ash-candle": {"localId": 16, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "lee-bench": {"localId": 17, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "ash-spine": {"localId": 18, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "evening-buttress": {"localId": 19, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "scree-tooth": {"localId": 20, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "lichen-tor": {"localId": 21, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "turquoise-cut": {"localId": 22, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "copper-terrace": {"localId": 23, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "verdigris-cirque": {"localId": 24, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "patina-bluff": {"localId": 25, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "blue-stone-candle": {"localId": 26, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "blue-broken-tooth": {"localId": 27, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "blue-rim-slab": {"localId": 28, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "moss-amphitheatre": {"localId": 29, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "shale-stack": {"localId": 30, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "liverwort-bluff": {"localId": 31, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "moss-stair": {"localId": 32, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "mossy-scree": {"localId": 33, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "green-rim-stone": {"localId": 34, "role": "solid-prop", "weight": 3, "use": "rock"}
+      }
+    },
+    "alpine-underbrush": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "round-bilberry": {"localId": 0, "role": "decor", "weight": 6, "use": "understory"},
+        "ochre-bilberry": {"localId": 1, "role": "decor", "weight": 4, "use": "understory"},
+        "low-bilberry": {"localId": 2, "role": "decor", "weight": 5, "use": "understory"},
+        "low-burnished-bush": {"localId": 3, "role": "decor", "weight": 4, "use": "understory"},
+        "alpine-salvia": {"localId": 4, "role": "decor", "weight": 5, "use": "understory"},
+        "russet-stems": {"localId": 5, "role": "decor", "weight": 5, "use": "understory"},
+        "dried-blades": {"localId": 6, "role": "decor", "weight": 4, "use": "understory"},
+        "rusty-fescue": {"localId": 7, "role": "decor", "weight": 4, "use": "understory"}
+      }
+    },
+    "alpine-details": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "ochre-seedhead": {"localId": 0, "role": "decor", "weight": 3, "use": "accent"},
+        "bent-hairgrass": {"localId": 1, "role": "decor", "weight": 3, "use": "accent"},
+        "standing-stalk": {"localId": 2, "role": "decor", "weight": 3, "use": "accent"},
+        "shale-chip-bed": {"localId": 3, "role": "decor", "weight": 4, "use": "accent"},
+        "pebble-plate": {"localId": 4, "role": "decor", "weight": 3, "use": "accent"},
+        "loose-flints": {"localId": 5, "role": "decor", "weight": 4, "use": "accent"},
+        "scree-pebbles": {"localId": 6, "role": "decor", "weight": 4, "use": "accent"},
+        "talus-fan": {"localId": 7, "role": "decor", "weight": 1, "use": "accent"}
+      }
+    },
+    "deep-cave-outcrops": {
+      "kind": "collection",
+      "biomes": ["cave"],
+      "members": {
+        "calcite-spire": {"localId": 0, "role": "solid-prop", "weight": 5, "use": "rock"},
+        "split-spar": {"localId": 1, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "milk-tooth": {"localId": 2, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "white-organ-pipes": {"localId": 3, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "reverse-organ-pipes": {"localId": 4, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "fluted-twins": {"localId": 5, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "column-thicket": {"localId": 6, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "lee-column-thicket": {"localId": 7, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "broken-flutes": {"localId": 8, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "three-teeth": {"localId": 9, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "sprouting-twins": {"localId": 10, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "reed-colonnade": {"localId": 11, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "reverse-reed-colonnade": {"localId": 12, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "moss-pipe-garden": {"localId": 13, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "lichen-flutes": {"localId": 14, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "fern-pipe-garden": {"localId": 15, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "hematite-spire": {"localId": 16, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "wine-dark-spar": {"localId": 17, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "iron-tooth": {"localId": 18, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "rust-organ-pipes": {"localId": 19, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "oxblood-twins": {"localId": 20, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "red-column-thicket": {"localId": 21, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "rust-flutes": {"localId": 22, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "red-three-teeth": {"localId": 23, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "blooming-iron-twins": {"localId": 24, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "red-reed-colonnade": {"localId": 25, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "far-red-colonnade": {"localId": 26, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "iron-pipe-garden": {"localId": 27, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "crimson-fern-flutes": {"localId": 28, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "pale-needle": {"localId": 29, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "pale-knuckle": {"localId": 30, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "pale-chip": {"localId": 31, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "pale-trident": {"localId": 32, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "pale-balustrade": {"localId": 33, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "pale-reed-trident": {"localId": 34, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "pale-garden-balustrade": {"localId": 35, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "russet-needle": {"localId": 36, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "russet-knuckle": {"localId": 37, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "russet-chip": {"localId": 38, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "russet-trident": {"localId": 39, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "russet-balustrade": {"localId": 40, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "russet-reed-trident": {"localId": 41, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "russet-garden-balustrade": {"localId": 42, "role": "solid-prop", "weight": 2, "use": "rock"}
+      }
+    },
+    "deep-cave-underbrush": {
+      "kind": "collection",
+      "biomes": ["cave"],
+      "members": {
+        "spring-fern": {"localId": 0, "role": "decor", "weight": 6, "use": "understory"},
+        "cave-leaves": {"localId": 1, "role": "decor", "weight": 5, "use": "understory"},
+        "two-blade-fern": {"localId": 2, "role": "decor", "weight": 5, "use": "understory"},
+        "candle-grass": {"localId": 3, "role": "decor", "weight": 5, "use": "understory"},
+        "candle-grass-bank": {"localId": 4, "role": "decor", "weight": 5, "use": "understory"},
+        "thin-cave-reed": {"localId": 5, "role": "decor", "weight": 4, "use": "understory"},
+        "yellow-star-plant": {"localId": 6, "role": "decor", "weight": 5, "use": "understory"},
+        "amber-star-plant": {"localId": 7, "role": "decor", "weight": 4, "use": "understory"},
+        "sulphur-shoot": {"localId": 8, "role": "decor", "weight": 4, "use": "understory"},
+        "gold-fernlet": {"localId": 9, "role": "decor", "weight": 4, "use": "understory"},
+        "pale-reed": {"localId": 10, "role": "decor", "weight": 5, "use": "understory"},
+        "pale-reed-bank": {"localId": 11, "role": "decor", "weight": 5, "use": "understory"},
+        "faint-reed": {"localId": 12, "role": "decor", "weight": 4, "use": "understory"},
+        "mooncap": {"localId": 13, "role": "decor", "weight": 5, "use": "understory"},
+        "downy-cap": {"localId": 14, "role": "decor", "weight": 5, "use": "understory"},
+        "chalk-cap-pair": {"localId": 15, "role": "decor", "weight": 4, "use": "understory"},
+        "amber-fronds": {"localId": 16, "role": "decor", "weight": 4, "use": "understory"},
+        "honeycap": {"localId": 17, "role": "decor", "weight": 5, "use": "understory"},
+        "sulphur-cap": {"localId": 18, "role": "decor", "weight": 5, "use": "understory"},
+        "sulphur-cap-pair": {"localId": 19, "role": "decor", "weight": 4, "use": "understory"}
+      }
+    },
+    "deep-cave-details": {
+      "kind": "collection",
+      "biomes": ["cave"],
+      "members": {
+        "green-sporeling": {"localId": 0, "role": "decor", "weight": 3, "use": "accent"},
+        "slender-stem": {"localId": 1, "role": "decor", "weight": 3, "use": "accent"},
+        "ivory-button": {"localId": 2, "role": "decor", "weight": 4, "use": "accent"},
+        "ivory-bonnet": {"localId": 3, "role": "decor", "weight": 4, "use": "accent"},
+        "ivory-pin": {"localId": 4, "role": "decor", "weight": 3, "use": "accent"},
+        "ochre-sporeling": {"localId": 5, "role": "decor", "weight": 3, "use": "accent"},
+        "honey-button": {"localId": 6, "role": "decor", "weight": 4, "use": "accent"},
+        "amber-bonnet": {"localId": 7, "role": "decor", "weight": 4, "use": "accent"},
+        "sulphur-pin": {"localId": 8, "role": "decor", "weight": 4, "use": "accent"},
+        "moss-islets": {"localId": 9, "role": "decor", "weight": 3, "use": "accent"},
+        "splintered-moss": {"localId": 10, "role": "decor", "weight": 3, "use": "accent"},
+        "moss-scabs": {"localId": 11, "role": "decor", "weight": 2, "use": "accent"},
+        "cave-lichen": {"localId": 12, "role": "decor", "weight": 4, "use": "accent"},
+        "moss-pair": {"localId": 13, "role": "decor", "weight": 3, "use": "accent"},
+        "moss-splinters": {"localId": 14, "role": "decor", "weight": 3, "use": "accent"},
+        "extinguished-lamp": {"localId": 15, "role": "solid-prop", "weight": 2, "use": "accent"},
+        "foxglow-lamp": {"localId": 16, "role": "solid-prop", "weight": 2, "use": "accent"},
+        "ember-lamp": {"localId": 17, "role": "solid-prop", "weight": 2, "use": "accent"},
+        "icefire-lamp": {"localId": 18, "role": "solid-prop", "weight": 2, "use": "accent"}
+      }
+    },
+    "dryland-washes": {
+      "kind": "terrain",
+      "biomes": ["forest", "city"],
+      "members": {
+        "wind-sand": {"localId": 132, "role": "ground", "weight": 8},
+        "fan-ripple": {"localId": 106, "role": "ground", "weight": 6},
+        "pale-sand": {"localId": 133, "role": "ground", "weight": 7},
+        "fine-grit": {"localId": 124, "role": "ground", "weight": 3},
+        "sifted-grit": {"localId": 204, "role": "ground", "weight": 2},
+        "scattered-grit": {"localId": 101, "role": "ground", "weight": 1},
+        "garnet-grains": {"localId": 179, "role": "ground", "weight": 1},
+        "seed-trace": {"localId": 177, "role": "ground", "weight": 1},
+        "grit-wisp": {"localId": 129, "role": "ground", "weight": 1},
+        "cracked-earth": {"localId": 84, "role": "route", "weight": 4},
+        "panned-clay": {"localId": 110, "role": "route", "weight": 3},
+        "craquelure": {"localId": 85, "role": "route", "weight": 3},
+        "dry-plates": {"localId": 111, "role": "route", "weight": 3},
+        "northwest": {"localId": 57, "role": "transition", "weight": 1, "edge": "nw"},
+        "northeast": {"localId": 61, "role": "transition", "weight": 1, "edge": "ne"},
+        "southwest": {"localId": 161, "role": "transition", "weight": 1, "edge": "sw"},
+        "southeast": {"localId": 165, "role": "transition", "weight": 1, "edge": "se"},
+        "north": {"localId": 58, "role": "transition", "weight": 3, "edge": "n"},
+        "north-ripple": {"localId": 59, "role": "transition", "weight": 2, "edge": "n"},
+        "south": {"localId": 162, "role": "transition", "weight": 3, "edge": "s"},
+        "south-ripple": {"localId": 163, "role": "transition", "weight": 2, "edge": "s"},
+        "west": {"localId": 83, "role": "transition", "weight": 3, "edge": "w"},
+        "west-ripple": {"localId": 109, "role": "transition", "weight": 2, "edge": "w"},
+        "east": {"localId": 87, "role": "transition", "weight": 3, "edge": "e"},
+        "east-ripple": {"localId": 113, "role": "transition", "weight": 2, "edge": "e"},
+        "notch-nw": {"localId": 27, "role": "transition", "weight": 1, "edge": "inner-nw"},
+        "notch-ne": {"localId": 26, "role": "transition", "weight": 1, "edge": "inner-ne"},
+        "notch-sw": {"localId": 1, "role": "transition", "weight": 1, "edge": "inner-sw"},
+        "notch-se": {"localId": 0, "role": "transition", "weight": 1, "edge": "inner-se"}
+      }
+    },
+    "dryland-canopy": {
+      "kind": "collection",
+      "biomes": ["forest", "city"],
+      "members": {
+        "date-palm": {"localId": 0, "role": "solid-prop", "weight": 7, "use": "canopy"},
+        "glaucous-palm": {"localId": 1, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "squat-fan-palm": {"localId": 2, "role": "solid-prop", "weight": 6, "use": "canopy"},
+        "blue-fan-palm": {"localId": 3, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "gold-coppice-palm": {"localId": 4, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "malachite-coppice": {"localId": 5, "role": "solid-prop", "weight": 2, "use": "canopy"},
+        "forked-fan-palm": {"localId": 6, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "silver-splay-palm": {"localId": 7, "role": "solid-prop", "weight": 2, "use": "canopy"},
+        "low-dune-palm": {"localId": 8, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "low-cerulean-palm": {"localId": 9, "role": "solid-prop", "weight": 2, "use": "canopy"}
+      }
+    },
+    "dryland-outcrops": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "hoodoo-court": {"localId": 0, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "twin-tablets": {"localId": 1, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "serpent-ridge": {"localId": 2, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "stepped-butte": {"localId": 3, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "needle-butte": {"localId": 4, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "wind-pillar": {"localId": 5, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "saddle-stack": {"localId": 6, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "short-colonnade": {"localId": 7, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "split-block": {"localId": 8, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "low-dais": {"localId": 9, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "fallen-slabs": {"localId": 10, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "banded-cairn": {"localId": 11, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "stone-drum": {"localId": 12, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "rose-bastion": {"localId": 13, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "copper-caps": {"localId": 14, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "rose-crag": {"localId": 15, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "red-needle": {"localId": 16, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "red-saddle": {"localId": 17, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "rose-bench": {"localId": 18, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "carmine-column": {"localId": 19, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "blush-slabs": {"localId": 20, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "oasis-terrace": {"localId": 21, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "fern-gully": {"localId": 22, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "fern-plinth": {"localId": 23, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "double-fern-plinth": {"localId": 24, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "green-pinnacle": {"localId": 25, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "vine-shelf": {"localId": 26, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "turquoise-terrace": {"localId": 27, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "blue-gully": {"localId": 28, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "blue-fern-plinth": {"localId": 29, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "blue-double-plinth": {"localId": 30, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "blue-spur": {"localId": 31, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "blue-vine-shelf": {"localId": 32, "role": "solid-prop", "weight": 2, "use": "rock"}
+      }
+    },
+    "dryland-details": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "brown-talus": {"localId": 0, "role": "decor", "weight": 3, "use": "accent"},
+        "sand-spalls": {"localId": 1, "role": "decor", "weight": 4, "use": "accent"},
+        "skipping-stone": {"localId": 2, "role": "decor", "weight": 3, "use": "accent"},
+        "pitted-pebble": {"localId": 3, "role": "decor", "weight": 3, "use": "accent"},
+        "flint-litter": {"localId": 4, "role": "decor", "weight": 2, "use": "accent"},
+        "rouge-talus": {"localId": 5, "role": "decor", "weight": 2, "use": "accent"},
+        "rust-pebble": {"localId": 6, "role": "decor", "weight": 2, "use": "accent"},
+        "clay-chip": {"localId": 7, "role": "decor", "weight": 2, "use": "accent"},
+        "dune-coral": {"localId": 8, "role": "decor", "weight": 2, "use": "accent"},
+        "blue-coral": {"localId": 9, "role": "decor", "weight": 2, "use": "accent"},
+        "aqua-sprig": {"localId": 10, "role": "decor", "weight": 2, "use": "accent"},
+        "yellow-floret": {"localId": 11, "role": "decor", "weight": 3, "use": "accent"},
+        "flaky-clay": {"localId": 12, "role": "decor", "weight": 3, "use": "accent"},
+        "small-hardpan": {"localId": 13, "role": "decor", "weight": 3, "use": "accent"},
+        "broken-hardpan": {"localId": 14, "role": "decor", "weight": 2, "use": "accent"},
+        "wash-fingerpost": {"localId": 15, "role": "solid-prop", "weight": 1, "use": "accent"},
+        "caravan-board": {"localId": 16, "role": "solid-prop", "weight": 1, "use": "accent"}
+      }
+    },
+    "dryland-underbrush": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "sulphur-cushion": {"localId": 0, "role": "decor", "weight": 5, "use": "understory"},
+        "yellow-bloom": {"localId": 1, "role": "decor", "weight": 4, "use": "understory"},
+        "sunburst-patch": {"localId": 2, "role": "decor", "weight": 3, "use": "understory"},
+        "yellow-bud": {"localId": 3, "role": "decor", "weight": 3, "use": "understory"},
+        "chalk-cushion": {"localId": 4, "role": "decor", "weight": 3, "use": "understory"},
+        "salt-bloom": {"localId": 5, "role": "decor", "weight": 3, "use": "understory"},
+        "white-alyssum": {"localId": 6, "role": "decor", "weight": 2, "use": "understory"},
+        "white-bud": {"localId": 7, "role": "decor", "weight": 2, "use": "understory"},
+        "gold-oasis-brake": {"localId": 8, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "teal-oasis-brake": {"localId": 9, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "tangle-root": {"localId": 10, "role": "solid-prop", "weight": 5, "use": "understory"},
+        "blue-tangle-root": {"localId": 11, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "leaning-bloomstock": {"localId": 12, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "teal-bloomstock": {"localId": 13, "role": "solid-prop", "weight": 2, "use": "understory"},
+        "flowering-palm-stool": {"localId": 14, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "blue-fern-stool": {"localId": 15, "role": "solid-prop", "weight": 2, "use": "understory"}
+      }
+    },
+    "snowy-trails": {
+      "kind": "terrain",
+      "biomes": ["forest"],
+      "members": {
+        "powder": {"localId": 90, "role": "ground", "weight": 7},
+        "wind-drift": {"localId": 91, "role": "ground", "weight": 4},
+        "snow-rill": {"localId": 119, "role": "ground", "weight": 3},
+        "blue-shadow": {"localId": 118, "role": "ground", "weight": 3},
+        "powder-swell": {"localId": 148, "role": "ground", "weight": 4},
+        "fine-spindrift": {"localId": 120, "role": "ground", "weight": 2},
+        "grass-points": {"localId": 109, "role": "ground", "weight": 2},
+        "tundra-stubble": {"localId": 139, "role": "ground", "weight": 1},
+        "bare-flecks": {"localId": 194, "role": "ground", "weight": 1},
+        "buried-scree": {"localId": 162, "role": "ground", "weight": 1},
+        "exposed-shale": {"localId": 85, "role": "route", "weight": 1},
+        "northwest": {"localId": 56, "role": "transition", "weight": 1, "edge": "nw"},
+        "northeast": {"localId": 60, "role": "transition", "weight": 1, "edge": "ne"},
+        "southwest": {"localId": 168, "role": "transition", "weight": 1, "edge": "sw"},
+        "southeast": {"localId": 172, "role": "transition", "weight": 1, "edge": "se"},
+        "north": {"localId": 57, "role": "transition", "weight": 3, "edge": "n"},
+        "north-ripple": {"localId": 58, "role": "transition", "weight": 2, "edge": "n"},
+        "north-break": {"localId": 59, "role": "transition", "weight": 2, "edge": "n"},
+        "south": {"localId": 169, "role": "transition", "weight": 3, "edge": "s"},
+        "south-ripple": {"localId": 170, "role": "transition", "weight": 2, "edge": "s"},
+        "south-break": {"localId": 171, "role": "transition", "weight": 2, "edge": "s"},
+        "west": {"localId": 84, "role": "transition", "weight": 3, "edge": "w"},
+        "west-ripple": {"localId": 112, "role": "transition", "weight": 2, "edge": "w"},
+        "west-break": {"localId": 140, "role": "transition", "weight": 2, "edge": "w"},
+        "east": {"localId": 88, "role": "transition", "weight": 3, "edge": "e"},
+        "east-ripple": {"localId": 116, "role": "transition", "weight": 2, "edge": "e"},
+        "east-break": {"localId": 144, "role": "transition", "weight": 2, "edge": "e"},
+        "notch-nw": {"localId": 33, "role": "transition", "weight": 1, "edge": "inner-nw"},
+        "notch-ne": {"localId": 32, "role": "transition", "weight": 1, "edge": "inner-ne"},
+        "notch-sw": {"localId": 5, "role": "transition", "weight": 1, "edge": "inner-sw"},
+        "notch-se": {"localId": 4, "role": "transition", "weight": 1, "edge": "inner-se"}
+      }
+    },
+    "snowy-lands-canopy": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "snow-mantle-fir": {"localId": 0, "role": "solid-prop", "weight": 7, "use": "canopy"},
+        "tiered-spruce": {"localId": 1, "role": "solid-prop", "weight": 6, "use": "canopy"},
+        "ice-spruce": {"localId": 2, "role": "solid-prop", "weight": 5, "use": "canopy"},
+        "nurse-fir": {"localId": 3, "role": "solid-prop", "weight": 5, "use": "canopy"},
+        "fir-and-offshoots": {"localId": 4, "role": "solid-prop", "weight": 5, "use": "canopy"},
+        "crooked-snow-fir": {"localId": 5, "role": "solid-prop", "weight": 5, "use": "canopy"},
+        "slewed-fir": {"localId": 6, "role": "solid-prop", "weight": 5, "use": "canopy"},
+        "east-tiered-spruce": {"localId": 7, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "lean-ice-spruce": {"localId": 8, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "nursery-spruce": {"localId": 9, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "forkside-fir": {"localId": 10, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "crooked-lee-fir": {"localId": 11, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "spruce-sapling": {"localId": 12, "role": "solid-prop", "weight": 6, "use": "canopy"},
+        "young-snow-fir": {"localId": 13, "role": "solid-prop", "weight": 5, "use": "canopy"}
+      }
+    },
+    "snowy-lands-outcrops": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "great-cornice": {"localId": 0, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "back-cornice": {"localId": 1, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "crescent-outcrop": {"localId": 2, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "sheltered-shelf": {"localId": 3, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "white-tower": {"localId": 4, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "snow-knuckle": {"localId": 5, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "ice-bastion": {"localId": 6, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "frost-cobble": {"localId": 7, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "split-granite": {"localId": 8, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "powder-crag": {"localId": 9, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "reverse-crag": {"localId": 10, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "hoarfrost-pillar": {"localId": 11, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "buried-boulder": {"localId": 12, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "half-buried-stone": {"localId": 13, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "rime-boulder": {"localId": 14, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "snowball-stone": {"localId": 15, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "ice-dome": {"localId": 16, "role": "solid-prop", "weight": 3, "use": "rock"}
+      }
+    },
+    "snowy-lands-underbrush": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "split-snowfall": {"localId": 0, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "low-fallen-trunk": {"localId": 1, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "ice-snag-log": {"localId": 2, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "windfall": {"localId": 3, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "rising-log": {"localId": 4, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "falling-log": {"localId": 5, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "snow-stump-pair": {"localId": 6, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "log-and-root-plate": {"localId": 7, "role": "solid-prop", "weight": 2, "use": "understory"},
+        "frosted-bole": {"localId": 8, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "uprooted-stump": {"localId": 9, "role": "solid-prop", "weight": 2, "use": "understory"},
+        "broken-rootwad": {"localId": 10, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "winter-stool": {"localId": 11, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "split-wood-stool": {"localId": 12, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "brown-crowberry": {"localId": 13, "role": "decor", "weight": 6, "use": "understory"},
+        "frosted-heath": {"localId": 14, "role": "decor", "weight": 5, "use": "understory"},
+        "umber-thicket": {"localId": 15, "role": "decor", "weight": 4, "use": "understory"},
+        "brown-brake": {"localId": 16, "role": "decor", "weight": 4, "use": "understory"},
+        "green-crowberry": {"localId": 17, "role": "decor", "weight": 5, "use": "understory"},
+        "little-juniper": {"localId": 18, "role": "decor", "weight": 4, "use": "understory"},
+        "juniper-mat": {"localId": 19, "role": "decor", "weight": 4, "use": "understory"},
+        "evergreen-heath": {"localId": 20, "role": "decor", "weight": 3, "use": "understory"},
+        "green-brake": {"localId": 21, "role": "decor", "weight": 3, "use": "understory"}
+      }
+    },
+    "snowy-lands-details": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "lichen-bush": {"localId": 0, "role": "decor", "weight": 5, "use": "accent"},
+        "sparse-heath": {"localId": 1, "role": "decor", "weight": 5, "use": "accent"},
+        "creeping-juniper": {"localId": 2, "role": "decor", "weight": 4, "use": "accent"},
+        "tundra-fingerpost": {"localId": 3, "role": "solid-prop", "weight": 1, "use": "accent"},
+        "winter-wayboard": {"localId": 4, "role": "solid-prop", "weight": 1, "use": "accent"}
+      }
+    },
+    "strange-hollows": {
+      "kind": "terrain",
+      "biomes": ["forest"],
+      "members": {
+        "blue-peat": {"localId": 33, "role": "ground", "weight": 7},
+        "damp-peat": {"localId": 34, "role": "ground", "weight": 4},
+        "peat-seeds": {"localId": 44, "role": "ground", "weight": 3},
+        "slate-moss": {"localId": 53, "role": "ground", "weight": 4},
+        "pocked-fen": {"localId": 42, "role": "ground", "weight": 3},
+        "spore-crust": {"localId": 146, "role": "ground", "weight": 2},
+        "oolite": {"localId": 135, "role": "ground", "weight": 1},
+        "iron-filings": {"localId": 159, "role": "ground", "weight": 2},
+        "thin-scum": {"localId": 175, "role": "ground", "weight": 1},
+        "silt": {"localId": 28, "role": "route", "weight": 4},
+        "dried-film": {"localId": 37, "role": "route", "weight": 3},
+        "smooth-silt": {"localId": 29, "role": "route", "weight": 4},
+        "worm-trace": {"localId": 47, "role": "route", "weight": 2},
+        "tidal-lines": {"localId": 30, "role": "route", "weight": 2},
+        "peat-dust": {"localId": 39, "role": "route", "weight": 3},
+        "scuffed-silt": {"localId": 48, "role": "route", "weight": 3},
+        "northwest": {"localId": 18, "role": "transition", "weight": 1, "edge": "nw"},
+        "northeast": {"localId": 22, "role": "transition", "weight": 1, "edge": "ne"},
+        "southwest": {"localId": 54, "role": "transition", "weight": 1, "edge": "sw"},
+        "southeast": {"localId": 58, "role": "transition", "weight": 1, "edge": "se"},
+        "north": {"localId": 19, "role": "transition", "weight": 3, "edge": "n"},
+        "north-ripple": {"localId": 20, "role": "transition", "weight": 2, "edge": "n"},
+        "north-break": {"localId": 21, "role": "transition", "weight": 2, "edge": "n"},
+        "south": {"localId": 55, "role": "transition", "weight": 3, "edge": "s"},
+        "south-ripple": {"localId": 56, "role": "transition", "weight": 2, "edge": "s"},
+        "south-break": {"localId": 57, "role": "transition", "weight": 2, "edge": "s"},
+        "west": {"localId": 27, "role": "transition", "weight": 3, "edge": "w"},
+        "west-ripple": {"localId": 36, "role": "transition", "weight": 2, "edge": "w"},
+        "west-break": {"localId": 45, "role": "transition", "weight": 2, "edge": "w"},
+        "east": {"localId": 31, "role": "transition", "weight": 3, "edge": "e"},
+        "east-ripple": {"localId": 40, "role": "transition", "weight": 2, "edge": "e"},
+        "east-break": {"localId": 49, "role": "transition", "weight": 2, "edge": "e"},
+        "notch-nw": {"localId": 14, "role": "transition", "weight": 1, "edge": "inner-nw"},
+        "notch-ne": {"localId": 13, "role": "transition", "weight": 1, "edge": "inner-ne"},
+        "notch-sw": {"localId": 5, "role": "transition", "weight": 1, "edge": "inner-sw"},
+        "notch-se": {"localId": 4, "role": "transition", "weight": 1, "edge": "inner-se"}
+      }
+    },
+    "strange-land-canopy": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "viridian-bulb-tree": {"localId": 0, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "viridian-lance-tree": {"localId": 1, "role": "solid-prop", "weight": 5, "use": "canopy"},
+        "viridian-loop-tree": {"localId": 2, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "viridian-spade-tree": {"localId": 3, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "brass-bulb-tree": {"localId": 4, "role": "solid-prop", "weight": 2, "use": "canopy"},
+        "brass-lance-tree": {"localId": 5, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "brass-loop-tree": {"localId": 6, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "brass-spade-tree": {"localId": 7, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "amethyst-bulb-tree": {"localId": 8, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "amethyst-lance-tree": {"localId": 9, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "amethyst-loop-tree": {"localId": 10, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "amethyst-spade-tree": {"localId": 11, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "rust-bellcap": {"localId": 12, "role": "solid-prop", "weight": 5, "use": "canopy"},
+        "rust-twin-hood": {"localId": 13, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "rust-slant-cap": {"localId": 14, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "rust-parasol": {"localId": 15, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "rust-sealed-cap": {"localId": 16, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "citron-bellcap": {"localId": 17, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "citron-twin-hood": {"localId": 18, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "citron-slant-cap": {"localId": 19, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "citron-parasol": {"localId": 20, "role": "solid-prop", "weight": 2, "use": "canopy"},
+        "citron-sealed-cap": {"localId": 21, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "ash-bellcap": {"localId": 22, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "ash-twin-hood": {"localId": 23, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "ash-slant-cap": {"localId": 24, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "ash-parasol": {"localId": 25, "role": "solid-prop", "weight": 2, "use": "canopy"},
+        "ash-sealed-cap": {"localId": 26, "role": "solid-prop", "weight": 4, "use": "canopy"}
+      }
+    },
+    "strange-land-underbrush": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "rust-button": {"localId": 0, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "rust-young-cap": {"localId": 1, "role": "solid-prop", "weight": 5, "use": "understory"},
+        "citron-button": {"localId": 2, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "citron-young-cap": {"localId": 3, "role": "solid-prop", "weight": 5, "use": "understory"},
+        "ash-button": {"localId": 4, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "ash-young-cap": {"localId": 5, "role": "solid-prop", "weight": 5, "use": "understory"},
+        "copper-reeds": {"localId": 6, "role": "decor", "weight": 6, "use": "understory"},
+        "amber-reed": {"localId": 7, "role": "decor", "weight": 4, "use": "understory"},
+        "bent-ochre-reeds": {"localId": 8, "role": "decor", "weight": 4, "use": "understory"},
+        "pollen-rush": {"localId": 9, "role": "decor", "weight": 4, "use": "understory"},
+        "sulphur-reeds": {"localId": 10, "role": "decor", "weight": 5, "use": "understory"},
+        "citrine-stem": {"localId": 11, "role": "decor", "weight": 4, "use": "understory"},
+        "golden-bent-grass": {"localId": 12, "role": "decor", "weight": 3, "use": "understory"},
+        "pistil-grass": {"localId": 13, "role": "decor", "weight": 4, "use": "understory"},
+        "orchid-rushes": {"localId": 14, "role": "decor", "weight": 6, "use": "understory"},
+        "pink-reed": {"localId": 15, "role": "decor", "weight": 4, "use": "understory"},
+        "rose-stems": {"localId": 16, "role": "decor", "weight": 4, "use": "understory"},
+        "magenta-rush": {"localId": 17, "role": "decor", "weight": 4, "use": "understory"},
+        "ink-rushes": {"localId": 18, "role": "decor", "weight": 5, "use": "understory"},
+        "inky-stem": {"localId": 19, "role": "decor", "weight": 4, "use": "understory"},
+        "blueback-stems": {"localId": 20, "role": "decor", "weight": 3, "use": "understory"},
+        "mire-grass": {"localId": 21, "role": "decor", "weight": 5, "use": "understory"},
+        "pale-bog-stars": {"localId": 22, "role": "decor", "weight": 4, "use": "understory"},
+        "white-spore-rush": {"localId": 23, "role": "decor", "weight": 4, "use": "understory"}
+      }
+    },
+    "strange-land-outcrops": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "basin-boulder": {"localId": 0, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "stratified-pile": {"localId": 1, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "fractured-ledge": {"localId": 2, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "folded-outcrop": {"localId": 3, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "shale-lozenge": {"localId": 4, "role": "solid-prop", "weight": 5, "use": "rock"},
+        "weathered-anvil": {"localId": 5, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "slate-pair": {"localId": 6, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "copper-lichen-stone": {"localId": 7, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "spore-pillar": {"localId": 8, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "saffron-ledge": {"localId": 9, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "puffball-shelf": {"localId": 10, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "copper-lozenge": {"localId": 11, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "spore-anvil": {"localId": 12, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "lichen-stone-pair": {"localId": 13, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "amber-badlands": {"localId": 14, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "spore-saddle": {"localId": 15, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "descending-ridge": {"localId": 16, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "rosewood-tor": {"localId": 17, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "rosewood-terrace": {"localId": 18, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "rosewood-saddle": {"localId": 19, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "hollow-slate": {"localId": 20, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "long-backed-shale": {"localId": 21, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "pollen-slate": {"localId": 22, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "long-spore-shelf": {"localId": 23, "role": "solid-prop", "weight": 3, "use": "rock"}
+      }
+    },
+    "strange-land-details": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "shale-chip": {"localId": 0, "role": "decor", "weight": 3, "use": "accent"},
+        "little-lozenge": {"localId": 1, "role": "decor", "weight": 3, "use": "accent"},
+        "ore-chip": {"localId": 2, "role": "decor", "weight": 3, "use": "accent"},
+        "ochre-flint": {"localId": 3, "role": "decor", "weight": 3, "use": "accent"},
+        "saffron-shoot": {"localId": 4, "role": "decor", "weight": 3, "use": "accent"},
+        "ochre-buds": {"localId": 5, "role": "decor", "weight": 3, "use": "accent"},
+        "sulphur-buds": {"localId": 6, "role": "decor", "weight": 3, "use": "accent"},
+        "orchid-shoot": {"localId": 7, "role": "decor", "weight": 3, "use": "accent"},
+        "pink-buds": {"localId": 8, "role": "decor", "weight": 3, "use": "accent"},
+        "blue-buds": {"localId": 9, "role": "decor", "weight": 3, "use": "accent"},
+        "tiny-bog-stars": {"localId": 10, "role": "decor", "weight": 3, "use": "accent"},
+        "starflower": {"localId": 11, "role": "decor", "weight": 3, "use": "accent"},
+        "white-cress": {"localId": 12, "role": "decor", "weight": 3, "use": "accent"},
+        "mire-bubbles": {"localId": 13, "role": "decor", "weight": 1, "use": "accent"},
+        "peat-bubbles": {"localId": 14, "role": "decor", "weight": 1, "use": "accent"},
+        "spore-bubbles": {"localId": 15, "role": "decor", "weight": 1, "use": "accent"},
+        "gas-pocks": {"localId": 16, "role": "decor", "weight": 1, "use": "accent"}
+      }
+    },
+    "ancient-forest-canopy": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "green-candelabra": {"localId": 0, "role": "solid-prop", "weight": 17, "use": "canopy"},
+        "moss-pillar": {"localId": 1, "role": "solid-prop", "weight": 14, "use": "canopy"},
+        "tiered-ash": {"localId": 2, "role": "solid-prop", "weight": 18, "use": "canopy"},
+        "open-lichen-snag": {"localId": 3, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "spire-snag": {"localId": 4, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "antler-snag": {"localId": 5, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "elder-witness": {"localId": 6, "role": "solid-prop", "weight": 1, "use": "canopy"}
+      }
+    },
+    "ancient-forest-underbrush": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "diagonal-windfall": {"localId": 0, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "branchy-windfall": {"localId": 1, "role": "solid-prop", "weight": 2, "use": "understory"},
+        "crossfall": {"localId": 2, "role": "solid-prop", "weight": 2, "use": "understory"},
+        "west-windfall": {"localId": 3, "role": "solid-prop", "weight": 2, "use": "understory"},
+        "ring-stump": {"localId": 4, "role": "solid-prop", "weight": 5, "use": "understory"},
+        "spurred-stump": {"localId": 5, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "olive-hood": {"localId": 6, "role": "decor", "weight": 7, "use": "understory"},
+        "backlit-hood": {"localId": 7, "role": "decor", "weight": 3, "use": "understory"},
+        "folded-hood": {"localId": 8, "role": "decor", "weight": 5, "use": "understory"},
+        "cupped-hood": {"localId": 9, "role": "decor", "weight": 3, "use": "understory"},
+        "fern-hood": {"localId": 10, "role": "decor", "weight": 4, "use": "understory"},
+        "green-fold": {"localId": 11, "role": "decor", "weight": 3, "use": "understory"},
+        "blue-hood": {"localId": 12, "role": "decor", "weight": 4, "use": "understory"},
+        "blue-fold": {"localId": 13, "role": "decor", "weight": 2, "use": "understory"},
+        "sorrel-shoot": {"localId": 14, "role": "decor", "weight": 9, "use": "understory"},
+        "wood-sorrel": {"localId": 15, "role": "decor", "weight": 8, "use": "understory"},
+        "broad-sorrel": {"localId": 16, "role": "decor", "weight": 6, "use": "understory"},
+        "green-sorrel": {"localId": 17, "role": "decor", "weight": 5, "use": "understory"},
+        "lime-sorrel": {"localId": 18, "role": "decor", "weight": 3, "use": "understory"},
+        "blue-sorrel": {"localId": 19, "role": "decor", "weight": 4, "use": "understory"},
+        "young-hood": {"localId": 20, "role": "decor", "weight": 7, "use": "understory"},
+        "turned-hood": {"localId": 21, "role": "decor", "weight": 3, "use": "understory"},
+        "button-hood": {"localId": 22, "role": "decor", "weight": 4, "use": "understory"},
+        "tiny-hood": {"localId": 23, "role": "decor", "weight": 8, "use": "understory"},
+        "aqua-button": {"localId": 24, "role": "decor", "weight": 3, "use": "understory"},
+        "bright-shoot": {"localId": 25, "role": "decor", "weight": 5, "use": "understory"},
+        "reed-tip": {"localId": 26, "role": "decor", "weight": 10, "use": "understory"},
+        "curled-grass": {"localId": 27, "role": "decor", "weight": 8, "use": "understory"},
+        "arch-grass": {"localId": 28, "role": "decor", "weight": 9, "use": "understory"},
+        "fan-grass": {"localId": 29, "role": "decor", "weight": 9, "use": "understory"},
+        "waving-grass": {"localId": 30, "role": "decor", "weight": 7, "use": "understory"},
+        "narrow-sedge": {"localId": 31, "role": "decor", "weight": 6, "use": "understory"},
+        "tufted-bank": {"localId": 32, "role": "decor", "weight": 6, "use": "understory"},
+        "cool-fan": {"localId": 33, "role": "decor", "weight": 4, "use": "understory"},
+        "cool-bank": {"localId": 34, "role": "decor", "weight": 4, "use": "understory"},
+        "leaf-thicket": {"localId": 35, "role": "decor", "weight": 3, "use": "understory"},
+        "right-leaf-thicket": {"localId": 36, "role": "decor", "weight": 2, "use": "understory"},
+        "hooded-grove": {"localId": 37, "role": "decor", "weight": 3, "use": "understory"},
+        "paired-hoods": {"localId": 38, "role": "decor", "weight": 3, "use": "understory"}
+      }
+    },
+    "ancient-forest-details": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "rust-spike-bed": {"localId": 0, "role": "decor", "weight": 5, "use": "accent"},
+        "rust-stems": {"localId": 1, "role": "decor", "weight": 7, "use": "accent"},
+        "rust-bouquet": {"localId": 2, "role": "decor", "weight": 6, "use": "accent"},
+        "rust-bank": {"localId": 3, "role": "decor", "weight": 5, "use": "accent"},
+        "rust-sprig": {"localId": 4, "role": "decor", "weight": 8, "use": "accent"},
+        "rose-spike-bed": {"localId": 5, "role": "decor", "weight": 4, "use": "accent"},
+        "rose-stems": {"localId": 6, "role": "decor", "weight": 6, "use": "accent"},
+        "rose-bouquet": {"localId": 7, "role": "decor", "weight": 5, "use": "accent"},
+        "rose-bank": {"localId": 8, "role": "decor", "weight": 4, "use": "accent"},
+        "rose-sprig": {"localId": 9, "role": "decor", "weight": 7, "use": "accent"},
+        "gold-spike-bed": {"localId": 10, "role": "decor", "weight": 3, "use": "accent"},
+        "gold-stems": {"localId": 11, "role": "decor", "weight": 5, "use": "accent"},
+        "gold-bouquet": {"localId": 12, "role": "decor", "weight": 4, "use": "accent"},
+        "gold-bank": {"localId": 13, "role": "decor", "weight": 3, "use": "accent"},
+        "gold-sprig": {"localId": 14, "role": "decor", "weight": 6, "use": "accent"}
+      }
+    },
+    "ancient-forest-outcrops": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "fern-quarry": {"localId": 0, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "sedged-cairn": {"localId": 1, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "sprouting-stone": {"localId": 2, "role": "solid-prop", "weight": 6, "use": "rock"},
+        "buried-stone": {"localId": 3, "role": "solid-prop", "weight": 5, "use": "rock"},
+        "amber-flower-stone": {"localId": 4, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "ribbon-stones": {"localId": 5, "role": "solid-prop", "weight": 6, "use": "rock"},
+        "gold-seam": {"localId": 6, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "split-cobble": {"localId": 7, "role": "solid-prop", "weight": 8, "use": "rock"},
+        "gilded-ridge": {"localId": 8, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "sorrel-ledge": {"localId": 9, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "hooded-shingle": {"localId": 10, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "sedge-shingle": {"localId": 11, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "rust-flower-stone": {"localId": 12, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "mossy-sill": {"localId": 13, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "red-seam": {"localId": 14, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "pocket-outcrop": {"localId": 15, "role": "solid-prop", "weight": 1, "use": "rock"}
+      }
+    },
+    "grassland-trails": {
+      "kind": "terrain",
+      "biomes": ["forest", "city"],
+      "members": {
+        "lawn": {"localId": 380, "role": "ground", "weight": 65},
+        "fine-blades": {"localId": 337, "role": "ground", "weight": 9},
+        "green-stitch": {"localId": 200, "role": "ground", "weight": 8},
+        "bent-grass": {"localId": 236, "role": "ground", "weight": 4},
+        "mown-tuft": {"localId": 339, "role": "ground", "weight": 6},
+        "citrine-sprig": {"localId": 24, "role": "ground", "weight": 4},
+        "yellow-drift": {"localId": 59, "role": "ground", "weight": 2},
+        "gold-petals": {"localId": 162, "role": "ground", "weight": 3},
+        "rose-petals": {"localId": 332, "role": "ground", "weight": 3},
+        "pale-blossoms": {"localId": 197, "role": "ground", "weight": 2},
+        "pink-drift": {"localId": 299, "role": "ground", "weight": 1},
+        "rust-sprig": {"localId": 29, "role": "ground", "weight": 2},
+        "copper-leaves": {"localId": 100, "role": "ground", "weight": 1},
+        "thin-turf": {"localId": 314, "role": "ground", "weight": 1},
+        "worn-setts": {"localId": 375, "role": "route", "weight": 1},
+        "upper-left": {"localId": 340, "role": "transition", "weight": 1, "edge": "nw"},
+        "upper-right": {"localId": 344, "role": "transition", "weight": 1, "edge": "ne"},
+        "lower-left": {"localId": 476, "role": "transition", "weight": 1, "edge": "sw"},
+        "lower-right": {"localId": 480, "role": "transition", "weight": 1, "edge": "se"},
+        "north-bank": {"localId": 341, "role": "transition", "weight": 3, "edge": "n"},
+        "north-lip": {"localId": 342, "role": "transition", "weight": 2, "edge": "n"},
+        "north-fringe": {"localId": 343, "role": "transition", "weight": 2, "edge": "n"},
+        "west-bank": {"localId": 374, "role": "transition", "weight": 3, "edge": "w"},
+        "west-lip": {"localId": 408, "role": "transition", "weight": 2, "edge": "w"},
+        "west-fringe": {"localId": 442, "role": "transition", "weight": 2, "edge": "w"},
+        "east-bank": {"localId": 378, "role": "transition", "weight": 3, "edge": "e"},
+        "east-lip": {"localId": 412, "role": "transition", "weight": 2, "edge": "e"},
+        "east-fringe": {"localId": 446, "role": "transition", "weight": 2, "edge": "e"},
+        "south-bank": {"localId": 477, "role": "transition", "weight": 3, "edge": "s"},
+        "south-lip": {"localId": 478, "role": "transition", "weight": 2, "edge": "s"},
+        "south-fringe": {"localId": 479, "role": "transition", "weight": 2, "edge": "s"},
+        "notch-nw": {"localId": 311, "role": "transition", "weight": 1, "edge": "inner-nw"},
+        "notch-ne": {"localId": 310, "role": "transition", "weight": 1, "edge": "inner-ne"},
+        "notch-sw": {"localId": 277, "role": "transition", "weight": 1, "edge": "inner-sw"},
+        "notch-se": {"localId": 276, "role": "transition", "weight": 1, "edge": "inner-se"}
+      }
+    },
+    "grassland-canopy": {
+      "kind": "collection",
+      "biomes": ["forest", "city"],
+      "members": {
+        "scarlet-dome": {"localId": 0, "role": "solid-prop", "weight": 6, "use": "canopy"},
+        "chartreuse-dome": {"localId": 1, "role": "solid-prop", "weight": 19, "use": "canopy"},
+        "dusk-rose-dome": {"localId": 2, "role": "solid-prop", "weight": 8, "use": "canopy"},
+        "peacock-dome": {"localId": 3, "role": "solid-prop", "weight": 3, "use": "canopy"},
+        "scarlet-open-fork": {"localId": 4, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "chartreuse-open-fork": {"localId": 5, "role": "solid-prop", "weight": 15, "use": "canopy"},
+        "dusk-rose-open-fork": {"localId": 6, "role": "solid-prop", "weight": 6, "use": "canopy"},
+        "peacock-open-fork": {"localId": 7, "role": "solid-prop", "weight": 2, "use": "canopy"},
+        "scarlet-tier-crown": {"localId": 8, "role": "solid-prop", "weight": 4, "use": "canopy"},
+        "chartreuse-tier-crown": {"localId": 9, "role": "solid-prop", "weight": 13, "use": "canopy"},
+        "dusk-rose-tier-crown": {"localId": 10, "role": "solid-prop", "weight": 5, "use": "canopy"},
+        "peacock-tier-crown": {"localId": 11, "role": "solid-prop", "weight": 2, "use": "canopy"}
+      }
+    },
+    "grassland-underbrush": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "vermilion-thicket": {"localId": 0, "role": "decor", "weight": 5, "use": "understory"},
+        "vermilion-tussock": {"localId": 1, "role": "decor", "weight": 7, "use": "understory"},
+        "vermilion-low-cushion": {"localId": 2, "role": "decor", "weight": 5, "use": "understory"},
+        "yellow-thicket": {"localId": 3, "role": "decor", "weight": 11, "use": "understory"},
+        "yellow-tussock": {"localId": 4, "role": "decor", "weight": 13, "use": "understory"},
+        "yellow-low-cushion": {"localId": 5, "role": "decor", "weight": 10, "use": "understory"},
+        "rose-thicket": {"localId": 6, "role": "decor", "weight": 5, "use": "understory"},
+        "rose-tussock": {"localId": 7, "role": "decor", "weight": 7, "use": "understory"},
+        "rose-low-cushion": {"localId": 8, "role": "decor", "weight": 6, "use": "understory"},
+        "jade-thicket": {"localId": 9, "role": "decor", "weight": 2, "use": "understory"},
+        "jade-tussock": {"localId": 10, "role": "decor", "weight": 3, "use": "understory"},
+        "jade-low-cushion": {"localId": 11, "role": "decor", "weight": 3, "use": "understory"}
+      }
+    },
+    "grassland-details": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "vermilion-seedling": {"localId": 0, "role": "decor", "weight": 6, "use": "accent"},
+        "yellow-seedling": {"localId": 1, "role": "decor", "weight": 10, "use": "accent"},
+        "rose-seedling": {"localId": 2, "role": "decor", "weight": 7, "use": "accent"},
+        "jade-seedling": {"localId": 3, "role": "decor", "weight": 4, "use": "accent"},
+        "fingerpost": {"localId": 4, "role": "solid-prop", "weight": 2, "use": "accent"},
+        "park-marker": {"localId": 5, "role": "solid-prop", "weight": 2, "use": "accent"},
+        "boundary-peg": {"localId": 6, "role": "solid-prop", "weight": 2, "use": "accent"},
+        "sunken-setts": {"localId": 7, "role": "decor", "weight": 2, "use": "accent"},
+        "exposed-cobble": {"localId": 8, "role": "decor", "weight": 5, "use": "accent"},
+        "split-cobbles": {"localId": 9, "role": "decor", "weight": 4, "use": "accent"},
+        "weathered-cobbles": {"localId": 10, "role": "decor", "weight": 3, "use": "accent"},
+        "worn-cobbles": {"localId": 11, "role": "decor", "weight": 3, "use": "accent"}
+      }
+    },
+    "grassland-outcrops": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "ochre-crowned-tors": {"localId": 0, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "ochre-sheltering-tors": {"localId": 1, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "ochre-paired-spurs": {"localId": 2, "role": "solid-prop", "weight": 6, "use": "rock"},
+        "ochre-three-spires": {"localId": 3, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "ochre-square-tooth": {"localId": 4, "role": "solid-prop", "weight": 5, "use": "rock"},
+        "ochre-flat-crown": {"localId": 5, "role": "solid-prop", "weight": 6, "use": "rock"},
+        "ochre-chiselled-tooth": {"localId": 6, "role": "solid-prop", "weight": 5, "use": "rock"},
+        "ochre-stepped-spine": {"localId": 7, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "ochre-clustered-step": {"localId": 8, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "ochre-forked-spur": {"localId": 9, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "ochre-three-flats": {"localId": 10, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "ochre-circular-cairn": {"localId": 11, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "ochre-west-shelter": {"localId": 12, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "ochre-west-crown": {"localId": 13, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "umber-crowned-tors": {"localId": 14, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "umber-sheltering-tors": {"localId": 15, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "umber-paired-spurs": {"localId": 16, "role": "solid-prop", "weight": 7, "use": "rock"},
+        "umber-three-spires": {"localId": 17, "role": "solid-prop", "weight": 5, "use": "rock"},
+        "umber-square-tooth": {"localId": 18, "role": "solid-prop", "weight": 6, "use": "rock"},
+        "umber-flat-crown": {"localId": 19, "role": "solid-prop", "weight": 7, "use": "rock"},
+        "umber-chiselled-tooth": {"localId": 20, "role": "solid-prop", "weight": 6, "use": "rock"},
+        "umber-stepped-spine": {"localId": 21, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "umber-clustered-step": {"localId": 22, "role": "solid-prop", "weight": 5, "use": "rock"},
+        "umber-forked-spur": {"localId": 23, "role": "solid-prop", "weight": 5, "use": "rock"},
+        "umber-three-flats": {"localId": 24, "role": "solid-prop", "weight": 5, "use": "rock"},
+        "umber-circular-cairn": {"localId": 25, "role": "solid-prop", "weight": 5, "use": "rock"},
+        "umber-west-shelter": {"localId": 26, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "umber-west-crown": {"localId": 27, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "bare-dyke": {"localId": 28, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "bare-pillar": {"localId": 29, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "bare-cairn": {"localId": 30, "role": "solid-prop", "weight": 2, "use": "rock"}
+      }
+    },
+    "marshland-causeways": {
+      "kind": "terrain",
+      "biomes": ["forest"],
+      "members": {
+        "fen-turf": {"localId": 1985, "role": "ground", "weight": 22},
+        "damp-turf": {"localId": 2110, "role": "ground", "weight": 18},
+        "bluegrass": {"localId": 2049, "role": "ground", "weight": 16},
+        "shaded-fen": {"localId": 2109, "role": "ground", "weight": 12},
+        "sedge-stitch": {"localId": 608, "role": "ground", "weight": 7},
+        "teal-sprouts": {"localId": 672, "role": "ground", "weight": 5},
+        "sedge-tussock": {"localId": 732, "role": "ground", "weight": 3},
+        "copper-tips": {"localId": 855, "role": "ground", "weight": 4},
+        "rush-drift": {"localId": 982, "role": "ground", "weight": 2},
+        "damp-hollows": {"localId": 737, "role": "ground", "weight": 2},
+        "dark-imprint": {"localId": 740, "role": "ground", "weight": 2},
+        "reed-hollows": {"localId": 987, "role": "ground", "weight": 1},
+        "raised-turf": {"localId": 1990, "role": "route", "weight": 26},
+        "dry-sward": {"localId": 2054, "role": "route", "weight": 21},
+        "green-sward": {"localId": 2115, "role": "route", "weight": 19},
+        "turf-flecks": {"localId": 53, "role": "route", "weight": 4},
+        "sedge-tips": {"localId": 112, "role": "route", "weight": 3},
+        "soft-earth": {"localId": 241, "role": "route", "weight": 2},
+        "bent-oatgrass": {"localId": 359, "role": "route", "weight": 2},
+        "upper-left": {"localId": 1927, "role": "transition", "weight": 1, "edge": "nw"},
+        "upper-right": {"localId": 1931, "role": "transition", "weight": 1, "edge": "ne"},
+        "lower-left": {"localId": 2175, "role": "transition", "weight": 1, "edge": "sw"},
+        "lower-right": {"localId": 2179, "role": "transition", "weight": 1, "edge": "se"},
+        "north-bank": {"localId": 1928, "role": "transition", "weight": 3, "edge": "n"},
+        "north-lip": {"localId": 1929, "role": "transition", "weight": 2, "edge": "n"},
+        "north-fringe": {"localId": 1930, "role": "transition", "weight": 2, "edge": "n"},
+        "west-bank": {"localId": 1989, "role": "transition", "weight": 3, "edge": "w"},
+        "west-lip": {"localId": 2051, "role": "transition", "weight": 2, "edge": "w"},
+        "west-fringe": {"localId": 2113, "role": "transition", "weight": 2, "edge": "w"},
+        "east-bank": {"localId": 1993, "role": "transition", "weight": 3, "edge": "e"},
+        "east-lip": {"localId": 2055, "role": "transition", "weight": 2, "edge": "e"},
+        "east-fringe": {"localId": 2117, "role": "transition", "weight": 2, "edge": "e"},
+        "south-bank": {"localId": 2176, "role": "transition", "weight": 3, "edge": "s"},
+        "south-lip": {"localId": 2177, "role": "transition", "weight": 2, "edge": "s"},
+        "south-fringe": {"localId": 2178, "role": "transition", "weight": 2, "edge": "s"},
+        "notch-nw": {"localId": 1861, "role": "transition", "weight": 1, "edge": "inner-nw"},
+        "notch-ne": {"localId": 1860, "role": "transition", "weight": 1, "edge": "inner-ne"},
+        "notch-sw": {"localId": 1799, "role": "transition", "weight": 1, "edge": "inner-sw"},
+        "notch-se": {"localId": 1798, "role": "transition", "weight": 1, "edge": "inner-se"}
+      }
+    },
+    "marshland-pools": {
+      "kind": "terrain",
+      "biomes": ["forest"],
+      "members": {
+        "bank-nw": {"localId": 0, "role": "transition", "weight": 1, "edge": "nw"},
+        "bank-n": {"localId": 2, "role": "transition", "weight": 1, "edge": "n"},
+        "bank-ne": {"localId": 4, "role": "transition", "weight": 1, "edge": "ne"},
+        "bank-e": {"localId": 14, "role": "transition", "weight": 1, "edge": "e"},
+        "bank-se": {"localId": 24, "role": "transition", "weight": 1, "edge": "se"},
+        "bank-s": {"localId": 22, "role": "transition", "weight": 1, "edge": "s"},
+        "bank-sw": {"localId": 20, "role": "transition", "weight": 1, "edge": "sw"},
+        "bank-w": {"localId": 10, "role": "transition", "weight": 1, "edge": "w"},
+        "pool": {"localId": 12, "role": "solid-terrain", "weight": 1}
+      }
+    },
+    "marshland-canopy": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "green-draped-willow": {"localId": 0, "role": "solid-prop", "weight": 19, "use": "canopy"},
+        "coral-draped-willow": {"localId": 1, "role": "solid-prop", "weight": 6, "use": "canopy"},
+        "blossom-draped-willow": {"localId": 2, "role": "solid-prop", "weight": 8, "use": "canopy"},
+        "green-crooked-willow": {"localId": 3, "role": "solid-prop", "weight": 18, "use": "canopy"},
+        "coral-crooked-willow": {"localId": 4, "role": "solid-prop", "weight": 5, "use": "canopy"},
+        "blossom-crooked-willow": {"localId": 5, "role": "solid-prop", "weight": 7, "use": "canopy"}
+      }
+    },
+    "marshland-outcrops": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "y-shaped-crag": {"localId": 0, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "twin-basalt": {"localId": 1, "role": "solid-prop", "weight": 7, "use": "rock"},
+        "lichen-tooth": {"localId": 2, "role": "solid-prop", "weight": 7, "use": "rock"},
+        "raked-dyke": {"localId": 3, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "crescent-dyke": {"localId": 4, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "cleft-stack": {"localId": 5, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "crag-pocket": {"localId": 6, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "broad-pillar": {"localId": 7, "role": "solid-prop", "weight": 5, "use": "rock"},
+        "bog-tooth": {"localId": 8, "role": "solid-prop", "weight": 7, "use": "rock"},
+        "capped-tor": {"localId": 9, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "high-fen-spire": {"localId": 10, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "leaning-outcrop": {"localId": 11, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "east-fen-spire": {"localId": 12, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "east-leaning-outcrop": {"localId": 13, "role": "solid-prop", "weight": 2, "use": "rock"}
+      }
+    },
+    "marshland-underbrush": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "sienna-left-crook": {"localId": 0, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "sienna-right-crook": {"localId": 1, "role": "solid-prop", "weight": 5, "use": "understory"},
+        "sienna-hollow-knee": {"localId": 2, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "sienna-pipe-root": {"localId": 3, "role": "solid-prop", "weight": 6, "use": "understory"},
+        "sienna-knotted-root": {"localId": 4, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "sienna-many-mouthed-root": {"localId": 5, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "driftwood-left-crook": {"localId": 6, "role": "solid-prop", "weight": 2, "use": "understory"},
+        "driftwood-right-crook": {"localId": 7, "role": "solid-prop", "weight": 2, "use": "understory"},
+        "driftwood-hollow-knee": {"localId": 8, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "driftwood-pipe-root": {"localId": 9, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "driftwood-knotted-root": {"localId": 10, "role": "solid-prop", "weight": 2, "use": "understory"},
+        "driftwood-many-mouthed-root": {"localId": 11, "role": "solid-prop", "weight": 2, "use": "understory"},
+        "scattered-root": {"localId": 12, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "root-chimneys": {"localId": 13, "role": "solid-prop", "weight": 2, "use": "understory"},
+        "eroded-knee": {"localId": 14, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "crooked-root": {"localId": 15, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "sunken-root": {"localId": 16, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "root-chimneys-east": {"localId": 17, "role": "solid-prop", "weight": 2, "use": "understory"},
+        "straw-cress": {"localId": 18, "role": "decor", "weight": 7, "use": "understory"},
+        "straw-rush-bed": {"localId": 19, "role": "decor", "weight": 5, "use": "understory"},
+        "fen-green-cress": {"localId": 20, "role": "decor", "weight": 10, "use": "understory"},
+        "fen-green-rush-bed": {"localId": 21, "role": "decor", "weight": 8, "use": "understory"},
+        "rose-cress": {"localId": 22, "role": "decor", "weight": 6, "use": "understory"},
+        "rose-rush-bed": {"localId": 23, "role": "decor", "weight": 4, "use": "understory"}
+      }
+    },
+    "marshland-details": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "bark-bowl": {"localId": 0, "role": "decor", "weight": 5, "use": "accent"},
+        "broken-twig": {"localId": 1, "role": "decor", "weight": 10, "use": "accent"},
+        "little-crook": {"localId": 2, "role": "decor", "weight": 6, "use": "accent"},
+        "bark-curl": {"localId": 3, "role": "decor", "weight": 6, "use": "accent"},
+        "turned-twig": {"localId": 4, "role": "decor", "weight": 6, "use": "accent"},
+        "upturned-bark": {"localId": 5, "role": "decor", "weight": 4, "use": "accent"},
+        "straw-bent-rush": {"localId": 6, "role": "decor", "weight": 7, "use": "accent"},
+        "straw-seed-stalk": {"localId": 7, "role": "decor", "weight": 7, "use": "accent"},
+        "straw-sedge": {"localId": 8, "role": "decor", "weight": 8, "use": "accent"},
+        "straw-bent-sedge": {"localId": 9, "role": "decor", "weight": 6, "use": "accent"},
+        "fen-green-bent-rush": {"localId": 10, "role": "decor", "weight": 10, "use": "accent"},
+        "fen-green-seed-stalk": {"localId": 11, "role": "decor", "weight": 10, "use": "accent"},
+        "fen-green-sedge": {"localId": 12, "role": "decor", "weight": 11, "use": "accent"},
+        "fen-green-bent-sedge": {"localId": 13, "role": "decor", "weight": 9, "use": "accent"},
+        "rose-bent-rush": {"localId": 14, "role": "decor", "weight": 6, "use": "accent"},
+        "rose-seed-stalk": {"localId": 15, "role": "decor", "weight": 6, "use": "accent"},
+        "rose-sedge": {"localId": 16, "role": "decor", "weight": 7, "use": "accent"},
+        "rose-bent-sedge": {"localId": 17, "role": "decor", "weight": 5, "use": "accent"},
+        "fen-guidepost": {"localId": 18, "role": "solid-prop", "weight": 1, "use": "accent"},
+        "fen-marker": {"localId": 19, "role": "solid-prop", "weight": 2, "use": "accent"},
+        "sedge-islet": {"localId": 20, "role": "decor", "weight": 5, "use": "accent"},
+        "sedge-prick": {"localId": 21, "role": "decor", "weight": 7, "use": "accent"},
+        "damp-sedge": {"localId": 22, "role": "decor", "weight": 5, "use": "accent"},
+        "damp-shoot": {"localId": 23, "role": "decor", "weight": 7, "use": "accent"}
+      }
+    },
+    "wetland-silt-paths": {
+      "kind": "terrain",
+      "biomes": ["forest"],
+      "members": {
+        "meadow-moss": {"localId": 59, "role": "ground", "weight": 28},
+        "lichen-turf": {"localId": 78, "role": "ground", "weight": 20},
+        "sodden-sward": {"localId": 61, "role": "ground", "weight": 18},
+        "mottled-sward": {"localId": 77, "role": "ground", "weight": 14},
+        "silvery-pollen": {"localId": 180, "role": "ground", "weight": 4},
+        "meadow-seed": {"localId": 199, "role": "ground", "weight": 6},
+        "seed-spill": {"localId": 202, "role": "ground", "weight": 4},
+        "damp-freckles": {"localId": 10, "role": "ground", "weight": 2},
+        "bare-scuff": {"localId": 31, "role": "ground", "weight": 2},
+        "puddle-pair": {"localId": 221, "role": "ground", "weight": 2},
+        "puddle-spot": {"localId": 220, "role": "ground", "weight": 3},
+        "rain-pool": {"localId": 217, "role": "ground", "weight": 1},
+        "rose-silt": {"localId": 64, "role": "route", "weight": 22},
+        "trodden-clay": {"localId": 84, "role": "route", "weight": 19},
+        "smooth-silt": {"localId": 101, "role": "route", "weight": 18},
+        "dry-flecks": {"localId": 65, "role": "route", "weight": 14},
+        "small-gravel": {"localId": 174, "role": "route", "weight": 6},
+        "packed-gravel": {"localId": 179, "role": "route", "weight": 3},
+        "grey-flints": {"localId": 139, "role": "route", "weight": 2},
+        "upper-left": {"localId": 45, "role": "transition", "weight": 1, "edge": "nw"},
+        "upper-right": {"localId": 49, "role": "transition", "weight": 1, "edge": "ne"},
+        "lower-left": {"localId": 117, "role": "transition", "weight": 1, "edge": "sw"},
+        "lower-right": {"localId": 121, "role": "transition", "weight": 1, "edge": "se"},
+        "north-bank": {"localId": 46, "role": "transition", "weight": 3, "edge": "n"},
+        "north-lip": {"localId": 47, "role": "transition", "weight": 2, "edge": "n"},
+        "north-fringe": {"localId": 48, "role": "transition", "weight": 2, "edge": "n"},
+        "west-bank": {"localId": 63, "role": "transition", "weight": 3, "edge": "w"},
+        "west-lip": {"localId": 81, "role": "transition", "weight": 2, "edge": "w"},
+        "west-fringe": {"localId": 99, "role": "transition", "weight": 2, "edge": "w"},
+        "east-bank": {"localId": 67, "role": "transition", "weight": 3, "edge": "e"},
+        "east-lip": {"localId": 85, "role": "transition", "weight": 2, "edge": "e"},
+        "east-fringe": {"localId": 103, "role": "transition", "weight": 2, "edge": "e"},
+        "south-bank": {"localId": 118, "role": "transition", "weight": 3, "edge": "s"},
+        "south-lip": {"localId": 119, "role": "transition", "weight": 2, "edge": "s"},
+        "south-fringe": {"localId": 120, "role": "transition", "weight": 2, "edge": "s"},
+        "notch-nw": {"localId": 23, "role": "transition", "weight": 1, "edge": "inner-nw"},
+        "notch-ne": {"localId": 22, "role": "transition", "weight": 1, "edge": "inner-ne"},
+        "notch-sw": {"localId": 5, "role": "transition", "weight": 1, "edge": "inner-sw"},
+        "notch-se": {"localId": 4, "role": "transition", "weight": 1, "edge": "inner-se"}
+      }
+    },
+    "wetland-pools": {
+      "kind": "terrain",
+      "biomes": ["forest"],
+      "members": {
+        "bank-nw": {"localId": 0, "role": "transition", "weight": 1, "edge": "nw"},
+        "bank-n": {"localId": 2, "role": "transition", "weight": 1, "edge": "n"},
+        "bank-ne": {"localId": 4, "role": "transition", "weight": 1, "edge": "ne"},
+        "bank-e": {"localId": 14, "role": "transition", "weight": 1, "edge": "e"},
+        "bank-se": {"localId": 24, "role": "transition", "weight": 1, "edge": "se"},
+        "bank-s": {"localId": 22, "role": "transition", "weight": 1, "edge": "s"},
+        "bank-sw": {"localId": 20, "role": "transition", "weight": 1, "edge": "sw"},
+        "bank-w": {"localId": 10, "role": "transition", "weight": 1, "edge": "w"},
+        "pool": {"localId": 12, "role": "solid-terrain", "weight": 1},
+        "inlet-nw": {"localId": 18, "role": "transition", "weight": 1, "edge": "inner-nw"},
+        "inlet-ne": {"localId": 16, "role": "transition", "weight": 1, "edge": "inner-ne"},
+        "inlet-se": {"localId": 6, "role": "transition", "weight": 1, "edge": "inner-se"},
+        "inlet-sw": {"localId": 8, "role": "transition", "weight": 1, "edge": "inner-sw"}
+      }
+    },
+    "wetland-canopy": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "gold-tier-east": {"localId": 0, "role": "solid-prop", "weight": 11, "use": "canopy"},
+        "pink-tier-east": {"localId": 1, "role": "solid-prop", "weight": 5, "use": "canopy"},
+        "gold-fan-east": {"localId": 2, "role": "solid-prop", "weight": 14, "use": "canopy"},
+        "pink-fan-east": {"localId": 3, "role": "solid-prop", "weight": 7, "use": "canopy"},
+        "pink-fan-west": {"localId": 4, "role": "solid-prop", "weight": 6, "use": "canopy"},
+        "gold-fan-west": {"localId": 5, "role": "solid-prop", "weight": 11, "use": "canopy"},
+        "pink-tier-west": {"localId": 6, "role": "solid-prop", "weight": 5, "use": "canopy"},
+        "gold-tier-west": {"localId": 7, "role": "solid-prop", "weight": 9, "use": "canopy"}
+      }
+    },
+    "wetland-underbrush": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "branch-stool": {"localId": 0, "role": "solid-prop", "weight": 5, "use": "understory"},
+        "hollow-stool": {"localId": 1, "role": "solid-prop", "weight": 5, "use": "understory"},
+        "sloping-stool": {"localId": 2, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "leaf-crowned-stump": {"localId": 3, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "reed-cup": {"localId": 4, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "western-branch-stool": {"localId": 5, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "reed-column": {"localId": 6, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "double-coppice": {"localId": 7, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "nurse-stump": {"localId": 8, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "west-coppice": {"localId": 9, "role": "solid-prop", "weight": 1, "use": "understory"},
+        "west-reed-column": {"localId": 10, "role": "solid-prop", "weight": 2, "use": "understory"},
+        "reedbed-sapling": {"localId": 11, "role": "solid-prop", "weight": 5, "use": "understory"},
+        "bank-sapling": {"localId": 12, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "rush-sapling": {"localId": 13, "role": "solid-prop", "weight": 5, "use": "understory"},
+        "twin-saplings": {"localId": 14, "role": "solid-prop", "weight": 3, "use": "understory"},
+        "whip-sapling": {"localId": 15, "role": "decor", "weight": 6, "use": "understory"},
+        "small-thicket": {"localId": 16, "role": "decor", "weight": 5, "use": "understory"},
+        "spray-sapling": {"localId": 17, "role": "solid-prop", "weight": 6, "use": "understory"},
+        "star-seedling": {"localId": 18, "role": "decor", "weight": 8, "use": "understory"},
+        "twig-sapling": {"localId": 19, "role": "solid-prop", "weight": 6, "use": "understory"},
+        "forked-sapling": {"localId": 20, "role": "solid-prop", "weight": 5, "use": "understory"},
+        "west-leaner": {"localId": 21, "role": "solid-prop", "weight": 7, "use": "understory"},
+        "crooked-sapling": {"localId": 22, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "fan-sapling": {"localId": 23, "role": "solid-prop", "weight": 6, "use": "understory"},
+        "east-leaner": {"localId": 24, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "west-fan-sapling": {"localId": 25, "role": "solid-prop", "weight": 4, "use": "understory"},
+        "flowering-rushbed": {"localId": 26, "role": "decor", "weight": 5, "use": "understory"},
+        "white-rosette-bed": {"localId": 27, "role": "decor", "weight": 4, "use": "understory"},
+        "weeping-sedge": {"localId": 28, "role": "decor", "weight": 6, "use": "understory"},
+        "lime-rushbed": {"localId": 29, "role": "decor", "weight": 6, "use": "understory"},
+        "porcelain-rushbed": {"localId": 30, "role": "decor", "weight": 6, "use": "understory"},
+        "willow-wort": {"localId": 31, "role": "decor", "weight": 6, "use": "understory"},
+        "pink-rushbed": {"localId": 32, "role": "decor", "weight": 5, "use": "understory"},
+        "sheltered-rosette": {"localId": 33, "role": "decor", "weight": 5, "use": "understory"},
+        "dry-mound": {"localId": 34, "role": "decor", "weight": 5, "use": "understory"},
+        "green-mound": {"localId": 35, "role": "decor", "weight": 6, "use": "understory"},
+        "straw-tuft": {"localId": 36, "role": "decor", "weight": 4, "use": "understory"},
+        "straw-fringe": {"localId": 37, "role": "decor", "weight": 6, "use": "understory"},
+        "straw-fan": {"localId": 38, "role": "decor", "weight": 4, "use": "understory"},
+        "straw-hummock": {"localId": 39, "role": "decor", "weight": 5, "use": "understory"},
+        "green-tuft": {"localId": 40, "role": "decor", "weight": 7, "use": "understory"},
+        "green-fringe": {"localId": 41, "role": "decor", "weight": 9, "use": "understory"},
+        "green-fan": {"localId": 42, "role": "decor", "weight": 7, "use": "understory"},
+        "green-hummock": {"localId": 43, "role": "decor", "weight": 8, "use": "understory"},
+        "upright-fan": {"localId": 44, "role": "decor", "weight": 6, "use": "understory"},
+        "new-lances": {"localId": 45, "role": "decor", "weight": 7, "use": "understory"},
+        "lime-cushion": {"localId": 46, "role": "decor", "weight": 5, "use": "understory"},
+        "leafy-hillock": {"localId": 47, "role": "decor", "weight": 6, "use": "understory"},
+        "split-fan": {"localId": 48, "role": "decor", "weight": 5, "use": "understory"}
+      }
+    },
+    "wetland-details": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "reed-thread": {"localId": 0, "role": "decor", "weight": 7, "use": "accent"},
+        "grass-tip": {"localId": 1, "role": "decor", "weight": 7, "use": "accent"},
+        "bent-thread": {"localId": 2, "role": "decor", "weight": 4, "use": "accent"},
+        "grass-sprig": {"localId": 3, "role": "decor", "weight": 4, "use": "accent"},
+        "tall-sedge": {"localId": 4, "role": "decor", "weight": 4, "use": "accent"},
+        "fan-sedge": {"localId": 5, "role": "decor", "weight": 4, "use": "accent"},
+        "loose-sedge": {"localId": 6, "role": "decor", "weight": 7, "use": "accent"},
+        "bank-sedge": {"localId": 7, "role": "decor", "weight": 4, "use": "accent"},
+        "split-sedge": {"localId": 8, "role": "decor", "weight": 7, "use": "accent"},
+        "seed-sedge": {"localId": 9, "role": "decor", "weight": 4, "use": "accent"},
+        "lance-sedge": {"localId": 10, "role": "decor", "weight": 4, "use": "accent"},
+        "button-sedge": {"localId": 11, "role": "decor", "weight": 7, "use": "accent"},
+        "ivory-rosette": {"localId": 12, "role": "decor", "weight": 3, "use": "accent"},
+        "silk-rosette": {"localId": 13, "role": "decor", "weight": 5, "use": "accent"},
+        "open-white-bloom": {"localId": 14, "role": "decor", "weight": 5, "use": "accent"},
+        "low-white-bloom": {"localId": 15, "role": "decor", "weight": 7, "use": "accent"},
+        "pearl-star": {"localId": 16, "role": "decor", "weight": 6, "use": "accent"},
+        "pearl-button": {"localId": 17, "role": "decor", "weight": 9, "use": "accent"},
+        "lime-rosette": {"localId": 18, "role": "decor", "weight": 4, "use": "accent"},
+        "gold-centre": {"localId": 19, "role": "decor", "weight": 6, "use": "accent"},
+        "open-lime-bloom": {"localId": 20, "role": "decor", "weight": 6, "use": "accent"},
+        "low-lime-bloom": {"localId": 21, "role": "decor", "weight": 8, "use": "accent"},
+        "lime-button": {"localId": 22, "role": "decor", "weight": 9, "use": "accent"},
+        "lime-star": {"localId": 23, "role": "decor", "weight": 6, "use": "accent"},
+        "pink-catkins": {"localId": 24, "role": "decor", "weight": 4, "use": "accent"},
+        "pink-seedhead": {"localId": 25, "role": "decor", "weight": 6, "use": "accent"},
+        "pink-triad": {"localId": 26, "role": "decor", "weight": 5, "use": "accent"},
+        "gold-triad": {"localId": 27, "role": "decor", "weight": 5, "use": "accent"},
+        "lone-gold-cluster": {"localId": 28, "role": "decor", "weight": 7, "use": "accent"},
+        "gold-catkins": {"localId": 29, "role": "decor", "weight": 4, "use": "accent"},
+        "half-buried-chip": {"localId": 30, "role": "decor", "weight": 5, "use": "accent"},
+        "seed-pebble": {"localId": 31, "role": "decor", "weight": 5, "use": "accent"},
+        "reed-pebble": {"localId": 32, "role": "decor", "weight": 5, "use": "accent"},
+        "cleft-chip": {"localId": 33, "role": "decor", "weight": 5, "use": "accent"},
+        "sedge-chip": {"localId": 34, "role": "decor", "weight": 5, "use": "accent"},
+        "low-flint": {"localId": 35, "role": "decor", "weight": 3, "use": "accent"},
+        "bladed-flint": {"localId": 36, "role": "decor", "weight": 3, "use": "accent"},
+        "split-flint": {"localId": 37, "role": "decor", "weight": 3, "use": "accent"},
+        "dressed-chip": {"localId": 38, "role": "decor", "weight": 3, "use": "accent"},
+        "mossy-chip": {"localId": 39, "role": "decor", "weight": 3, "use": "accent"},
+        "dry-chip": {"localId": 40, "role": "decor", "weight": 5, "use": "accent"},
+        "gravel-point": {"localId": 41, "role": "decor", "weight": 7, "use": "accent"},
+        "wedge-chip": {"localId": 42, "role": "decor", "weight": 5, "use": "accent"},
+        "squat-chip": {"localId": 43, "role": "decor", "weight": 4, "use": "accent"},
+        "sett-rosette": {"localId": 44, "role": "decor", "weight": 2, "use": "accent"},
+        "loam-rosette": {"localId": 45, "role": "decor", "weight": 2, "use": "accent"}
+      }
+    },
+    "wetland-outcrops": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "green-citadel": {"localId": 0, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "green-double-knuckle": {"localId": 1, "role": "solid-prop", "weight": 6, "use": "rock"},
+        "green-terrace": {"localId": 2, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "green-lone-stub": {"localId": 3, "role": "solid-prop", "weight": 7, "use": "rock"},
+        "green-horseshoe": {"localId": 4, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "green-shouldered-tor": {"localId": 5, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "green-crown-ring": {"localId": 6, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "green-blade-stack": {"localId": 7, "role": "solid-prop", "weight": 5, "use": "rock"},
+        "green-short-pier": {"localId": 8, "role": "solid-prop", "weight": 6, "use": "rock"},
+        "green-twin-pier": {"localId": 9, "role": "solid-prop", "weight": 6, "use": "rock"},
+        "green-rising-dyke": {"localId": 10, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "green-tripod": {"localId": 11, "role": "solid-prop", "weight": 5, "use": "rock"},
+        "green-capped-pier": {"localId": 12, "role": "solid-prop", "weight": 5, "use": "rock"},
+        "green-needle": {"localId": 13, "role": "solid-prop", "weight": 7, "use": "rock"},
+        "green-triple-stub": {"localId": 14, "role": "solid-prop", "weight": 6, "use": "rock"},
+        "green-buttress": {"localId": 15, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "green-broken-spire": {"localId": 16, "role": "solid-prop", "weight": 7, "use": "rock"},
+        "green-split-stub": {"localId": 17, "role": "solid-prop", "weight": 6, "use": "rock"},
+        "reverse-citadel": {"localId": 18, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "reverse-horseshoe": {"localId": 19, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "reverse-shoulder": {"localId": 20, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "reverse-crown-ring": {"localId": 21, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "reverse-terrace": {"localId": 22, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "bare-citadel": {"localId": 23, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "bare-double-knuckle": {"localId": 24, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "bare-terrace": {"localId": 25, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "bare-lone-stub": {"localId": 26, "role": "solid-prop", "weight": 6, "use": "rock"},
+        "bare-horseshoe": {"localId": 27, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "bare-broken-spire": {"localId": 28, "role": "solid-prop", "weight": 5, "use": "rock"},
+        "bare-buttress": {"localId": 29, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "bare-split-stub": {"localId": 30, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "bare-shouldered-tor": {"localId": 31, "role": "solid-prop", "weight": 2, "use": "rock"},
+        "bare-crown-ring": {"localId": 32, "role": "solid-prop", "weight": 1, "use": "rock"},
+        "bare-blade-stack": {"localId": 33, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "bare-short-pier": {"localId": 34, "role": "solid-prop", "weight": 5, "use": "rock"},
+        "bare-rising-dyke": {"localId": 35, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "bare-twin-pier": {"localId": 36, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "bare-tripod": {"localId": 37, "role": "solid-prop", "weight": 3, "use": "rock"},
+        "bare-capped-pier": {"localId": 38, "role": "solid-prop", "weight": 4, "use": "rock"},
+        "bare-needle": {"localId": 39, "role": "solid-prop", "weight": 6, "use": "rock"},
+        "bare-triple-stub": {"localId": 40, "role": "solid-prop", "weight": 4, "use": "rock"}
+      }
+    },
+    "serai-pavers": {
+      "kind": "terrain",
+      "biomes": ["city"],
+      "members": {
+        "red-flag": {"localId": 0, "role": "court", "weight": 3},
+        "fired-flag": {"localId": 3, "role": "court", "weight": 2}
+      }
+    },
+    "adobe-bazaar-fronts": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "almond-alley-house": {"localId": 0, "role": "building", "weight": 3, "use": "front"},
+        "potters-awning": {"localId": 1, "role": "building", "weight": 2, "use": "front"},
+        "saffron-spice-hall": {"localId": 2, "role": "building", "weight": 3, "use": "front"},
+        "dyers-court": {"localId": 3, "role": "building", "weight": 2, "use": "front"},
+        "enamel-house": {"localId": 4, "role": "building", "weight": 2, "use": "front"},
+        "caravanserai": {"localId": 5, "role": "building", "weight": 1, "use": "front"},
+        "sandstone-teahouse": {"localId": 6, "role": "building", "weight": 3, "use": "front"}
+      }
+    },
+    "adobe-bazaar-lights": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "serai-fire-column": {"localId": 0, "role": "solid-prop", "weight": 3, "use": "lamp"},
+        "copper-bowl-light": {"localId": 1, "role": "solid-prop", "weight": 1, "use": "lamp"}
+      }
+    },
+    "adobe-bazaar-commons": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "market-well": {"localId": 0, "role": "solid-prop", "weight": 2, "use": "civic"},
+        "courtyard-plinth": {"localId": 1, "role": "solid-prop", "weight": 1, "use": "civic"},
+        "scribes-arcade": {"localId": 2, "role": "solid-prop", "weight": 1, "use": "civic"},
+        "spice-court-bench": {"localId": 3, "role": "solid-prop", "weight": 2, "use": "civic"}
+      }
+    },
+    "adobe-bazaar-wares": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "scarlet-drapers": {"localId": 0, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "sage-apothecary": {"localId": 1, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "rug-merchant": {"localId": 2, "role": "solid-prop", "weight": 2, "use": "wares"},
+        "tea-service": {"localId": 3, "role": "solid-prop", "weight": 1, "use": "wares"}
+      }
+    },
+    "adobe-bazaar-workyards": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "potters-yard": {"localId": 0, "role": "solid-prop", "weight": 2, "use": "work"},
+        "spice-crates": {"localId": 1, "role": "solid-prop", "weight": 2, "use": "work"},
+        "weavers-drying-line": {"localId": 2, "role": "solid-prop", "weight": 1, "use": "work"}
+      }
+    },
+    "adobe-bazaar-gardens": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "water-garden": {"localId": 0, "role": "solid-prop", "weight": 2, "use": "garden"}
+      }
+    },
+    "adobe-bazaar-details": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "drapers-ground-rug": {"localId": 0, "role": "decor", "weight": 1, "use": "accent"}
+      }
+    },
+    "ward-setts": {
+      "kind": "terrain",
+      "biomes": ["city"],
+      "members": {
+        "close-set": {"localId": 0, "role": "court", "weight": 4},
+        "dark-joints": {"localId": 4, "role": "court", "weight": 2},
+        "small-setts": {"localId": 5, "role": "court", "weight": 1}
+      }
+    },
+    "fortress-ward-fronts": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "postern-lodge": {"localId": 0, "role": "building", "weight": 3, "use": "front"},
+        "toll-counting-house": {"localId": 1, "role": "building", "weight": 2, "use": "front"},
+        "blue-chapter-house": {"localId": 2, "role": "building", "weight": 2, "use": "front"},
+        "ward-audience-hall": {"localId": 3, "role": "building", "weight": 1, "use": "front"},
+        "emerald-bailiff-keep": {"localId": 4, "role": "building", "weight": 2, "use": "front"},
+        "twin-drum-gate": {"localId": 5, "role": "building", "weight": 2, "use": "front"}
+      }
+    },
+    "fortress-ward-lights": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "watch-cresset": {"localId": 0, "role": "solid-prop", "weight": 3, "use": "lamp"}
+      }
+    },
+    "fortress-ward-commons": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "muster-standard": {"localId": 0, "role": "solid-prop", "weight": 1, "use": "civic"},
+        "wall-watch-bastion": {"localId": 1, "role": "solid-prop", "weight": 1, "use": "civic"},
+        "red-watch-turret": {"localId": 2, "role": "solid-prop", "weight": 1, "use": "civic"},
+        "oathstone-court": {"localId": 3, "role": "solid-prop", "weight": 1, "use": "civic"},
+        "petition-desk": {"localId": 4, "role": "solid-prop", "weight": 1, "use": "civic"}
+      }
+    },
+    "fortress-ward-workyards": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "keeper-arms-rack": {"localId": 0, "role": "solid-prop", "weight": 2, "use": "work"},
+        "quartermaster-stores": {"localId": 1, "role": "solid-prop", "weight": 2, "use": "work"}
+      }
+    },
+    "fortress-ward-wares": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "sealwrights-display": {"localId": 0, "role": "solid-prop", "weight": 1, "use": "wares"},
+        "garrison-breadboard": {"localId": 1, "role": "solid-prop", "weight": 2, "use": "wares"},
+        "provost-supply-cart": {"localId": 2, "role": "solid-prop", "weight": 1, "use": "wares"}
+      }
+    },
+    "fortress-ward-gardens": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "court-planters": {"localId": 0, "role": "solid-prop", "weight": 1, "use": "garden"}
+      }
+    },
+    "fortress-ward-details": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "oath-court-inlay": {"localId": 0, "role": "decor", "weight": 1, "use": "accent"}
+      }
+    },
+    "tidal-quay": {
+      "kind": "terrain",
+      "biomes": ["city"],
+      "members": {
+        "landing-setts": {"localId": 0, "role": "ground", "weight": 4},
+        "worn-landing": {"localId": 1, "role": "ground", "weight": 2},
+        "round-setts": {"localId": 5, "role": "ground", "weight": 1}
+      }
+    },
+    "pier-boards": {
+      "kind": "terrain",
+      "biomes": ["city"],
+      "members": {
+        "lengthwise": {"localId": 0, "role": "deck", "weight": 2},
+        "nail-heads": {"localId": 5, "role": "deck", "weight": 1},
+        "weathered-planks": {"localId": 7, "role": "deck", "weight": 1}
+      }
+    },
+    "harbor-settlement-fronts": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "ferrymans-gable": {"localId": 0, "role": "building", "weight": 3, "use": "front"},
+        "wharf-tally-house": {"localId": 1, "role": "building", "weight": 2, "use": "front"},
+        "blue-sail-loft": {"localId": 2, "role": "building", "weight": 2, "use": "front"},
+        "chandlers-shop": {"localId": 3, "role": "building", "weight": 3, "use": "front"},
+        "tidal-warehouse": {"localId": 4, "role": "building", "weight": 2, "use": "front"},
+        "port-inspectors-house": {"localId": 5, "role": "building", "weight": 1, "use": "front"}
+      }
+    },
+    "harbor-settlement-lights": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "deepwater-beacon": {"localId": 0, "role": "solid-prop", "weight": 2, "use": "lamp"},
+        "quay-lantern": {"localId": 1, "role": "solid-prop", "weight": 3, "use": "lamp"}
+      }
+    },
+    "harbor-settlement-wares": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "bait-merchants-creel": {"localId": 0, "role": "solid-prop", "weight": 2, "use": "wares"},
+        "fishmongers-rack": {"localId": 1, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "auction-catch": {"localId": 2, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "salt-store-pallet": {"localId": 3, "role": "solid-prop", "weight": 2, "use": "wares"}
+      }
+    },
+    "harbor-settlement-workyards": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "net-mending-yard": {"localId": 0, "role": "solid-prop", "weight": 2, "use": "work"},
+        "harbormasters-cargo": {"localId": 1, "role": "solid-prop", "weight": 2, "use": "work"},
+        "riggers-coil": {"localId": 2, "role": "solid-prop", "weight": 2, "use": "work"},
+        "quay-teamsters": {"localId": 3, "role": "solid-prop", "weight": 3, "use": "work"}
+      }
+    },
+    "harbor-settlement-commons": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "pilot-marker": {"localId": 0, "role": "solid-prop", "weight": 1, "use": "civic"},
+        "shipping-desk": {"localId": 1, "role": "solid-prop", "weight": 2, "use": "civic"}
+      }
+    },
+    "harbor-settlement-gardens": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "quay-herb-box": {"localId": 0, "role": "solid-prop", "weight": 1, "use": "garden"}
+      }
+    },
+    "harbor-settlement-piers": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "dock-straight-run": {"localId": 0, "role": "decor", "weight": 1, "use": "dock"},
+        "dock-finger-tip": {"localId": 1, "role": "decor", "weight": 1, "use": "dock"},
+        "dock-crosshead": {"localId": 2, "role": "solid-prop", "weight": 1, "use": "dock"},
+        "dock-lading-bay": {"localId": 3, "role": "solid-prop", "weight": 1, "use": "dock"},
+        "quay-step-landing": {"localId": 4, "role": "solid-prop", "weight": 1, "use": "dock"}
+      }
+    },
+    "harbor-settlement-coping": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "quay-wall-run": {"localId": 0, "role": "solid-prop", "weight": 1, "use": "quay-wall"},
+        "quay-wall-culvert": {"localId": 1, "role": "solid-prop", "weight": 1, "use": "quay-wall"}
+      }
+    },
+    "harbor-settlement-fleet": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "afloat-high-carrack": {"localId": 0, "role": "solid-prop", "weight": 1, "use": "ship"},
+        "afloat-broad-trader": {"localId": 1, "role": "solid-prop", "weight": 1, "use": "ship"},
+        "afloat-coast-brig": {"localId": 2, "role": "solid-prop", "weight": 1, "use": "ship"},
+        "afloat-fishing-smack": {"localId": 3, "role": "solid-prop", "weight": 2, "use": "ship"},
+        "afloat-hauling-sloop": {"localId": 4, "role": "solid-prop", "weight": 2, "use": "ship"},
+        "afloat-pilot-cutter": {"localId": 5, "role": "solid-prop", "weight": 2, "use": "ship"},
+        "afloat-oared-skiff": {"localId": 6, "role": "solid-prop", "weight": 3, "use": "ship"},
+        "afloat-river-dory": {"localId": 7, "role": "solid-prop", "weight": 3, "use": "ship"}
+      }
+    },
+    "harbor-settlement-slips": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "berth-dory-slip": {"localId": 0, "role": "solid-prop", "weight": 2, "use": "berth"},
+        "berth-net-boat": {"localId": 1, "role": "solid-prop", "weight": 1, "use": "berth"}
+      }
+    },
+    "harbor-settlement-details": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "chandlers-rush-mat": {"localId": 0, "role": "decor", "weight": 1, "use": "accent"}
+      }
+    },
+    "mill-yard-stone": {
+      "kind": "terrain",
+      "biomes": ["city"],
+      "members": {
+        "rubbed-yard": {"localId": 0, "role": "court", "weight": 3},
+        "scuffed-yard": {"localId": 5, "role": "court", "weight": 2},
+        "chipped-yard": {"localId": 6, "role": "court", "weight": 1}
+      }
+    },
+    "mill-hamlet-fronts": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "ochre-post-mill": {"localId": 0, "role": "building", "weight": 3, "use": "front"},
+        "green-sail-mill": {"localId": 1, "role": "building", "weight": 2, "use": "front"},
+        "high-timber-mill": {"localId": 2, "role": "building", "weight": 1, "use": "front"},
+        "meal-weigh-barn": {"localId": 3, "role": "building", "weight": 2, "use": "front"},
+        "lantern-granary": {"localId": 4, "role": "building", "weight": 2, "use": "front"},
+        "small-flour-store": {"localId": 5, "role": "building", "weight": 3, "use": "front"},
+        "millers-cottage": {"localId": 6, "role": "building", "weight": 2, "use": "front"},
+        "village-bread-shop": {"localId": 7, "role": "building", "weight": 2, "use": "front"}
+      }
+    },
+    "mill-hamlet-workyards": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "grain-weigh-beam": {"localId": 0, "role": "solid-prop", "weight": 2, "use": "work"},
+        "corn-drying-rack": {"localId": 1, "role": "solid-prop", "weight": 2, "use": "work"},
+        "gearwrights-yard": {"localId": 2, "role": "solid-prop", "weight": 2, "use": "work"},
+        "runner-stones": {"localId": 3, "role": "solid-prop", "weight": 2, "use": "work"},
+        "loading-yard": {"localId": 4, "role": "solid-prop", "weight": 3, "use": "work"},
+        "bundled-sheaves": {"localId": 5, "role": "solid-prop", "weight": 2, "use": "work"}
+      }
+    },
+    "mill-hamlet-wares": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "covered-flour-stall": {"localId": 0, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "sack-merchant": {"localId": 1, "role": "solid-prop", "weight": 2, "use": "wares"},
+        "measuring-table": {"localId": 2, "role": "solid-prop", "weight": 2, "use": "wares"},
+        "grain-and-meal": {"localId": 3, "role": "solid-prop", "weight": 2, "use": "wares"}
+      }
+    },
+    "mill-hamlet-commons": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "grain-sampling-desk": {"localId": 0, "role": "solid-prop", "weight": 1, "use": "civic"}
+      }
+    },
+    "mill-hamlet-gardens": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "cottage-plant-bench": {"localId": 0, "role": "solid-prop", "weight": 1, "use": "garden"}
+      }
+    },
+    "mill-hamlet-details": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "folded-sacking": {"localId": 0, "role": "decor", "weight": 1, "use": "accent"}
+      }
+    },
+    "market-apron": {
+      "kind": "terrain",
+      "biomes": ["city"],
+      "members": {
+        "river-setts": {"localId": 0, "role": "court", "weight": 3},
+        "small-cobbles": {"localId": 1, "role": "court", "weight": 1}
+      }
+    },
+    "timber-market-fronts": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "leaf-gable-herbalist": {"localId": 0, "role": "building", "weight": 3, "use": "front"},
+        "red-tile-bakehouse": {"localId": 1, "role": "building", "weight": 3, "use": "front"},
+        "blue-scribes-loft": {"localId": 2, "role": "building", "weight": 2, "use": "front"},
+        "deep-gable-cottage": {"localId": 3, "role": "building", "weight": 2, "use": "front"},
+        "merchant-weigh-hall": {"localId": 4, "role": "building", "weight": 1, "use": "front"},
+        "green-crosswing": {"localId": 5, "role": "building", "weight": 2, "use": "front"},
+        "stairhead-clothier": {"localId": 6, "role": "building", "weight": 1, "use": "front"}
+      }
+    },
+    "timber-market-wares": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "herb-canopy": {"localId": 0, "role": "solid-prop", "weight": 2, "use": "wares"},
+        "covered-bookstall": {"localId": 1, "role": "solid-prop", "weight": 2, "use": "wares"},
+        "bakers-counter": {"localId": 2, "role": "solid-prop", "weight": 3, "use": "wares"},
+        "copper-kettle-stall": {"localId": 3, "role": "solid-prop", "weight": 2, "use": "wares"},
+        "quart-measures": {"localId": 4, "role": "solid-prop", "weight": 1, "use": "wares"}
+      }
+    },
+    "timber-market-workyards": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "potters-bench": {"localId": 0, "role": "solid-prop", "weight": 2, "use": "work"},
+        "goods-inspection": {"localId": 1, "role": "solid-prop", "weight": 2, "use": "work"},
+        "coopers-yard": {"localId": 2, "role": "solid-prop", "weight": 3, "use": "work"}
+      }
+    },
+    "timber-market-gardens": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "florists-trestle": {"localId": 0, "role": "solid-prop", "weight": 2, "use": "garden"},
+        "market-lavender": {"localId": 1, "role": "solid-prop", "weight": 2, "use": "garden"}
+      }
+    },
+    "timber-market-commons": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "guild-notary": {"localId": 0, "role": "solid-prop", "weight": 1, "use": "civic"},
+        "market-well-head": {"localId": 1, "role": "solid-prop", "weight": 1, "use": "civic"},
+        "parish-bench": {"localId": 2, "role": "solid-prop", "weight": 1, "use": "civic"}
+      }
+    },
+    "timber-market-details": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "traders-threshold-mat": {"localId": 0, "role": "decor", "weight": 1, "use": "accent"}
+      }
+    }
+  },
+  "recipes": {
+    "fable-landscape": {
+      "family": "forest",
+      "primary": false,
+      "form": "wild",
+      "terrain": {
+        "fable-trails": 1
+      },
+      "collections": {
+        "fable-landscape-canopy": 1,
+        "fable-landscape-outcrops": 1,
+        "fable-landscape-underbrush": 1,
+        "fable-landscape-details": 1
+      },
+      "landmarkTerrain": {
+        "fable-trails:leaf-green": 7,
+        "fable-trails:short-stems": 2,
+        "fable-trails:golden-heads": 1
+      }
+    },
+    "fable-village": {
+      "family": "city",
+      "primary": true,
+      "form": "settlement",
+      "terrain": {
+        "village-lanes": 1,
+        "village-courtstones": 1
+      },
+      "collections": {
+        "fable-village-fronts": 1,
+        "fable-village-workyards": 1,
+        "fable-village-details": 1,
+        "fable-village-lights": 1,
+        "fable-village-wares": 1,
+        "fable-village-commons": 1,
+        "fable-village-gardens": 1,
+        "village-yards": 1,
+        "fable-landscape-canopy": 1
+      },
+      "landmarkTerrain": {
+        "village-courtstones:russet-pavers": 2,
+        "village-courtstones:banded-pavers": 1
+      }
+    },
+    "mp-crypt": {
+      "family": "dungeon",
+      "primary": false,
+      "form": "vault",
+      "terrain": {
+        "crypt-lozenges": 1,
+        "crypt-ashlar": 1
+      },
+      "collections": {
+        "mp-crypt-canopy": 1,
+        "mp-crypt-outcrops": 1,
+        "mp-crypt-underbrush": 1,
+        "mp-crypt-details": 1
+      },
+      "landmarkTerrain": {
+        "crypt-lozenges:basalt": 5,
+        "crypt-lozenges:mottled-basalt": 2
+      }
+    },
+    "wilderness-camp": {
+      "family": "forest",
+      "primary": false,
+      "form": "camp",
+      "terrain": {
+        "heath-tracks": 1
+      },
+      "collections": {
+        "wilderness-camp-tents": 1,
+        "wilderness-camp-bedrolls": 1,
+        "wilderness-camp-stones": 1,
+        "wilderness-camp-firepits": 1,
+        "fable-landscape-canopy": 1,
+        "fable-landscape-underbrush": 1
+      },
+      "landmarkTerrain": {
+        "heath-tracks:dry-sward": 7,
+        "heath-tracks:faded-straw": 2
+      }
+    },
+    "alpine": {
+      "family": "forest",
+      "primary": false,
+      "form": "ridge",
+      "terrain": {
+        "alpine-switchbacks": 1
+      },
+      "collections": {
+        "alpine-canopy": 1,
+        "alpine-outcrops": 1,
+        "alpine-underbrush": 1,
+        "alpine-details": 1
+      },
+      "landmarkTerrain": {
+        "alpine-switchbacks:sage-turf": 5,
+        "alpine-switchbacks:upland-meadow": 4,
+        "alpine-switchbacks:scattered-flint": 2,
+        "alpine-switchbacks:scree-fan": 1
+      }
+    },
+    "deep-cave": {
+      "family": "cave",
+      "primary": true,
+      "form": "cavern",
+      "terrain": {
+        "grotto-paths": 1,
+        "grotto-ledges": 1
+      },
+      "collections": {
+        "deep-cave-outcrops": 1,
+        "deep-cave-underbrush": 1,
+        "deep-cave-details": 1,
+        "grotto-outcrops": 1
+      },
+      "landmarkTerrain": {
+        "grotto-paths:tuff": 3,
+        "grotto-paths:pebbled-tuff": 1
+      }
+    },
+    "dryland": {
+      "family": "forest",
+      "primary": false,
+      "form": "wash",
+      "terrain": {
+        "dryland-washes": 1
+      },
+      "collections": {
+        "dryland-canopy": 1,
+        "dryland-outcrops": 1,
+        "dryland-details": 1,
+        "dryland-underbrush": 1
+      },
+      "landmarkTerrain": {
+        "dryland-washes:wind-sand": 5,
+        "dryland-washes:pale-sand": 3,
+        "dryland-washes:fine-grit": 2,
+        "dryland-washes:garnet-grains": 1
+      }
+    },
+    "snowy-lands": {
+      "family": "forest",
+      "primary": false,
+      "form": "ridge",
+      "terrain": {
+        "snowy-trails": 1
+      },
+      "collections": {
+        "snowy-lands-canopy": 1,
+        "snowy-lands-outcrops": 1,
+        "snowy-lands-underbrush": 1,
+        "snowy-lands-details": 1
+      },
+      "landmarkTerrain": {
+        "snowy-trails:powder": 6,
+        "snowy-trails:snow-rill": 3,
+        "snowy-trails:grass-points": 2,
+        "snowy-trails:tundra-stubble": 1
+      }
+    },
+    "strange-land": {
+      "family": "forest",
+      "primary": false,
+      "form": "wild",
+      "terrain": {
+        "strange-hollows": 1
+      },
+      "collections": {
+        "strange-land-canopy": 1,
+        "strange-land-underbrush": 1,
+        "strange-land-outcrops": 1,
+        "strange-land-details": 1
+      },
+      "landmarkTerrain": {
+        "strange-hollows:blue-peat": 6,
+        "strange-hollows:slate-moss": 3,
+        "strange-hollows:spore-crust": 2,
+        "strange-hollows:oolite": 1
+      }
+    },
+    "ancient-forest": {
+      "family": "forest",
+      "primary": true,
+      "form": "wild",
+      "terrain": {
+        "woodland-trails": 1
+      },
+      "collections": {
+        "ancient-forest-canopy": 1,
+        "ancient-forest-underbrush": 1,
+        "ancient-forest-details": 1,
+        "ancient-forest-outcrops": 1,
+        "woodland-understory": 1
+      },
+      "landmarkTerrain": {
+        "woodland-trails:moss": 8,
+        "woodland-trails:grass-stems": 3,
+        "woodland-trails:pebble": 1
+      }
+    },
+    "grassland": {
+      "family": "forest",
+      "primary": false,
+      "form": "heath",
+      "terrain": {
+        "grassland-trails": 1
+      },
+      "collections": {
+        "grassland-canopy": 1,
+        "grassland-underbrush": 1,
+        "grassland-details": 1,
+        "grassland-outcrops": 1
+      },
+      "landmarkTerrain": {
+        "grassland-trails:lawn": 8,
+        "grassland-trails:pale-blossoms": 3,
+        "grassland-trails:yellow-drift": 2,
+        "grassland-trails:green-stitch": 3
+      }
+    },
+    "marshland": {
+      "family": "forest",
+      "primary": false,
+      "form": "fen",
+      "terrain": {
+        "marshland-causeways": 1,
+        "marshland-pools": 1
+      },
+      "collections": {
+        "marshland-canopy": 1,
+        "marshland-outcrops": 1,
+        "marshland-underbrush": 1,
+        "marshland-details": 1
+      },
+      "landmarkTerrain": {
+        "marshland-causeways:fen-turf": 6,
+        "marshland-causeways:sedge-tussock": 3,
+        "marshland-causeways:damp-hollows": 2,
+        "marshland-causeways:teal-sprouts": 3
+      }
+    },
+    "wetland": {
+      "family": "forest",
+      "primary": false,
+      "form": "fen",
+      "terrain": {
+        "wetland-silt-paths": 1,
+        "wetland-pools": 1
+      },
+      "collections": {
+        "wetland-canopy": 1,
+        "wetland-underbrush": 1,
+        "wetland-details": 1,
+        "wetland-outcrops": 1
+      },
+      "landmarkTerrain": {
+        "wetland-silt-paths:meadow-moss": 6,
+        "wetland-silt-paths:seed-spill": 3,
+        "wetland-silt-paths:rain-pool": 1,
+        "wetland-silt-paths:puddle-pair": 2
+      }
+    },
+    "adobe-bazaar": {
+      "family": "city",
+      "primary": false,
+      "form": "bazaar",
+      "terrain": {
+        "serai-pavers": 1,
+        "dryland-washes": 1
+      },
+      "collections": {
+        "adobe-bazaar-fronts": 1,
+        "adobe-bazaar-lights": 1,
+        "adobe-bazaar-commons": 1,
+        "adobe-bazaar-wares": 1,
+        "adobe-bazaar-workyards": 1,
+        "adobe-bazaar-gardens": 1,
+        "adobe-bazaar-details": 1,
+        "dryland-canopy": 1
+      },
+      "landmarkTerrain": {
+        "serai-pavers:red-flag": 3,
+        "serai-pavers:fired-flag": 2
+      }
+    },
+    "fortress-ward": {
+      "family": "city",
+      "primary": false,
+      "form": "citadel",
+      "terrain": {
+        "ward-setts": 1,
+        "village-lanes": 1
+      },
+      "collections": {
+        "fortress-ward-fronts": 1,
+        "fortress-ward-lights": 1,
+        "fortress-ward-commons": 1,
+        "fortress-ward-workyards": 1,
+        "fortress-ward-wares": 1,
+        "fortress-ward-gardens": 1,
+        "fortress-ward-details": 1,
+        "fable-landscape-canopy": 1
+      },
+      "landmarkTerrain": {
+        "ward-setts:close-set": 4,
+        "ward-setts:dark-joints": 2,
+        "ward-setts:small-setts": 1
+      }
+    },
+    "harbor-settlement": {
+      "family": "city",
+      "primary": false,
+      "form": "quay",
+      "terrain": {
+        "tidal-quay": 1,
+        "pier-boards": 1,
+        "harbor-tide": 1,
+        "quayside-setts": 1
+      },
+      "collections": {
+        "harbor-settlement-fronts": 1,
+        "harbor-settlement-lights": 1,
+        "harbor-settlement-wares": 1,
+        "harbor-settlement-workyards": 1,
+        "harbor-settlement-commons": 1,
+        "harbor-settlement-gardens": 1,
+        "harbor-settlement-piers": 1,
+        "harbor-settlement-coping": 1,
+        "harbor-settlement-fleet": 1,
+        "harbor-settlement-slips": 1,
+        "harbor-settlement-details": 1
+      },
+      "landmarkTerrain": {
+        "quayside-setts:bonded-flags": 1
+      }
+    },
+    "mill-hamlet": {
+      "family": "city",
+      "primary": false,
+      "form": "mill",
+      "terrain": {
+        "mill-yard-stone": 1,
+        "grassland-trails": 1
+      },
+      "collections": {
+        "mill-hamlet-fronts": 1,
+        "mill-hamlet-workyards": 1,
+        "mill-hamlet-wares": 1,
+        "mill-hamlet-commons": 1,
+        "mill-hamlet-gardens": 1,
+        "mill-hamlet-details": 1,
+        "grassland-canopy": 1,
+        "fable-village-lights": 1
+      },
+      "landmarkTerrain": {
+        "mill-yard-stone:rubbed-yard": 3,
+        "mill-yard-stone:scuffed-yard": 2,
+        "mill-yard-stone:chipped-yard": 1
+      }
+    },
+    "timber-market": {
+      "family": "city",
+      "primary": false,
+      "form": "settlement",
+      "terrain": {
+        "market-apron": 1,
+        "grassland-trails": 1
+      },
+      "collections": {
+        "timber-market-fronts": 1,
+        "timber-market-wares": 1,
+        "timber-market-workyards": 1,
+        "timber-market-gardens": 1,
+        "timber-market-commons": 1,
+        "timber-market-details": 1,
+        "grassland-canopy": 1,
+        "fable-village-lights": 1
+      },
+      "landmarkTerrain": {
+        "market-apron:river-setts": 3,
+        "market-apron:small-cobbles": 1
+      }
+    },
+    "stone-vault": {
+      "family": "dungeon",
+      "primary": true,
+      "form": "vault",
+      "terrain": {
+        "vault-paving": 1,
+        "vault-walls": 1
+      },
+      "collections": {
+        "vault-reliquary": 1,
+        "mp-crypt-outcrops": 1,
+        "mp-crypt-details": 1
+      },
+      "landmarkTerrain": {
+        "vault-paving:cobbles": 3,
+        "vault-paving:weathered-cobbles": 1
+      }
+    }
+  }
+}

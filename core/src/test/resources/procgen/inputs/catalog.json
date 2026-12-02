@@ -1,0 +1,302 @@
+{
+  "schema": 1,
+  "cellSize": 16,
+  "sets": {
+    "bed": {
+      "kind": "terrain",
+      "biomes": [
+        "forest",
+        "city",
+        "cave",
+        "dungeon"
+      ],
+      "members": {
+        "base-a": {
+          "localId": 0,
+          "role": "ground",
+          "weight": 1
+        },
+        "base-b": {
+          "localId": 1,
+          "role": "route",
+          "weight": 2
+        },
+        "base-c": {
+          "localId": 2,
+          "role": "ground",
+          "weight": 3
+        },
+        "rim-n": {
+          "localId": 3,
+          "role": "transition",
+          "weight": 1,
+          "edge": "n"
+        },
+        "rim-s": {
+          "localId": 4,
+          "role": "transition",
+          "weight": 1,
+          "edge": "s"
+        },
+        "rim-e": {
+          "localId": 5,
+          "role": "transition",
+          "weight": 1,
+          "edge": "e"
+        },
+        "rim-w": {
+          "localId": 6,
+          "role": "transition",
+          "weight": 1,
+          "edge": "w"
+        },
+        "rim-nw": {
+          "localId": 7,
+          "role": "transition",
+          "weight": 1,
+          "edge": "nw"
+        },
+        "rim-ne": {
+          "localId": 8,
+          "role": "transition",
+          "weight": 1,
+          "edge": "ne"
+        },
+        "rim-sw": {
+          "localId": 9,
+          "role": "transition",
+          "weight": 1,
+          "edge": "sw"
+        },
+        "rim-se": {
+          "localId": 10,
+          "role": "transition",
+          "weight": 1,
+          "edge": "se"
+        },
+        "rim-inner-nw": {
+          "localId": 11,
+          "role": "transition",
+          "weight": 1,
+          "edge": "inner-nw"
+        },
+        "rim-inner-ne": {
+          "localId": 12,
+          "role": "transition",
+          "weight": 1,
+          "edge": "inner-ne"
+        },
+        "rim-inner-sw": {
+          "localId": 13,
+          "role": "transition",
+          "weight": 1,
+          "edge": "inner-sw"
+        },
+        "rim-inner-se": {
+          "localId": 14,
+          "role": "transition",
+          "weight": 1,
+          "edge": "inner-se"
+        }
+      }
+    },
+    "stone": {
+      "kind": "terrain",
+      "biomes": [
+        "cave",
+        "dungeon"
+      ],
+      "members": {
+        "base-a": {
+          "localId": 0,
+          "role": "solid-terrain",
+          "weight": 1
+        },
+        "rim-n": {
+          "localId": 1,
+          "role": "transition",
+          "weight": 1,
+          "edge": "n"
+        },
+        "rim-s": {
+          "localId": 2,
+          "role": "transition",
+          "weight": 1,
+          "edge": "s"
+        },
+        "rim-e": {
+          "localId": 3,
+          "role": "transition",
+          "weight": 1,
+          "edge": "e"
+        },
+        "rim-w": {
+          "localId": 4,
+          "role": "transition",
+          "weight": 1,
+          "edge": "w"
+        },
+        "rim-nw": {
+          "localId": 5,
+          "role": "transition",
+          "weight": 1,
+          "edge": "nw"
+        },
+        "rim-ne": {
+          "localId": 6,
+          "role": "transition",
+          "weight": 1,
+          "edge": "ne"
+        },
+        "rim-sw": {
+          "localId": 7,
+          "role": "transition",
+          "weight": 1,
+          "edge": "sw"
+        },
+        "rim-se": {
+          "localId": 8,
+          "role": "transition",
+          "weight": 1,
+          "edge": "se"
+        },
+        "rim-inner-nw": {
+          "localId": 9,
+          "role": "transition",
+          "weight": 1,
+          "edge": "inner-nw"
+        },
+        "rim-inner-ne": {
+          "localId": 10,
+          "role": "transition",
+          "weight": 1,
+          "edge": "inner-ne"
+        },
+        "rim-inner-sw": {
+          "localId": 11,
+          "role": "transition",
+          "weight": 1,
+          "edge": "inner-sw"
+        },
+        "rim-inner-se": {
+          "localId": 12,
+          "role": "transition",
+          "weight": 1,
+          "edge": "inner-se"
+        }
+      }
+    },
+    "yard": {
+      "kind": "collection",
+      "biomes": [
+        "city"
+      ],
+      "members": {
+        "porch-n": {
+          "localId": 3,
+          "role": "building",
+          "weight": 1
+        },
+        "porch-s": {
+          "localId": 8,
+          "role": "building",
+          "weight": 1
+        },
+        "porch-e": {
+          "localId": 13,
+          "role": "building",
+          "weight": 1
+        },
+        "porch-w": {
+          "localId": 18,
+          "role": "building",
+          "weight": 1
+        }
+      }
+    },
+    "things": {
+      "kind": "collection",
+      "biomes": [
+        "forest",
+        "city",
+        "cave",
+        "dungeon"
+      ],
+      "members": {
+        "post": {
+          "localId": 3,
+          "role": "solid-prop",
+          "weight": 1
+        },
+        "speck": {
+          "localId": 8,
+          "role": "decor",
+          "weight": 1
+        }
+      }
+    },
+    "litter": {
+      "kind": "collection",
+      "members": {
+        "twig": {
+          "localId": 42,
+          "role": "decor",
+          "weight": 1
+        }
+      },
+      "biomes": [
+        "forest"
+      ]
+    }
+  },
+  "recipes": {
+    "forest": {
+      "terrain": {
+        "bed": 1
+      },
+      "collections": {
+        "things": 1,
+        "litter": 1
+      },
+      "landmarkTerrain": {
+        "bed:base-c": 1
+      }
+    },
+    "city": {
+      "terrain": {
+        "bed": 1
+      },
+      "collections": {
+        "things": 1,
+        "yard": 3
+      },
+      "landmarkTerrain": {
+        "bed:base-c": 1
+      }
+    },
+    "cave": {
+      "terrain": {
+        "bed": 1,
+        "stone": 5
+      },
+      "collections": {
+        "things": 1
+      },
+      "landmarkTerrain": {
+        "bed:base-b": 1
+      }
+    },
+    "dungeon": {
+      "terrain": {
+        "bed": 1,
+        "stone": 5
+      },
+      "collections": {
+        "things": 1
+      },
+      "landmarkTerrain": {
+        "bed:base-c": 1
+      }
+    }
+  }
+}

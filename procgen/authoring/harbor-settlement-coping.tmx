@@ -1,0 +1,15 @@
+<map version="1.10" orientation="orthogonal" renderorder="right-down" infinite="0" width="10" height="4" tilewidth="32" tileheight="32">
+  <tileset firstgid="1" source="harbor-settlement-coping.tsx" />
+  <layer id="1" name="Pieces" width="10" height="4">
+    <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="2" name="Objects">
+    <object id="1" gid="1" x="0" y="96" width="128" height="73" />
+    <object id="2" gid="2" x="160" y="96" width="96" height="73" />
+  </objectgroup>
+</map>

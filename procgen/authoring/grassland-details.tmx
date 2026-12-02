@@ -1,0 +1,21 @@
+<map version="1.10" orientation="orthogonal" renderorder="right-down" infinite="0" width="12" height="9" tilewidth="32" tileheight="32">
+  <tileset firstgid="1" source="grassland-details.tsx" />
+  <layer id="1" name="Pieces" width="12" height="9">
+    <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,
+1,0,0,2,0,0,3,0,0,4,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,8,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+9,0,0,10,0,0,11,0,0,12,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="2" name="Objects">
+    <object id="1" gid="5" x="0" y="160" width="64" height="64" />
+    <object id="2" gid="6" x="96" y="160" width="31" height="55" />
+    <object id="3" gid="7" x="192" y="160" width="12" height="52" />
+  </objectgroup>
+</map>

@@ -29,6 +29,18 @@ tasks.named('test') {
 
 sourceSets.test.resources.srcDir(rootProject.file('test-fixtures'))
 
+tasks.register('procgenTest', JavaExec) {
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath
+  mainClass = 'io.mindspice.lute.engine.procgen.ProcgenTest'
+  workingDir = rootProject.projectDir
+  maxHeapSize = '384m'
+  if (project.hasProperty('procgenCatalog')) {
+    args rootProject.file(project.property('procgenCatalog')).absolutePath
+  }
+}
+check.dependsOn procgenTest
+
 tasks.register('geometryGoldenTest', JavaExec) {
   dependsOn testClasses
   classpath = sourceSets.test.runtimeClasspath

@@ -1,5 +1,13 @@
 # Durable Decisions
 
+## Procedural scenery authoring
+
+- **Decision:** Canonical Tiled TSX files own reusable tile properties and collision; galleries are editor-only inspection maps. Provisioning derives local, content-addressed inputs from the authored definitions and licensed packs. Preview and export use the same displayed generated result; exports copy used object inputs locally and reference the matching shared terrain revision.
+- **Justification and tradeoff:** A single editable source avoids duplicate collision authoring, while revisioned snapshots protect previous maps. Exports depend on retaining their shared revision, and edited definitions require reprovisioning, regeneration, and a new export rather than mutating old outputs.
+- **Scope:** The standalone lab exports scenery only, without changing game startup or adding gameplay markers. See [Procedural Map Lab](procedural-map-lab.md) and [the lab workflow](../../docs/procgen-lab.md).
+- **Source:** Tiled-authored procedural map collections and standalone desktop demo plan.
+- **Review timing:** Revisit if authoring ownership, snapshot semantics, or gameplay integration changes.
+
 ## Main menu and local results
 
 - **Decision:** Normal startup opens the main menu with Hoard selected by default and Test Area available as a separate mode. Story is unavailable; Hoard requires a nonblank player name of up to 16 letters, numbers, spaces, dashes, or underscores. On completion, results show score, kills, round, survival time, and a locally stored top-five score board, with replay and main-menu choices. Earlier saved runs win score ties.

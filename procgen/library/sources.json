@@ -1,0 +1,1012 @@
+{
+  "packs": {
+    "FLSET1_v1.1": {
+      "sheets": {
+        "_PNG/Anim/Nature/butterfly.png": ["bb3422198147a1f57366729ef5609b382b7c206e715ae21aebb4f923c722f23c", 16, 16],
+        "_PNG/Anim/Nature/frog.png": ["7132563c2db6ed4b4e979843cc8baa457b83b3e6b513e8a4b6f2012bbc713b0e", 16, 16],
+        "_PNG/Anim/Nature/mouse.png": ["a640792d382f7fbd0ec3c6609f97a64dd457db9e1f3e64495bdad616f934a712", 32, 16],
+        "_PNG/Anim/Trees/Tree_A_v1.png": ["4f345947d7cfb630bbcf277d809f1482b2c7e7ddfe3a60d0df0a4d2a48d152c4", 128, 128],
+        "_PNG/Anim/Trees/Tree_A_v2.png": ["bb99e2a490cd6697f5cb2ed0f199b634eee913ed2d64e93fc83c6913e89f93ec", 128, 128],
+        "_PNG/Anim/Trees/Tree_B_v1.png": ["70285d77a8099245eab39da07be0b2595d649a1c852a62c48038e315dbf9b48e", 160, 176],
+        "_PNG/Anim/Trees/Tree_B_v2.png": ["e2724bd4dbe88092d59f05acc87d185127d9b8656d0ac3a8fa8d8f88b8db83b0", 160, 176],
+        "_PNG/FLSET1_bridges and fences.png": ["8c2b9e6fa27f786d9fdad316f72b1a87f33d37515a3409f02d3680f94d3f0e44", 32, 32],
+        "_PNG/FLSET1_ground.png": ["8894982a069a33caa0d946943c8b7a1de3b376f2cefc0ada428f82ac3311c266", 32, 32],
+        "_PNG/FLSET1_ground_dec_props.png": ["f033649bd997342c50eaf7aabb3d971fd85195bf7895a64667fa1783c4d7c38f", 32, 32],
+        "_PNG/FLSET1_hills.png": ["cd5253ad2534c1fbe4704793c796010f5adf757b1f9d3261ff3f5959974b5449", 32, 32],
+        "_PNG/FLSET1_water_env.png": ["67884b639ff876e6ebe47e77343b455869b6d97db713ed2cc2c6fc03a6a57465", 32, 32]
+      },
+      "excluded": {
+        "reference-composition": {
+          "Help_SCR.psd": "c5101924c9895a101b4e2e91f942f23cb10197c18932889c1662ec4006868ae9"
+        },
+        "layered-source": {
+          "_PSD/Anim/Nature/butterfly.psd": "6e553f5d58e900992d599adee33db44bb44f1abb44d10a0612d61fc2099e98a9",
+          "_PSD/Anim/Nature/frog.psd": "92af3528deae51bd4a5da3561fc1d0d68dcac38fea1ea07029c0b3bbd4e2aca8",
+          "_PSD/Anim/Nature/mouse.psd": "ce72725141f57c352abe3c729bdb9940af08a7ba7832be9a59595376e73ea276",
+          "_PSD/Anim/Trees/Tree_A_v1.psd": "2d8b7a9209e45f06cb933ee2373845a6a2cfec6c0a2f3c7da031519474efabd7",
+          "_PSD/Anim/Trees/Tree_A_v2.psd": "10eff323725f63c944a693fe479811aa8bd55c47f14b8ce7659216e8e90e2a34",
+          "_PSD/Anim/Trees/Tree_B_v1.psd": "e79c16896eb02deaa56952621a58be23bf025110da16b6e0689b789f301b7360",
+          "_PSD/Anim/Trees/Tree_B_v2.psd": "b9073b71c3bfb8c6c31f6b5313b09e8e636da3161b1bda1b1b12d2a037d9eb6a",
+          "_PSD/FLSET1_bridges and fences.psd": "6849500a936e8c71b6369527ebeeb03aa9d996670e0423254014a59d6ba8bda1",
+          "_PSD/FLSET1_ground.psd": "e1d49c27f04e21d2449c1eeafb30e36232ff391aac4c8839dbf891a8c1fe022e",
+          "_PSD/FLSET1_ground_dec_props.psd": "a9d4a4637b0b00b11d0f885f46429427bad2b73e5d3680a49050a4649648918c",
+          "_PSD/FLSET1_hills.psd": "31ea88b7b3bd7a982cf807d70c5fe879c622ed7c53742523adb67bb253a7d9aa",
+          "_PSD/FLSET1_water_env.psd": "5c30ab8aadfbe7c41395c7f53d90c0c2750c83e52bf0536aedc71033f9284a1e"
+        },
+        "reference-diagram": {
+          "ground_tiles_info.png": "284a02970168fd91d723b95ab8f1ad063e26f5f2b5478b448dd005ec5af9cf29"
+        },
+        "pack-notes": {
+          "info.txt": "c4d249d89a075dd21e6599a2313532706e67d9008b55fcb2a33ba59af0ab502b"
+        },
+        "license": {
+          "license.txt": "a2a32655b6f1d54cb5a7b2c1c3a718064b09b98367421b29e04c58caf9e2a9a1"
+        }
+      },
+      "license": [
+        "license.txt",
+        "a2a32655b6f1d54cb5a7b2c1c3a718064b09b98367421b29e04c58caf9e2a9a1"
+      ]
+    },
+    "FL_Houses_v1.0": {
+      "sheets": {
+        "_PNG/Exterriors/FL_Houses_ext_building elements.png": ["5f8bb4c46bea27a6ff79a7be86dddf1ef648b05657b4e94741f98de237b4f1b4", 32, 32],
+        "_PNG/Exterriors/FL_Houses_ext_terrain_floors.png": ["1571cab206853a4f023bcd15164c960077439ea86949cc8e1068994c63e62226", 32, 32],
+        "_PNG/Exterriors/Roofs/FL_Houses_ext_roofsA1.png": ["53e7278c45af6cf92f1e0b647f55a28efa25ad54fc06792b11d2d8626accf166", 32, 32],
+        "_PNG/Exterriors/Roofs/FL_Houses_ext_roofsA2.png": ["a5d8f4048138dd5ba5e455646a33eec869d52c5b87bfe9bbe035de054ab61e50", 32, 32],
+        "_PNG/Exterriors/Roofs/FL_Houses_ext_roofsA3.png": ["6a61e6000eaa43ea22e301b84c73b6618ba4201332c8de1e7fbde3b8b5ece49b", 32, 32],
+        "_PNG/Exterriors/Roofs/FL_Houses_ext_roofsB.png": ["56e84e728336e25f7fb14441985b7ee60225a25ca61a5ffc2cbb2849e30ca352", 32, 32],
+        "_PNG/Exterriors/Roofs/FL_Houses_ext_side_Roofs.png": ["c64fa2611f33c57fda89ddfd565c4c268ed9ed09937a848276eaf96703707b1e", 32, 32],
+        "_PNG/Exterriors/Walls/FL_Houses_ext_Walls.png": ["5954d24becaee8e330d8cdeaba6ac6c2fe9458904113706ff6e41c75ef81b631", 32, 32],
+        "_PNG/FL_Houses_Houses.png": ["dd5c2afdf06e97f36d2ec2afb62d22848efd88803fbc8610a7973b1411315305", 32, 32],
+        "_PNG/FL_Houses_decoratives.png": ["1227d287edcec545e313d6e2170d7f48d7bcc57128810fd6eabf2f4aea596a10", 32, 32],
+        "_PNG/Interriors/Anim/FL_Houses_candle1.png": ["b06e3a24d5d47bf24ed9ea2f2d9216a8798ffe18897da7572358f34071db2a29", 32, 32],
+        "_PNG/Interriors/Anim/FL_Houses_candle2.png": ["bfb51e415af6ee2e74aa3f2d942179d11d1fe38f98c4d2d0fc7408d5dab0ab43", 32, 32],
+        "_PNG/Interriors/Anim/FL_Houses_candle3.png": ["349eeefc6cc85b963e904a596600d7b668d9fa84c772a43d6f840e4b82dfbe59", 32, 32],
+        "_PNG/Interriors/Anim/FL_Houses_candle4.png": ["9ff34048694abac5bf8cc8e4f9c5877f1e6316bcfd42c6eaae62218946bf5b7a", 32, 32],
+        "_PNG/Interriors/Anim/FL_Houses_candle5.png": ["13302dc9b8bbf4f47bbfa468e72db51f2445f3babef4b0a44c68cecf418c0585", 32, 32],
+        "_PNG/Interriors/Anim/FL_Houses_fireplaceA.png": ["8e4a9b4380eb01e2d52d89e004e37dd9ce52ed31fae1861acb54b6a4c9c4ccfe", 64, 96],
+        "_PNG/Interriors/Anim/FL_Houses_fireplaceB.png": ["14b3aff229f696cf41b6b2bb6669adeea5d41e438a832fd8cc5b60917498e116", 64, 160],
+        "_PNG/Interriors/Anim/FL_Houses_torch.png": ["40fcaaaeeae1add013dd39e6dbabf8cf8caf2efac4b4ce7877258b567995fb10", 32, 64],
+        "_PNG/Interriors/FL_Houses_int_building elements.png": ["843ca7573cceb3110fdfab8aa9d6c22f7bf996fdd4d7c090d99766082954c5a0", 32, 32],
+        "_PNG/Interriors/FL_Houses_int_sidesOfTheHouses.png": ["ed951e3a5ff019624c7fd16cfd526887760149cdcbfec350760e14f4c211aeb6", 32, 32],
+        "_PNG/Interriors/Floors/FL_Houses_int_Floors.png": ["ddb5b44c423a9115be4fe94a67a1527e7621c5c92eb7739d32de3fda32770e79", 32, 32],
+        "_PNG/Interriors/Furnitures/FL_Houses_int_FurnituresA.png": ["79666526386fb8c33b76224f14800fe7f82b9c554f63b3a5de08b85dc7f80ffa", 32, 32],
+        "_PNG/Interriors/Furnitures/FL_Houses_int_FurnituresB.png": ["cea0eeed4ac6a1a5b03c99120c73737447f5ddc3748c86e0d56f372ef8c318d2", 32, 32],
+        "_PNG/Interriors/Furnitures/FL_Houses_int_FurnituresC.png": ["b6f0f282fbd67db770cc63428bdd4ff510f00690958e72f37eeb9d8cbd3508a2", 32, 32],
+        "_PNG/Interriors/Furnitures/FL_Houses_int_small_objects.png": ["ab64d136b73c519d96a276c2b7757e0ec46fcb809e92d9f89bb0cb3825050720", 32, 32],
+        "_PNG/Interriors/Walls/FL_Houses_int_WallsA1.png": ["b5716aeb4cc3105dc44b73ab419316b7d68f73d59fcf9768092c5ebd81a59d88", 32, 32],
+        "_PNG/Interriors/Walls/FL_Houses_int_WallsA2.png": ["82803105cdf8d265afe94112aaec2544451fc14773e407cbfae1aa2a05ba32b2", 32, 32],
+        "_PNG/Interriors/Walls/FL_Houses_int_WallsA3.png": ["d530746787296d4a7e5250f741c0c75c350592b21a9b7c652e6f85071c59cb4f", 32, 32],
+        "_PNG/Interriors/Walls/FL_Houses_int_WallsA4.png": ["9f5249cd4b64aa467ec1cc8546d98f22a357a61267d9ff9a2fc799fc03d58e74", 32, 32],
+        "_PNG/Interriors/Walls/FL_Houses_int_WallsA5.png": ["eeffa5e05582612edc91738ad1662eb2e35bf3decb26319256d9e3faeaff855d", 32, 32],
+        "_PNG/Interriors/Walls/FL_Houses_int_WallsB1.png": ["feda7816ef1751d3c995b26be2dc3cf1726ecbf57cc2196d8c7b1516479ad408", 32, 32],
+        "_PNG/Interriors/Walls/FL_Houses_int_WallsB2.png": ["cfcab2a83f5f4298cfe859437381cb7ab792695c5641c76050d9342b8e2847d9", 32, 32],
+        "_PNG/Interriors/Walls/FL_Houses_int_WallsB3.png": ["5dfee5dad3b9be7bfd7e436e6a6daec783b8aacb8071a05221cc318a42658b19", 32, 32],
+        "_PNG/Interriors/Walls/FL_Houses_int_WallsB4.png": ["f886ba76ee6ab6c318835264a8dea869397149dd7bba6b0ead775e75fed5dcaa", 32, 32],
+        "_PNG/Interriors/Walls/FL_Houses_int_WallsB5.png": ["50c7ca89e8788d8643cc58878147ac5acef1312c3ebe56efdf9c4923a877b5cd", 32, 32],
+        "_PNG/Interriors/Walls/FL_Houses_int_WallsC.png": ["333cbb8ddeac00d859434eab320c4a8c15971dcc5fda4e4197d1908dab8d5994", 32, 32],
+        "_PNG/Interriors/Walls/FL_Houses_int_WallsD.png": ["e517562df07eaf8ecb52f5ccd41b8314e14fe20abd3fdaa52d730d0c9e003bef", 32, 32]
+      },
+      "excluded": {
+        "reference-composition": {
+          "!Help_exterrior.psd": "fdf255373a785df207bce9131a89e188718f3f5e2479a627bf723f66ec3c2237",
+          "!Help_interriors_SCR1.psd": "3bedfdf67de06d518f1e21a329830168929a809743f5aa99eabc66aca4b8ae98",
+          "!Help_interriors_SCR2.psd": "3ee6b2683d511633ef9a36ad876ad96f20959d83bf7629c3b9d8aa6a0ca063d5"
+        },
+        "layered-source": {
+          "_PSD/Exterriors/FL_Houses_ext_building elements.psd": "c0dc157e165c8703672e2d264e47bd7aa04487a87401111d7f72d935b5192496",
+          "_PSD/Exterriors/FL_Houses_ext_terrain_floors.psd": "84d648d3976abfa70f0bf1328b61840f2a06a5f7baebd99ef3f08ff830befc91",
+          "_PSD/Exterriors/Roofs/FL_Houses_ext_roofsA1.psd": "507e3bf72ee23160106082b5257a459210ddcf3566e75ce0f17cad42b439735b",
+          "_PSD/Exterriors/Roofs/FL_Houses_ext_roofsA2.psd": "5849c6401c758cd456e812f936dacb79585629f3898701c0c595fc72e53150c0",
+          "_PSD/Exterriors/Roofs/FL_Houses_ext_roofsA3.psd": "7f69ded8abad82d8421bc0697094fe4908e03a1a5798bc6a6683ce83e338a838",
+          "_PSD/Exterriors/Roofs/FL_Houses_ext_roofsB.psd": "a153e85fff787c15fcf57631d45bd5e7d2b78458facc6e5098652c510037939d",
+          "_PSD/Exterriors/Roofs/FL_Houses_ext_side_Roofs.psd": "6310fdb4a48a3352496c252b7094e72a3cb1a5352487092781ef2cd99529933c",
+          "_PSD/Exterriors/Walls/FL_Houses_ext_Walls.psd": "7a86dbe64421735af2592a19bf311b481e965333cc27af48df27e7ce0d0c5771",
+          "_PSD/FL_Houses_Houses.psd": "a273a86bab58f0e737d65d65dcaa0403c83d87c3c541b3744e02b5ae0a276e6d",
+          "_PSD/FL_Houses_decoratives.psd": "4c0e2e0197be670828f64b1f2937470b7a6b5ab170a5ef065644b6e8685f4b3f",
+          "_PSD/Interriors/Anim/FL_Houses_candle1.psd": "9bb072c2ec5dbfb0dd9ecdd2ec49f5f18c90d6875fdcb3eec27bea620ba63ead",
+          "_PSD/Interriors/Anim/FL_Houses_candle2.psd": "0c2a67c083ca90d270ff3bb9fdbb1e4a779f2b43a78df23efd395f45e45c13d4",
+          "_PSD/Interriors/Anim/FL_Houses_candle3.psd": "0e0fd8233ad43768fe134fe122a896e1fc20deb8864005ae9d55c93ffaccc8db",
+          "_PSD/Interriors/Anim/FL_Houses_candle4.psd": "34307aacf35d0b30e590e272ff8d3904d17182afd0d6a09662186f83d904f418",
+          "_PSD/Interriors/Anim/FL_Houses_candle5.psd": "8980a8398083600e6da6e60cb833f3202c5602aa8fbc24c9c4340f053d8906d9",
+          "_PSD/Interriors/Anim/FL_Houses_fireplaceA.psd": "a724cba39cb61fea685ab0aa567ec4001ef4cc7b036aac713688c03a23bb0f3a",
+          "_PSD/Interriors/Anim/FL_Houses_fireplaceB.psd": "d7c2f10796f669033d2d0678b5fedbf84790366cf876e14355518aa7b09dcf66",
+          "_PSD/Interriors/Anim/FL_Houses_torch.psd": "b44a44cb9b6c67deee8e20c1d83879bb9c3cd951c969b9f0c847fa69d4518f5c",
+          "_PSD/Interriors/FL_Houses_int_building elements.psd": "d25ec1fe2990eb5073a390f4eadabddf41aa37aca66aee261bfa65394c973b38",
+          "_PSD/Interriors/FL_Houses_int_sidesOfTheHouses.psd": "3e0c31b2cc380a7d6df8ab2a8822f3492f157a515bd43241ec6e24bc47660082",
+          "_PSD/Interriors/Floors/FL_Houses_int_Floors.psd": "a41d651861ee44cf530ae196d83c04685ec9a687f75b5bdf9bdf8a0aa7ace14f",
+          "_PSD/Interriors/Furnitures/FL_Houses_int_FurnituresA.psd": "0bb83d5d86601de121eead139b6b322e7bc6a2ded71d68d5a6fb0d619d6ef722",
+          "_PSD/Interriors/Furnitures/FL_Houses_int_FurnituresB.psd": "993957d272c2103d26ed15070daabf7238faaad920e3d95b4d3accf430e33dd0",
+          "_PSD/Interriors/Furnitures/FL_Houses_int_FurnituresC.psd": "90e50bcc8107f616101c4ebba409d0de68a8aff84793bfa1b9f40d9d705c7d23",
+          "_PSD/Interriors/Furnitures/FL_Houses_int_small_objects.psd": "4a3f31fa9b9b3e5aa32e9e0a31d9d74af08922f201618bb06f732698d6082888",
+          "_PSD/Interriors/Walls/FL_Houses_int_WallsA1.psd": "b6467083d36f0ed22fa646ff971a5eaf797f81236f8072a0ab3a0f5d7a037f87",
+          "_PSD/Interriors/Walls/FL_Houses_int_WallsA2.psd": "53beb1ca46238d96fd191733b72ba64c1d89771009d1e4bc4e304dbb18aeb170",
+          "_PSD/Interriors/Walls/FL_Houses_int_WallsA3.psd": "9385b8d35d1602b4df0fc15a283a2767542295215537930226805b5b74638cba",
+          "_PSD/Interriors/Walls/FL_Houses_int_WallsA4.psd": "4e725979ef2248ca3b222a3d3ade4df42ff15b2d8bd8fd13d1b0ae36b5104630",
+          "_PSD/Interriors/Walls/FL_Houses_int_WallsA5.psd": "7e3faaa4c134adfb969c4d6422ca1d0cd48a18be9b9d601079cec578618feafa",
+          "_PSD/Interriors/Walls/FL_Houses_int_WallsB1.psd": "f4a6e3d16c18e686ca0b5df623f96e082810c647f35f967f9904d84d26f7fffc",
+          "_PSD/Interriors/Walls/FL_Houses_int_WallsB2.psd": "9ddf8525cf108ce7c69513ddb3dd27d778ebc8466e5e60c5c725d87ca6654844",
+          "_PSD/Interriors/Walls/FL_Houses_int_WallsB3.psd": "b0a9a2e507909d66b7ccbbc9e6fc40e1d12022105074fa4d209a304673375d4c",
+          "_PSD/Interriors/Walls/FL_Houses_int_WallsB4.psd": "518d15840dbf93ffab420454e1a35ab8892e8b3cfbc2abf26c702011bcd66dfe",
+          "_PSD/Interriors/Walls/FL_Houses_int_WallsB5.psd": "8d3e2258cb959f24cd02b3d43d7665c10c592a1ff72e67ccdd55ec1d8deb4f27",
+          "_PSD/Interriors/Walls/FL_Houses_int_WallsC.psd": "2e00651e02d1bf1eb37ac65d023249a1da32d1da558b2ae74bf437d779a850d4",
+          "_PSD/Interriors/Walls/FL_Houses_int_WallsD.psd": "d24c51d857a361dadbc0df7e007db5d730ab3b31e492d7f51dfe7584fbca3a15"
+        },
+        "pack-notes": {
+          "info.txt": "8642193ccb153d481ee35e2d2808508466c344dc6c19df2f118511aac53ca823"
+        },
+        "license": {
+          "license.txt": "ddf1580957a27c87d650ff08445b5c055eebb3a5b5234691fe0c02824d411103"
+        }
+      },
+      "license": [
+        "license.txt",
+        "ddf1580957a27c87d650ff08445b5c055eebb3a5b5234691fe0c02824d411103"
+      ]
+    },
+    "MP_Dungeon1_v1.0": {
+      "sheets": {
+        "Anim/candle-01.png": ["aca3e8e945da9f2d241300f67c62ce3b8f0ac438151a5ae215eacfbf5a2d4e43", 8, 16],
+        "Anim/candle-02.png": ["827cbd5ced9666ab69749b4fe97bcbbcd89cecab0521b8c4cabe378014f50c1f", 8, 16],
+        "Anim/candle-03.png": ["4a30dc7f5177a91557ffab9492565c855df2e1832176a3ab3fa218d4d1321041", 8, 16],
+        "Anim/candle-04.png": ["22710e560d0bccbb866a3ef4eeb353d575724a7fca0fcc63ac0e85d08fca9e86", 8, 16],
+        "Anim/candles-01.png": ["47c5b55867b13dccbd400e060ac8b838ecabe6363df4670cba88d73215830b49", 16, 24],
+        "Anim/candles-02.png": ["a8f1354b163101476661152b88c187e67345ca1ff7045f1f925229abc423af8a", 16, 24],
+        "Anim/candles-03.png": ["cad8c9bae4735445a6aba1d7c3f77d9efe2348c8892e01a2b36a415bfe7b804a", 16, 24],
+        "Anim/candles-04.png": ["bb5f14ebb933fd8e5ae0d11a4713f07c5ceb8c1def57fe039477ce4ea2860aec", 16, 24],
+        "chest_keys_treasure.png": ["2d443e0730129ece82e0d6352ddc89583f19e1c82399868a2251907b616dd133", 16, 16],
+        "decorative.png": ["b6a1fb341d97333ccf0686b5afc771f2ad4f62445892bf01fe48472c6125ec3b", 16, 16],
+        "mainlevbuild1.png": ["cfae98a28a7263c9721c5876ef809b60e28adeb3cbd3478204bcb76915a38855", 16, 16],
+        "mainlevbuild2.png": ["c1e1451167ba7ef5def4930a570d99998e443ddefa8d1b28a3835388aeaa992a", 16, 16],
+        "mainlevbuild3.png": ["58baac1a362c642afa82b70ed74fba15923f7df2d6db38d54311e9263cf9a83c", 16, 16],
+        "outside_entrance.png": ["a3ae3e3843ed8848fc0d28b0019cb2bbcf7c95d4ad3da7211f0978716901369f", 179, 193]
+      },
+      "excluded": {
+        "layered-source": {
+          "Enemies/PSD/enemy1.psd": "2a41560bdcc5e4c1fc6130124353f2d70439672c66f89f254c7c72f5411bc11f",
+          "Enemies/PSD/enemy2.psd": "d9df9a4a51f99015a2a27d7a48bc97b93807567b527b8d1959644366e433b31b",
+          "Enemies/PSD/enemy2_ball.psd": "c4d63e2fbdc32e4b8e68ddfa71e7d773b317711ebccb6b0f7c8536534cbf4d7e",
+          "PSD/Anim/candle.psd": "e1ee82f34540df9cc38562cdd965129f362f751a57dd48265df4005caa1e3204",
+          "PSD/Anim/candles.psd": "4fc08bab47cc78b076fb367e3b1deb7a4b7411f55872bb121db42d5cd660f52c",
+          "PSD/chest_keys_treasure.psd": "4f48e7ccb2a1a3667db5b1bd3250c7c59dd3998e14ecc3b994a7e5a4cf4930ea",
+          "PSD/decorative.psd": "ce2c016a4f13fd620fb76796319bb3ef523f3c22c60bb0cb0d3590298c352c9d",
+          "PSD/mainlevbuild1.psd": "263f857111104caf0d9a759d5cccb2511d5041163e5935d8ac39dda7937df8e5",
+          "PSD/mainlevbuild2.psd": "a2f5b37463156d77c64ddc6b7184fd6248b8c4e63a6f959016b835a5c03e1ede",
+          "PSD/mainlevbuild3.psd": "dfd30c670933ae9e59103806cc7db25288e6fa225de46c8a8763dbadf9e9c609",
+          "PSD/outside_entrance.psd": "18abf4e6bd8103d0d05cf336444fdc9163112bbecc3362fa20b79f1cd74321ec"
+        },
+        "actor-or-effect": {
+          "PSD/Enemy1/attack-01.png": "8977992f06d6a72ab8f07a2f3cff4f20564f22ac8e1361f82c264122a25c32cf",
+          "PSD/Enemy1/attack-02.png": "69602cb7c243237a183a84e69ad17b4209b20cb74ee3d12f55ac9e84b4facf4b",
+          "PSD/Enemy1/attack-03.png": "0692341fafbf65e584538849b5e1ff27b61f039c0ca00ecd6ad8e1ec1360a4b9",
+          "PSD/Enemy1/attack-04.png": "f016fa1351e687233c54153f697328f8d93635b295e469e2df06314587d99d54",
+          "PSD/Enemy1/attack-05.png": "392a589086551f69ddc3fa67d1899d9b964bd1003ae04b5e89c1d0f27fd9bed8",
+          "PSD/Enemy1/attack-06.png": "c0ac74eb545de65f58f7e735a047335f79745e1cdff685677f7dfd8f60709121",
+          "PSD/Enemy1/attack-07.png": "18b0ccf26c287d02c26cbac23f00b7af36e68833e2e550888b19d00a828373a9",
+          "PSD/Enemy1/dead-01.png": "d1b2a9810428c0a89bcbc73519471c0fbb837c14b75d98dcc73561cee7598671",
+          "PSD/Enemy1/dead-02.png": "f281e30f340b4f74d58a654eecc2e92163591f3f65871db749c5ddba2130fb43",
+          "PSD/Enemy1/dead-03.png": "a96fbd71961541cfc7e07a3be6005978c3db44b957d1beb07186a7263b748e0b",
+          "PSD/Enemy1/dead-04.png": "0386fd850305dffd2d7a831ffeeeee4c722fca4574063006f4016feb03c2b71b",
+          "PSD/Enemy1/dead-05.png": "6c84723ebe6d614f2720c0a86bc51526e8f726854b720c0e2486831fa4f66833",
+          "PSD/Enemy1/dead-06.png": "7a084cc3694d4bf58d31f5c8e23a7a09348c6f006ea80d33d02a2d7ebf6cd3c0",
+          "PSD/Enemy1/enemy1_spritesheet.png": "bff0f37886136c1e51d6feb84ae7992a2cdf17238a6572c47c11a7f9f4a81d27",
+          "PSD/Enemy1/hurt-01.png": "62f67bfd5b5b019f0ba7d66a41004d90127a0b4f121a3f2c16d76b44a51f620c",
+          "PSD/Enemy1/hurt-02.png": "cf7c6074457a4420823180f43056cf374f4e8ed62821ee5d5ef248b2b39b433a",
+          "PSD/Enemy1/hurt-03.png": "0c70cd4cbd259b4cec6ac7822e10459ec9ac5e58199eca58c919cab35f7d187c",
+          "PSD/Enemy1/hurt-04.png": "8f2674e96e32b70e17eb8011cbb6b40ba4cb353869b425c20551ad73ecc08bb0",
+          "PSD/Enemy1/idle-01.png": "93320c1887e8563a2593566f26d4f30a94787bd3f9f0ae162f8b359ce1a87a9b",
+          "PSD/Enemy1/idle-02.png": "fbf0e507a4212347da9febf1bd84dbdd51923546c1243a444ab4906a3cb88458",
+          "PSD/Enemy1/idle-03.png": "1cb908d173a379cdd1b2e7da5e52b4c447202b55a542039d8f3c828962eb8a0d",
+          "PSD/Enemy1/idle-04.png": "5c13a8c7d5c1779665d1ef7177a93379fe6bf288dd962ecc4448dd84ea83359b",
+          "PSD/Enemy1/walk-01.png": "d08d1c25e93117b640be5bd2af0eef650dd597e05a41e4707376c798a9948731",
+          "PSD/Enemy1/walk-02.png": "0e5a68abf2cf9065a8a5909a01b56b8538a1eddbb7b71ac38b4003c82bdb67b5",
+          "PSD/Enemy1/walk-03.png": "3891017b63f9a536e1df8e0f27f02bded91b3d68a287d19ce52f6046a720035c",
+          "PSD/Enemy1/walk-04.png": "7ffc12436919a1a8c006698fb582c49329b7764a9f6638a43aa4b47f4035ec67",
+          "PSD/Enemy1/walk-05.png": "7c2645ac8fe2240a9193e92c9b4fd982c77beb8803ea2560081e0689810ee937",
+          "PSD/Enemy2/_0000_glowa.png": "daa380d965190c9962a55e8633ba53d53c842519aa1fe75a9526147a3f3790c6",
+          "PSD/Enemy2/_0001_dead-05.png": "b061e41f8b60d19e7f29b56066194c6a63ab077c27c7ce671ebd93c001eff8aa",
+          "PSD/Enemy2/_0002_dead-04.png": "15cb13241e56144bf0310b64cc390577d4ed1ca8b692e4012c0b81e4661d8ec7",
+          "PSD/Enemy2/_0003_dead-03.png": "7f0710521dd6be0dce2dedb69c1d0e5f6f6bf39264ac3b4d3d101890363bf2e2",
+          "PSD/Enemy2/_0004_dead-02.png": "0630e6ee609817d7a3375044a6ec20a59587c9c7f8759969d5b92364bad8e1ca",
+          "PSD/Enemy2/_0005_dead-01.png": "4359c5e3a09fe1fe71fffe64280c3ac69f82205cc1db8fcb86ed01fb47a1774b",
+          "PSD/Enemy2/_0006_hurt-03.png": "c5f9b35925e74dd398010b8f2e6e5681f5d0e299dbf856e013bedfe69bcfdcaf",
+          "PSD/Enemy2/_0007_hurt-02.png": "4656380173dfbd0b9e70ea45c887c73e93d02f592014de505759be69cec8329f",
+          "PSD/Enemy2/_0008_hurt-01.png": "fad734e6eddbfedba3fd3f445cd07ae7eca1fb67fce48dd1b5714b2b8abd579d",
+          "PSD/Enemy2/_0009_attack-06.png": "8e5ab969a91a51164066b08db929ebf65615d6411bd34193d5ab013cae1d3b6e",
+          "PSD/Enemy2/_0010_attack-05.png": "0dc1c338492ce8dbafe87c89b8cb50185e24e67a34136450ea65cc3fa67bbc9d",
+          "PSD/Enemy2/_0011_attack-04.png": "0843339e69243c7a80811eb649719d1669c910024f675dc389ca528b66584f6c",
+          "PSD/Enemy2/_0012_attack-03.png": "ee0d306853c68499ff1782b59f1dcccddefb1889951e45d867249c76c69d96c6",
+          "PSD/Enemy2/_0013_attack-02.png": "b7c4cbfd0ce32fc5caec29713627d4206a3baff9d343c5a38b58f9091d17c890",
+          "PSD/Enemy2/_0014_attack-01.png": "f8ecaacf841cb7368778cb1af189e411e0bd9c6225eee3828c314c45487d036b",
+          "PSD/Enemy2/_0015_walk-05.png": "8dab72ace979c77d299949feebb4bd50cd2c24b0c991958284fd78e68a4265cd",
+          "PSD/Enemy2/_0016_walk-04.png": "78b30c2716db4779e1696001e125a69cd3b3ee5c59b8500caaaaed891f2d53d1",
+          "PSD/Enemy2/_0017_walk-03.png": "a7390b4c2b84fb5cbd53c8db53a5e13603e40d8ecf0b4b3c8b4e1f2e729acf00",
+          "PSD/Enemy2/_0018_walk-02.png": "4341c68f4f3f6980fe12900d7ca86b7d84143b5ecbd2a11dce91c63b3a1e7e4b",
+          "PSD/Enemy2/_0019_walk-01.png": "86852a5cde0fb8510ba0c7e74a8eb06205aaf50645f9d92d9d2faa6c1f7e9596",
+          "PSD/Enemy2/_0020_idle-04.png": "a2f4089b4051f0924a00ee93a49e872bc931505fd31c7752ea61b6bae3b840e1",
+          "PSD/Enemy2/_0021_idle-03.png": "25e0d5592be8711dc5810e45b65b60325a789148d17cb2acc1337c7ab562be54",
+          "PSD/Enemy2/_0022_idle-02.png": "3a1c73b6a69c2a051a5d918a2d55977ca56a28198065a71ec71fa6efee9cacf6",
+          "PSD/Enemy2/_0023_idle-01.png": "f02864d5422d01d687879174c44eca58ee35b97ac65a68ab570025ddc1320152",
+          "PSD/Enemy2/ball-01.png": "d19518fb594ea7124ddfcad22ab5dd716c2467e9593effe31af55d97219d3f11",
+          "PSD/Enemy2/ball-02.png": "c698f78dc527686c1e3a7f416d88751c3ded469a3f76bf9acc2790fe4a2630c3",
+          "PSD/Enemy2/ball-03.png": "85da802043e34f5a92fecc5600a62e7fc9ab8a714c27962a73b62ed9af6be88b",
+          "PSD/Enemy2/ball-hit-01.png": "21c0f227b6267660cfcb3a4dce4d3f6bf07901dfacc38f96f24351baf8793a75",
+          "PSD/Enemy2/ball-hit-02.png": "f6be773be11503a698b86403138a77fcc48ed4088fb2ca0d81c9a359598b2666",
+          "PSD/Enemy2/enemy2_spritesheet.png": "4e1e69b81772a756bf8f8d0b2c61172b755f2344ee1c0ce65b45a385e1e9de47"
+        },
+        "license": {
+          "public-license.txt": "c32e9dc1db370aca5eb9794fd4d39e8e1c2b0da2f5aa49a321cd90fdc71d8de9"
+        }
+      },
+      "license": [
+        "public-license.txt",
+        "c32e9dc1db370aca5eb9794fd4d39e8e1c2b0da2f5aa49a321cd90fdc71d8de9"
+      ]
+    },
+    "RFCastle_1.0": {
+      "sheets": {},
+      "excluded": {
+        "layered-source": {
+          "PSD/decorative.psd": "621ad346ce8d091cba6bcb52f2c2caffb608aca4e31fd98a6da0c7ca245f3885",
+          "PSD/lightA.psd": "ba7b449fa88080cdb68f2d0d8db27966e3a7e961643ed25420be1d1af09b9b7d",
+          "PSD/lightB.psd": "1db68499d753aa30c3c18180e8dffe67f817ff615626a377e53e3fa3faa4e619",
+          "PSD/mainlevbuild.psd": "3ea9ce931fa1f40562ec345e0336778daaf6d466e2981722fc58b18d13781c61"
+        },
+        "no-local-license": {
+          "decorative.png": "b11e39ee53f6fb574d9790c49d95b61479fac633a624a70d3b08068d5b13ed05",
+          "lightA01.png": "c5f8b3eaa5316f59f01a6599ac5660df6539f74c8e29021494f23bca6202233f",
+          "lightA02.png": "99336872e8709f4f6a482fdd8d10816632e984f446a22d0bba76afb92a5d5934",
+          "lightA03.png": "671bba055e232f794102ddc173c073025a740909f915353560fc491ede47f4b7",
+          "lightB01.png": "1846bbe366955aedd6ef56bf8869e1b44df63f21700973566983dcf7db53f916",
+          "lightB02.png": "c1d9d43f527a072d06e652855eb7ca6ce118b31afa807276f09673e23b2d469d",
+          "lightB03.png": "9d61981be001adfadf3423653f0a67a6f6c8e02e470b141c143573fff4b4a5b2",
+          "mainlevbuild.png": "1e96d8421a310c692ce0723ddb13d9dae9ac7950df18987e00590b68649be878"
+        }
+      }
+    },
+    "RPGW_AncientForest_v1.0": {
+      "sheets": {
+        "_PNG/Decorative.png": ["6ab815bc88d1e2c95e2ad53e1c8c3e5300d321e8ccf6636e7bef6f892eb97a17", 32, 32],
+        "_PNG/MainLev.png": ["7c1e377a0aa16485b817c936d889e89507a7e8e10894a09b747fa1dd40b839b3", 32, 32],
+        "_PNG/anim/big_tree.png": ["5bdb3e53b495eeeba3cc91206991801305430ac204d53190d7e17b57ebbfff8f", 352, 416],
+        "_PNG/anim/old_tree1.png": ["fb0e0eb8893dcab7beadf8a3d22c13a6ce5eae3923772ed1db71e6a02fe6bed1", 160, 256],
+        "_PNG/anim/old_tree2.png": ["8812afc15d0f245eb9ad3aa8152c713c30e6bc067f4bcf55319c99a0f1522d5b", 160, 288],
+        "_PNG/anim/old_tree3.png": ["5da328c99c59b237bb7e16a91390ddc011c71d12fa85e5dd05217ba823451897", 160, 224],
+        "_PNG/anim/tree1.png": ["94a2cc0f356e7c128fa3e25bd6e69757063f65846a76689555719ef0ac5759f4", 160, 256],
+        "_PNG/anim/tree2.png": ["9640835549f1013a2759f3a921cc21a870b6ba41228a5b177f398ee787a3e8c0", 160, 288],
+        "_PNG/anim/tree3.png": ["d63c1aa9e5c4f6a0bf97c2feebe53f512a38095bb1865e1777572567a8b61bc8", 160, 224]
+      },
+      "excluded": {
+        "reference-composition": {
+          "Help_SCR1.psd": "b524155adce82c0b83d368f6bea53493b31dd29cad6e451cec6574f41a445c70",
+          "Help_SCR2.psd": "e7e2b254dc8580408e0c58e3d16123d645f6a7557729b338cbc8288e446372be"
+        },
+        "layered-source": {
+          "_PSD/Decorative.psd": "934a197ef39fee31ec00dad0a57035a565cf7f8d3af1412a4950f4c07d98770c",
+          "_PSD/MainLev.psd": "f709194b0c78bd50ec371ac58076c063d1f8168d05b95758678673a9e9f45420",
+          "_PSD/anim/big_tree.psd": "e05f0b74e2f7773edb6393f0ba18f2cf54cd9e87ce6ebf0723d4c3bf499e75c5",
+          "_PSD/anim/old_tree1.psd": "30fb3dbffb4c813be1749a07648ddca11f7a82918ae701e5516d8b3a65640def",
+          "_PSD/anim/old_tree2.psd": "94a9434dd74bd87fbfe8ac104989bada395719c564843b091fe929f9e17b97e5",
+          "_PSD/anim/old_tree3.psd": "d66ec2cae4c60eab96ad5158239feacb54a5dd5bc6c94698faf30f5a65aebfdd",
+          "_PSD/anim/tree1.psd": "0aabd883364a94d72270b193eb1c5341dde779f8dfc56b31d89c2f15713de312",
+          "_PSD/anim/tree2.psd": "32b5f3a59c46f7d1cded5710148c4784a92ef9c54d4150529c183c7dedd9e2c9",
+          "_PSD/anim/tree3.psd": "1b875c708d22e3e4beb4655cada2047b9e661e0dfb2e973d0543eea67eca0343"
+        },
+        "pack-notes": {
+          "_PSD/anim/_info.txt": "a634750ba3cf1b38bc32acf010f16525e591e3532e1c4805eec54fdc7a7da37e"
+        },
+        "license": {
+          "_license.txt": "9cb13f5277b58cfe2f7d496a5255ea55ec547a437c94fdd18ada2698e11e373a"
+        }
+      },
+      "license": [
+        "_license.txt",
+        "9cb13f5277b58cfe2f7d496a5255ea55ec547a437c94fdd18ada2698e11e373a"
+      ]
+    },
+    "RPGW_DecorativeProps_v1.0": {
+      "sheets": {},
+      "excluded": {
+        "no-local-license": {
+          "Animated/flag.png": "c7572faa4eadc4d88136974ac0d2b5dffb4286d94028d258b9cc85e2d1eab178",
+          "Animated/lantern01.png": "7e5cda62899f26c0f67e6bc42f0ceed37119b2ce0747f3c7153fc2fe8bacd098",
+          "Animated/lantern02.png": "225368e98de1226a24a5b5d3a20badb2f5b3c0afb1003e368e6d057d1dd0525b",
+          "Animated/vegA1.png": "65f414149cfd6bcbb27a86a7f7d1a0f3ba5e4874e576d171a4bb9e2a8abc4559",
+          "Animated/vegA2.png": "fd9c9eff523f9525c76d2300b55d31d3bcb7a009d87890cdce30eb476ea4d064",
+          "Animated/vegA3.png": "11599dfb475c531dfffb3e21d40441100b56c63da60537d31b10e22753c7322c",
+          "Animated/vegA4.png": "07e41bbbac34a8da6df9306ec7e3fca1df30376645237f8195aa7ae2028de652",
+          "Animated/vegB1.png": "99ac55962c7141698066a7ddd9c86ed030c91cd5821a8dc374ffcdb838929a2e",
+          "Animated/vegB2.png": "1c28d7db607653b06c683f77a034015a6aa1fffcf337ac6715b53d08a2d201f2",
+          "Animated/vegB3.png": "e4e39b27b8a75ae53b3ba417b8942e5bc8355d7c9169b4c52de1def2410a20c4",
+          "Animated/vegC1.png": "92c6662f24ac65109d956c7687f68722693d248a89a98a10ff117d1396148866",
+          "Animated/vegC2.png": "45c3ed18475c374eb32e9cf0e044f49b02de0b87f8f0f575d8fe96f1bca6f50b",
+          "Animated/vegC3.png": "da91165b279064f75cfb44749ba818959b72521f445b5cde71cc6ec8405b67de",
+          "Animated/vegC4.png": "211cb6a174b9cafaa244651d43a0f155c548aca643893e0df8c868ea036a0bb3",
+          "fence.png": "e85730b60d5519e244a731059429b0156a98f5c90d495ae06faada34595bbb3e",
+          "propsA.png": "271d73de1d51ed150de17d0ce7665c5ea25afad03452cbef37b6b1ea3be3922a",
+          "propsB.png": "91d67fa04b67ffda0085a01809360d83e75624aeebbbef2f225bc34838e6d176"
+        },
+        "layered-source": {
+          "PSD/Animated/flag.psd": "4c44f2fa7a24fd7599fe4e9537b6746bc0505b7d0e9b1b8e363c5d52d60309b5",
+          "PSD/Animated/lantern01.psd": "feb43301539049faf66ab5233cc32d6a93eb85ee3d13ca84fe88aed7635fd8e7",
+          "PSD/Animated/lantern02.psd": "bc30d50077817fc609f950576c9669d60899469d3587a164ce952ea04eba42b7",
+          "PSD/Animated/lantern03.psd": "791d9d4432409a9688717f15db89663c8f3001c8fd2428f331fb6db2f6e92950",
+          "PSD/Animated/vegA1.psd": "f1b26f436694008f305165f67f68ede2fad0aba8674596454a2085f53f4109cf",
+          "PSD/Animated/vegA2.psd": "25c44508d1c6760c302571e08248cc221e2e7df2e4a90680882d961159f6038c",
+          "PSD/Animated/vegA3.psd": "46ea7cad9be797273f97870a2c9fac908ee7fceb4e4c5fd6748254f938ff9873",
+          "PSD/Animated/vegA4.psd": "31d5f56e6606115a4e5cfc3357bee70ebcb3ae139b6002924030fa9a26e007cd",
+          "PSD/Animated/vegB1.psd": "32e36643ec58e638b3a287e46f86efd979b035c495009ed1ed56f7e6a35e6a2f",
+          "PSD/Animated/vegB2.psd": "e32d9a67513723e14852e9420a6f4c1dd3aba5aca98bc0241e39fcd395b22adc",
+          "PSD/Animated/vegB3.psd": "f7fc8762db60c2a9736ff9f3270ccd386186fec2b79e891a5aa13b9f028bb1f6",
+          "PSD/Animated/vegC1.psd": "afe541a996df14f19124c3e0f50c17bc85bd3ad54bb88f521916aa2192a414f1",
+          "PSD/Animated/vegC2.psd": "5142b0ff6c2be56a0d915e61fb2548f05a521c329831fe416267f92a23b1fc46",
+          "PSD/Animated/vegC3.psd": "a25867729cb496eeaa9de0b510a54ffdffb8778f419f1b0de291d199f45f55eb",
+          "PSD/Animated/vegC4.psd": "7940b40591b1b9c6b45931a3c28271c32229381dd54754ba31839eb6628e1a22",
+          "PSD/fence.psd": "5686ef2b7aef76468713abb26af29c34d9e14cb70509b689fa438774920a5f02",
+          "PSD/propsA.psd": "38783d34557daa16771f26d86f0ad5072012fd2ff78297aa729458e10d8bcc29",
+          "PSD/propsB.psd": "b2314c71926a722150fe2603035d798f0bbb1dbb76d181fb4e07d83de4f6231f"
+        }
+      }
+    },
+    "RPGW_DeepCave_v1.0": {
+      "sheets": {
+        "_PNG/Anim/light1A.png": ["606b86e9c795272ca89326d5e8df74367b33f91a77bf22f1c8ca5d43208041f1", 32, 64],
+        "_PNG/Anim/light1B.png": ["55c21481c1181ca09dbd2c4253218d42ab5fddeff7353956f07a2a9c9c9027d2", 32, 64],
+        "_PNG/Anim/light1C.png": ["f3081d2282540ab5035b46e94606a30bc6c6c14d2d5f9b46a812550d4e128bbe", 32, 64],
+        "_PNG/Decorative.png": ["73030eedbd228de6dd4e74371dc94f2e83fc98bd8eff81c84235d04052f9cd37", 32, 32],
+        "_PNG/MainLev.png": ["fb36ec7d8f8ba45d8560b7d6797d9f4856aa8d1e09f9d06ff57e17bd43f40ae4", 32, 32]
+      },
+      "excluded": {
+        "reference-composition": {
+          "Help_SCR1.psd": "1295d41738fc61f8c107c9032b299a7ba588000cbea3c5b2b9ebbd5070ce5092",
+          "Help_SCR2.psd": "bd98605dd162292f791fed5e81eae96e544a59d7ffbbaf12f85e7d44c1579119"
+        },
+        "layered-source": {
+          "_PSD/Anim/light1A.psd": "54d849e770e7320ea298f1e977e9ac7e05d3d08f1e28b9f23a36ef996d79b886",
+          "_PSD/Anim/light1B.psd": "4dd4cc9d0296e582d2c2343138b7eed20d9edce29c077ad810218c3845ba5272",
+          "_PSD/Anim/light1C.psd": "a1264a4bc1fbd2397ed81bc67861e4fa8f95c7699c860311c93433df9fbb042a",
+          "_PSD/Decorative.psd": "ebda3825d618f9f0a2cb00b3f1cbce7864e9ab0a8850e27797e119a412e426d4",
+          "_PSD/MainLev.psd": "0b82cea18908e0b33331d8d74e6a11fb07bf070c77e8e127739039d048463b41"
+        },
+        "license": {
+          "_license.txt": "9cb13f5277b58cfe2f7d496a5255ea55ec547a437c94fdd18ada2698e11e373a"
+        }
+      },
+      "license": [
+        "_license.txt",
+        "9cb13f5277b58cfe2f7d496a5255ea55ec547a437c94fdd18ada2698e11e373a"
+      ]
+    },
+    "RPGW_Desert_v2.01": {
+      "sheets": {
+        "MainLev2.0.png": ["fdd41e0838be991811e0c5533f0599a1c030e1056535bbcdef12586a2143d3a4", 32, 32],
+        "animated/tree1a.png": ["25aa8bd43f00589dd0ee9c20443a064c4c4128c80e82d010f1ae6c04fa40aa65", 64, 96],
+        "animated/tree1b.png": ["327c4e39cad287ecfc8afb24981f7b07ccaffb7bfd54aab478d256187d843d74", 64, 96],
+        "animated/tree2a.png": ["5be22f0c726b57ae105725ca7f7d3e1270a675fbf985bcc80700eb1a10da3925", 64, 96],
+        "animated/tree2b.png": ["5077b7b61909046f393045601827f41a994af46aee29b2ce18221f81fd546b67", 64, 96],
+        "decorative1.png": ["39c682d0b615bc4cf61d43921f62220004c67e57e212d8bd3626419e7a35f539", 32, 32],
+        "decorative2.png": ["e1a8dbe6c7c1d2e18691e946be8e78a47b875f72d85f49e851c1ed051ddc7e3b", 32, 32]
+      },
+      "excluded": {
+        "layered-source": {
+          "_PSD/MainLev2.0.psd": "fbc5b372001ec943a51b5e8f4fdae0e061b8c570af7ba6dbf524405e2600299b",
+          "_PSD/animated/tree1a.psd": "803a39e79cc9897ad05f12d5c4edd90dc219a6b4fd2f97ed0d2906a98a71744c",
+          "_PSD/animated/tree1b.psd": "cd2c0983c6fb626277dd0a8c87b3e11e1960a4c2964eac74f90743a07430b7e0",
+          "_PSD/animated/tree2a.psd": "7441ac9a2a89b8bd640239f2550f1b2507a217738c419e5491c024b2c6de8d2b",
+          "_PSD/animated/tree2b.psd": "65ca131cf0b1c26fc0bcf1dee306009c90bfaaf5f3837c6d464d84a7ce0ec934",
+          "_PSD/decorative1.psd": "e74dfc6594a0d92885891bb2f17f365f2b4199f1374381b8b47a58097582833d",
+          "_PSD/decorative2.psd": "bc5a86e2a39c5e1eb6d6ade8c98f15db02ad07d7b7a736cbe19d15f1f4023017"
+        },
+        "license": {
+          "_license.txt": "a2a32655b6f1d54cb5a7b2c1c3a718064b09b98367421b29e04c58caf9e2a9a1"
+        }
+      },
+      "license": [
+        "_license.txt",
+        "a2a32655b6f1d54cb5a7b2c1c3a718064b09b98367421b29e04c58caf9e2a9a1"
+      ]
+    },
+    "RPGW_FC_G_v1.0": {
+      "sheets": {
+        "CampFireA.png": ["fb3c310488dbbf33834557dee233c6fff8d76a45a2b490bf30c68bff4abdb957", 32, 32],
+        "CampFireB.png": ["117213903452440025e1ba9d7426509f0a99acd95851fc31266d96519f4cbfdd", 32, 32],
+        "Camp_Graves.png": ["b79daef9f22430be3110cd5d5b7b6920b6c38f89df7070df810615a84cbb027e", 32, 32]
+      },
+      "excluded": {
+        "layered-source": {
+          "PSD/CampFireA.psd": "26123b3c4e8278e375f86d860235709cd0b3e3bda4c3506a63a3386731bd8b1a",
+          "PSD/CampFireB.psd": "1591b312e1c8f2443062b03f124a9295a1594c37be0b60d387fd6aad421804d8",
+          "PSD/Camp_Graves.psd": "7e266d2a6e37ddde7127e0da630c60aaa0ff0468a98360a7fe0714eac6e3760b"
+        },
+        "unity-project-cache-and-same-pngs": {
+          "UNITY_RPGW_FC_Graves.zip": "cf9774acc3f242ae296af6b4ac4bd9ab99f31af56a3403f8bfefce51cd9675a8"
+        },
+        "license": {
+          "public-license.txt": "c32e9dc1db370aca5eb9794fd4d39e8e1c2b0da2f5aa49a321cd90fdc71d8de9"
+        }
+      },
+      "license": [
+        "public-license.txt",
+        "c32e9dc1db370aca5eb9794fd4d39e8e1c2b0da2f5aa49a321cd90fdc71d8de9"
+      ]
+    },
+    "RPGW_GrassLand_v2.01": {
+      "sheets": {
+        "MainLev2.0.png": ["ca99074b0c8c611cbc3497d99ff93f3f0bbf614065baa78180234c6087049eb6", 32, 32],
+        "MainLev_autotiling.png": ["69ce219e8510ca31d8bf8a6908b79a7fe714446c6cdc54a530654a159fd77d99", 32, 32],
+        "anim/tree1A_ss.png": ["da12b247cd7f0dc748fd6841d588120fde869a231a56874bbd7f538aeec21e79", 160, 160],
+        "anim/tree1B_ss.png": ["d91c7310857663401b981524d3813dd551b45caaff057424ec85072b0e799386", 160, 160],
+        "anim/tree1C_ss.png": ["cceda9862bd751d1398aa16fbff2c6b2b645fca829a911533a43bff02789622f", 160, 160],
+        "anim/tree1D_ss.png": ["18631c931adfdb30e469f54f4e323934a842ced53d8f01ba691b8c5a68c65cab", 160, 160],
+        "anim/tree2A_ss.png": ["e74385bc91133975f47a65fd653a014873959ef51d2645ae5d565bea965b0dd0", 128, 160],
+        "anim/tree2B_ss.png": ["a01e6eebcb7e4c3cb21127368195c8bccc5312bca039c9398aed30bcb41489a1", 128, 160],
+        "anim/tree2C_ss.png": ["7059dacfa25008e1e3968444229f7b66ae46b7bd3b60f1f18ccca0e7497ade35", 128, 160],
+        "anim/tree2D_ss.png": ["de0f86c8507b0c2ed5902683eab5b3814fe50ca9297fd292a2f66f956ce4c573", 128, 160],
+        "anim/tree3A_ss.png": ["e80c823693174d5a4add641abe28aa342c72bfcad3f815e556a033525877bd37", 128, 160],
+        "anim/tree3B_ss.png": ["d527615692e5d8e8f5f8988746f0aa7db0ed9580d6df8945a6a34b1ff72776e8", 128, 160],
+        "anim/tree3C_ss.png": ["9bec6d6e8280f22a203f4d3a9ecc788834d3d6267d5cfffcf13ef6bc0752e09f", 128, 160],
+        "anim/tree3D_ss.png": ["08256027ca190cb949918a0d73803252683c5f5784fe8a093fa9d24f18d5d233", 128, 160],
+        "anim/water/Water_tafle_1A.png": ["2539fabef6f0488ac2433acfb140a1ab570d382cac204d4f3c428a05bc506e94", 32, 32],
+        "anim/water/Water_tafle_1B.png": ["9faea952ab3c0cc3acb2c8dd26412a235623e80b1d5df399c8efaa64c3b14182", 32, 32],
+        "anim/water/Water_tafle_2A.png": ["70f4114a4117b0e5c4f7f0d2a0e9d54f7e0bcfa630e55c4ba2694ff801db6911", 32, 32],
+        "anim/water/Water_tafle_2B.png": ["19a5cc160866bc14f05d6d425fa9fb0d9d96b11fd1c43a03578e21d93fa46dda", 32, 32],
+        "anim/water/Water_tafle_3A.png": ["320ca83c827c5f99997c4b7a74f5f9e8ef94e397af98b1c6aed30d6afa3d9e12", 32, 32],
+        "anim/water/Water_tafle_3B.png": ["845a05326da773535daf5c871d7ddeb40b7ae18d2348e9bbbea040553c558140", 32, 32],
+        "anim/water/Water_tafle_4A.png": ["8ef891ef43bdd80f1d615f06a1fb1e2e0d111370375d9061904fcbbc730410d9", 32, 32],
+        "anim/water/Water_tafle_4B.png": ["21e6f820ae2b58c20b1812f7033aef6c9c55ae115b006122c83c5179940f4b6d", 32, 32],
+        "anim/water/water_layerA_ef.png": ["27f635f72f8bde9280dbededb523fa3a6bdd6fe5e40b0b5d12271e38dbb4b3f0", 160, 96],
+        "anim/water/water_layerB_ef.png": ["f869e79789e12cb93ab2665f3f30291b9027941a39f30394559ca4f4ddd6b884", 160, 96],
+        "decorative.png": ["97e06bf716f027d38d8d4afea2c5da7bd8cfd1bb14baf8d89be22554bf8eac41", 32, 32],
+        "decorative_nograss.png": ["c1e4fb2aab02b242993b9a7bc2f9dc79dd4ed7579218a3462a6a5c002744353f", 32, 32]
+      },
+      "excluded": {
+        "layered-source": {
+          "_PSD/Anim/tree1A_ss.psd": "5aac4b5fe11d78a9869e43023dd8ae97345a65b32a78c614aba1be2b45c26c63",
+          "_PSD/Anim/tree1B_ss.psd": "9a9be5a2143ffcabc0a04cf76e0c67dd59a585712d4202aeef8db1e1ada7a611",
+          "_PSD/Anim/tree1C_ss.psd": "3f467d77ef72d7450c4617df8d425d53eda958b2cd12387f805721d89c38be1e",
+          "_PSD/Anim/tree1D_ss.psd": "2a03151bc3f113ee1237849ae4fe15b23f85a777fc6244982450b12dcc081444",
+          "_PSD/Anim/tree2A_ss.psd": "ed909e03625f8c08d8acd2604beaefdb4e03f1461c6e9323412e2f9670ccb916",
+          "_PSD/Anim/tree2B_ss.psd": "80ba684ca79e4a8662f13bb940a9f3eec4c3cff655279554d00192620b6222c1",
+          "_PSD/Anim/tree2C_ss.psd": "4dfc5b1183d3f678cb2e41ca5c09b59c749de8d45849f6b5a584cee8d70ec0d7",
+          "_PSD/Anim/tree2D_ss.psd": "7b882ded9aa2ad17df96f5e128aa7c7f9e64266c597052d0c603eac66f472a7e",
+          "_PSD/Anim/tree3A_ss.psd": "4b911bd3f925d364ddd276d4d2cf65a8c816378684c5847ad5f0218993dcb9aa",
+          "_PSD/Anim/tree3B_ss.psd": "aeb5a05b650a423b5af18e4d5601e2a6dc874bb5f21cea1dba904361d27b4f23",
+          "_PSD/Anim/tree3C_ss.psd": "ddd7c101795663f8acf8ce392c8fb8ce7e91ddcd6a5bebef69a5d3beb911cc81",
+          "_PSD/Anim/tree3D_ss.psd": "f1f4e5b553464de0bf1376fb8e2d3e168a8fac08ad98e084454426fa3f8038be",
+          "_PSD/Anim/water/Water_tafle_1A.psd": "ae639408b396997ee7f05920d56374a71dfda45abb57be2eb74a4e3c6571a39b",
+          "_PSD/Anim/water/Water_tafle_1B.psd": "31d59eefff876d29d8100ea13aa507c071d1f9875a951f42baa347b2d4cbcd54",
+          "_PSD/Anim/water/Water_tafle_2A.psd": "bde65f71198e09fd28df035e876a338f94e72e315405158ecb7c11045f1b4639",
+          "_PSD/Anim/water/Water_tafle_2B.psd": "6f694a6e32898aa2e6dd66274fdab58f2d67ca2411072707eaf699780950e664",
+          "_PSD/Anim/water/Water_tafle_3A.psd": "41177bf3eed3d6d9c5721cd48e8aed6186e88f58812db7c728ecc75dc2068694",
+          "_PSD/Anim/water/Water_tafle_3B.psd": "8d94f89992a183c4e9a2e8c1482232ac9480c4215453d97a2aa3620655135239",
+          "_PSD/Anim/water/Water_tafle_4A.psd": "52876773c2a12babf07b253f61ce27a36af9913b6559a55504ec9dbce1062baa",
+          "_PSD/Anim/water/Water_tafle_4B.psd": "763ffd71d01dcfd19ea6597507bd6ae7be12dc2a9d70f47a44295225149bb429",
+          "_PSD/Anim/water/water_layerA_ef.psd": "fe09525135638ece430873c295386e7a7a2e4fa3bad2e87033fe71f4f0202472",
+          "_PSD/Anim/water/water_layerB_ef.psd": "7dca8c73675fb5128b48afba1ad9a233615fd2448205c561805866d6414f1ee0",
+          "_PSD/MainLev2.0.psd": "87b73382a35f36952f2c3b02a140ccaac7f5cb641227ba1b0dd3dcbd45285297",
+          "_PSD/MainLev_autotiling.psd": "af86ae560ae44dd2c8b9fe9321c6fce130a64f2eb2fa0ff2c241190a671e779c",
+          "_PSD/decorative.psd": "04503a0e0240032ec0c18784de1f32e38bb42807658a5f78c983ae9cd544afa4",
+          "_PSD/decorative_nograss.psd": "c7ebf05e3b400d85d9735969a08067aadb5da5d2d510fdec7784e3d804367415"
+        },
+        "license": {
+          "_license.txt": "a2a32655b6f1d54cb5a7b2c1c3a718064b09b98367421b29e04c58caf9e2a9a1"
+        }
+      },
+      "license": [
+        "_license.txt",
+        "a2a32655b6f1d54cb5a7b2c1c3a718064b09b98367421b29e04c58caf9e2a9a1"
+      ]
+    },
+    "RPGW_Harbor_v1.0": {
+      "sheets": {
+        "Anim/Lantern1.png": ["8c9c8e138cac3fafd1f723a6e97549acc7d8ea10856ca090999f15819a516384", 64, 160],
+        "Anim/Lantern2.png": ["352ec72190513893fc44f97c8991075ca6a3f909f4d539b6d0878e7e7b1da725", 64, 128],
+        "Anim/water.png": ["b85b001cb8c689a8d961811cae1ede4647d7830c43ba62cc3766549974ab1533", 128, 128],
+        "Harbor.png": ["d91269ec1acd19dbbf4103b5cf8ee1bdfc9918228788327cd5908e9f15ee958e", 32, 32],
+        "Ships.png": ["fbc5abd0065901beb5542562d6da58daf807fb9107f596bfb77cfc53b9648bde", 32, 32]
+      },
+      "excluded": {
+        "reference-composition": {
+          "Help_SCR.psd": "1adc4b19b501d76b731509d8ed7ae855f3c7822cc6ca95072a039af4c3f87d39"
+        },
+        "layered-source": {
+          "_PSD/Anim/Lantern1.psd": "582f70b33b9762b57e6b4389e0e2840c5e603157702cddb377a73a49d986fa69",
+          "_PSD/Anim/Lantern2.psd": "7e7cf02e661803baa83ff1f8cae15fc0dfaf2b72599f228345a1a54b35b467ce",
+          "_PSD/Anim/water.psd": "7c36533d3e7b2ddbe8c775f38d489fad04767ffc383efe3f44c0f6cd5ab903d6",
+          "_PSD/Harbor.psd": "e2e44513ee8f6c09a558fce73da37c1e7947568cc19f7e9b58ff65f9d9ab8340",
+          "_PSD/Ships.psd": "51679f2dd1cce29b313ad35962c7eee312695b18566379f2b1aeb1348330344e"
+        },
+        "pack-notes": {
+          "_PSD/Anim/info.txt": "3088ad0e365bd7d8f7b55dac5ba0942859170d6a50448d2df8c0b9281f7474f6"
+        },
+        "license": {
+          "license.txt": "a2a32655b6f1d54cb5a7b2c1c3a718064b09b98367421b29e04c58caf9e2a9a1"
+        }
+      },
+      "license": [
+        "license.txt",
+        "a2a32655b6f1d54cb5a7b2c1c3a718064b09b98367421b29e04c58caf9e2a9a1"
+      ]
+    },
+    "RPGW_Marshland_v2.0(1)": {
+      "sheets": {
+        "Animated/Tree01A.png": ["deb62a31f27105d758a78d090fce3f2323746155dde277cfb1891264d2a5ea48", 256, 256],
+        "Animated/Tree01B.png": ["c1a26444100d9e12db695b61cc074812877e6844cde84519806982dc2ec0ba20", 256, 256],
+        "Animated/Tree01C.png": ["98179a0569da21b22d5f47af2ddd74718802289e92b7de033dd8036a8f4caa66", 256, 256],
+        "Animated/Tree02A.png": ["2b2ba891719c6860b5aec0fbedf86a3565c99ec45ff582e12bb1a594052ce349", 256, 256],
+        "Animated/Tree02B.png": ["cbcdba0facaf6bc06d8db5d83b11cf5f411b021847d8013b25b2c73eeeb7dd3c", 256, 256],
+        "Animated/Tree02C.png": ["6d98609e2ec31f7776de8c880b6936307de21069f6b00ec7fa7ff6561bbfbc1c", 256, 256],
+        "Animated/TreeMarsh01.png": ["e6b65c62d65650180b2e12584b08aa5805e031a99ef35c42941d20fb34b6c5f0", 128, 128],
+        "Animated/TreeMarsh02.png": ["44fdad789ded992ed9214733f9ff8b8a6bcb726da156fc4a0a1162702c69a0a1", 128, 128],
+        "Animated/TreeMarsh03.png": ["35565c6ffed980c3774a4249f2158c4aeb4ba6b88443bbef9074f379ba93e58a", 128, 128],
+        "Animated/TreeMarsh04.png": ["2b155d09ea22bc51367ba80fbda43eb57eb18eca00cace80b8f33adc98b8aaae", 128, 128],
+        "Animated/bubble1.png": ["f6ba8d9378b842f68e91ac8f3e0bdc29125bc20eb8acf8d6aa96c2fa1826f364", 32, 32],
+        "Animated/bubble2.png": ["b39b366a2aef93f2d93b9e9c8ca9216838bf0ae19a410d6a1091e62b47db888f", 32, 32],
+        "Animated/bubble3.png": ["7ea1277168136d0d0c52b7dd92ba39d2a8ef23742fa4e50ff5ac6af700ea19e3", 32, 32],
+        "Animated/bubble4.png": ["59a15edccf8beba52ea0e861d7bb8e99240c9ed23758eed05cec31cc2bb24cf7", 32, 32],
+        "Animated/bubble5.png": ["d5333397faa463568d204f8024ae4d2722d903591f096dd5c03e8d9cc4ee83aa", 32, 32],
+        "Animated/bubble6.png": ["e48469686662f6c2b962ac148d4852acbfff9a6faaf89b888d6ba4e553a63b0b", 32, 32],
+        "Animated/bubble_1,2.png": ["1d13455aa9bcfed3a92bc90df617b0aa1b8a268d3da76eebb82e4811ba78dbfd", 32, 32],
+        "Decorative.png": ["0b6b107e2bb99a6976f0a7ea30789f2811f471b92d6b07bcc8a7cc09717db412", 32, 32],
+        "MainLev2.0.png": ["fa446ce79559226cc150e4eccc94037c9994cb6b2ee2bd9e0fc76dc8491a3ebd", 32, 32],
+        "MainLev_autotiling.png": ["ff738b3fa34272e3bf71637cf301022b57cc07dfd053305b0fa6e0c263587f66", 32, 32]
+      },
+      "excluded": {
+        "layered-source": {
+          "_PSD/Animated/Tree01A.psd": "b693a413d6233a17d7cc805b121d1d39d02ac0dd819e4d6d7b28fd5e33192e06",
+          "_PSD/Animated/Tree01B.psd": "ca9682c4591d0295b6c2d812e7f10a23be9bcdee30769609a745ef7078f8de16",
+          "_PSD/Animated/Tree01C.psd": "5c9dc097e413ed2373ed3b559bb7160bae6eae0a898014d62996ba809e520976",
+          "_PSD/Animated/Tree02A.psd": "8d40ff54df6d5de8fdfd5248e69f31a0a3e6b47495f959f191cb8eaf3a55e29e",
+          "_PSD/Animated/Tree02B.psd": "d0e529d433bd95f055ac6253ee5724c87bb15a4cc0154a5cf097916dfcec480f",
+          "_PSD/Animated/Tree02C.psd": "5103b2a22f6242b736930308d927a9dd876ed966c49a86bab552abf17e55e1bc",
+          "_PSD/Animated/TreeMarsh01.psd": "d50e428cfd244ef54adfd99174ca22aa14fc480a79185ae7dc426508b0aa1f7a",
+          "_PSD/Animated/TreeMarsh02.psd": "927f02a8825b88121ca82182ecf1e2769cf1df191f3c8c231c91444f4593dcd6",
+          "_PSD/Animated/TreeMarsh03.psd": "325e1bc54681160fa32e173318adbdbb835456d2541ab4501c325288074fff1e",
+          "_PSD/Animated/TreeMarsh04.psd": "fcbad32d54d9c5be43b06d8b23b2c67afd338209ab80e63deb8a5263c36f41be",
+          "_PSD/Animated/bubble1.psd": "98c95d23169c99ebddeb8000b5a16b580abd08505f91364fbc6d6d8386528d57",
+          "_PSD/Animated/bubble2.psd": "72f5792e1dd75417c8a95102b88016eb6e8347440031bad500082cd9aad8e2f8",
+          "_PSD/Animated/bubble3.psd": "77848c6f5ecbe1566e08b26a2e7041a67e2b2826cfb4c8ae0912ed3660b9560c",
+          "_PSD/Animated/bubble4.psd": "bc8d3d8669fc1c6e35a159df7c61b25788c01afd020d9990140c99d828e24b5e",
+          "_PSD/Animated/bubble5.psd": "e47b536a8100dee8e2412da73e3c9f265f4cfcdd2f75b1e7a7074a6ec5de3fad",
+          "_PSD/Animated/bubble6.psd": "2fe43838d78dddee9d76febb99969e911b8f459ffb2cb1be9e45b50e3f3ce4de",
+          "_PSD/Decorative.psd": "a786e164a100d7f00b38ae6c0a8ecfbb19d86369a7e7a5ef7be43a4610871a47",
+          "_PSD/MainLev2.0.psd": "aedb60e394982365c549970d75236fc0d37371a73abfef6088eb692242c01869",
+          "_PSD/MainLev_autotil.psd": "3d9893fd5ada4e1a1848c72d1f5e001bb6227036b802c9f5b85423de617c80d8",
+          "_PSD/MainLev_autotiling.psd": "e0fabbd445af4c6e60748d107521ad1d26e64e0e50296d7fa942c32ccb59e718"
+        },
+        "license": {
+          "_license.txt": "a2a32655b6f1d54cb5a7b2c1c3a718064b09b98367421b29e04c58caf9e2a9a1"
+        }
+      },
+      "license": [
+        "_license.txt",
+        "a2a32655b6f1d54cb5a7b2c1c3a718064b09b98367421b29e04c58caf9e2a9a1"
+      ]
+    },
+    "RPGW_Mountains_v1.2": {
+      "sheets": {
+        "_PNG/Decorative_props.png": ["7f82e79e210266f154cc1799b9e0ccb82f730636cfc8b6b3bbb60c144167e992", 32, 32],
+        "_PNG/Mainlev_build.png": ["13fd685f96e3013c89b4ae243e9dd16053bea87f5ef08838eed6e9b392ae7e70", 32, 32],
+        "_PNG/anim/tree1A_.png": ["1090d75059139a82f0e81552d385d0c9580898892513592d686b5a7cbfc324a9", 128, 128],
+        "_PNG/anim/tree1B_.png": ["92e2a5049a592806367c14bc1fb81b0d798321c6a386e788e455b5055996dd55", 128, 160],
+        "_PNG/anim/tree1C_.png": ["ec48ed0b41ed8440e9d2af68335bd23da883d1ec4628e0e8a52d7dd72a0888f9", 128, 128],
+        "_PNG/anim/tree2A_.png": ["2d490921aa7969a6182473073e1a95562c6bfd3e3b2499ec21064859a98dc9c3", 128, 128],
+        "_PNG/anim/tree2B_.png": ["2069d215f979afc81ae3d622f96a4699f765b331c18c8089719c73b60bc592d8", 128, 160],
+        "_PNG/anim/tree2C_.png": ["816a49639c4202a8e5dd57fd081cd679bf8fd426e090170e56fbc000867a3eed", 128, 128]
+      },
+      "excluded": {
+        "reference-composition": {
+          "Help_SCR1.psd": "8f6c9a0cd2a24fe3e6417910bd023d229db763d48ed7ff06097afb9e76e0a882",
+          "Help_SCR2.psd": "7a9d4aeffad00f71da9f458aa4487c16dc9bdb40ef4e49b0097a230e2d6a71a1"
+        },
+        "layered-source": {
+          "_PSD/Decorative_props.psd": "1831d93f26a25a3ade91be19a35b262cb2db2170461bfbb432698978d8002b74",
+          "_PSD/Mainlev_build.psd": "e0c0dd14fdd8070df738864a4c64fff842de88cc1454d2194a3e9e14e735a96d",
+          "_PSD/_anim/tree1A_.psd": "2d67895d84a27cd2771a6a786b6effbaf836a0abda6c9b43abc2454daa1c189f",
+          "_PSD/_anim/tree1B_.psd": "7899afd71d36cf55cdd5648a21691b6d4c55945da934468ceeb4838acca5ca86",
+          "_PSD/_anim/tree1C_.psd": "a6d7167375d75054789f3b2258fecf1d7e185aba7edc629aee15beb6384faee1",
+          "_PSD/_anim/tree2A_.psd": "c841f196430bb8da58dc607aa42f0bcc3bf54c1e3a4e76392d876889641aa22b",
+          "_PSD/_anim/tree2B_.psd": "80790136ad2aba115dba20a9bd173204b748569a80333368a53fd25e65ce90cd",
+          "_PSD/_anim/tree2C_.psd": "3562daa2bf7c3ce2045f223e119815072d12870333d7e67ebfa11b50bd289be9"
+        },
+        "license": {
+          "license.txt": "a2a32655b6f1d54cb5a7b2c1c3a718064b09b98367421b29e04c58caf9e2a9a1"
+        }
+      },
+      "license": [
+        "license.txt",
+        "a2a32655b6f1d54cb5a7b2c1c3a718064b09b98367421b29e04c58caf9e2a9a1"
+      ]
+    },
+    "RPGW_SnowyLands_v2.0": {
+      "sheets": {
+        "MainLev2.0.png": ["b74b6a11758acbf554ba3454ab51b762bc9d2ff3b2dd11275efa44e32e7e3044", 32, 32],
+        "MainLev_autotiling.png": ["d6c30f7e451bc8c17fe2f9e6602f8e403b6ba16b042fa12028370d619d406171", 32, 32],
+        "anim/tree1.png": ["82b62cd527f28f4725fe79cfbeaec4f97c11fceede3e3fa582874da74529eca3", 96, 128],
+        "anim/tree2.png": ["e1769faaaec099872c6e588747b605f9f11e81013762ea5a6cc9a3080b39af7d", 64, 96],
+        "anim/tree3.png": ["dab3e6c74e18127fc53359a0701a6cea5cd2b47d69f9e7fe9acb11236f2b28e4", 64, 96],
+        "anim/tree4.png": ["b322fb1b232696999feff86d8c47db0f2660ad7b0e23ebdfdc886508e3943c21", 64, 128],
+        "anim/tree5.png": ["f1bd0d0de2639c944b55525617cbaf8b5f266f41cf09e7aaefb78f354aa6a6ce", 96, 128],
+        "anim/tree6.png": ["29a96d914157a04363db859ec829d3c5f8b2a26a0dc6205ed421a95281efec1a", 96, 128],
+        "decorative.png": ["8109f8307ecd79f3ac1ec55b4e7d41c48680aa114e5cfba98a32cd61023fded2", 32, 32]
+      },
+      "excluded": {
+        "pack-notes": {
+          "_PSD/Anim/info.txt": "ff9e68026eef7e37033c1aec065886b9de546cee7bf07608e595ac4e51ff4f88"
+        },
+        "layered-source": {
+          "_PSD/Anim/tree1.psd": "34834e0922680b5b2be666a0cfe536781eaeaca0011f397e31154d881f75d6a4",
+          "_PSD/Anim/tree2.psd": "23b80789280f295ee7c5162274c7ed62cc41035582ca7d355bd11e80e983a573",
+          "_PSD/Anim/tree3.psd": "9018d7a23b703883e9a927765b35ed4980cf95776cd4db4ea68537824be151eb",
+          "_PSD/Anim/tree4.psd": "813c4595263e5b29544da1521e1157d12c2e1827cbcb51218c15128cc9e5acea",
+          "_PSD/Anim/tree5.psd": "f727f7846a7dcd228f6053ee537f4c3b0155064594d114ec96aaed000e9cf543",
+          "_PSD/Anim/tree6.psd": "1f0489c6aae27669985c22c817af960c4a69c53521e44c4d574f178bcb2b4f7f",
+          "_PSD/MainLev2.0.psd": "5b5a2c11c610b8a18c0882e0e3ebb3eff923f2dfe9e7b830dee0aaf9cd359fc8",
+          "_PSD/MainLev_autotiling.psd": "4b6f8b8e9031a75704e37e2ab639510b549c790a37acb32e0c54ff147b927b04",
+          "_PSD/decorative.psd": "45bad1e17ee0ac101b7a7685cdae125784214dc97c0eb1c2b9df949ee4564bf4"
+        },
+        "license": {
+          "_license.txt": "a2a32655b6f1d54cb5a7b2c1c3a718064b09b98367421b29e04c58caf9e2a9a1"
+        }
+      },
+      "license": [
+        "_license.txt",
+        "a2a32655b6f1d54cb5a7b2c1c3a718064b09b98367421b29e04c58caf9e2a9a1"
+      ]
+    },
+    "RPGW_StrangeLand_v1.0": {
+      "sheets": {
+        "_PNG/Anim/Marsh_effect1A.png": ["cdd23cc2f6407f25378d7b7b2f15ff26d873aac95268633b9df64f16b6e9aa7d", 32, 32],
+        "_PNG/Anim/Marsh_effect1B.png": ["298b6ad4803554d278e0af4023d65930466caeadda68aa030489ba208ad3edac", 32, 32],
+        "_PNG/Anim/Marsh_effect2A.png": ["d93c311cc5f112ed92b0902c0569c08bcc9d6ac8d20ffb2b735f051e794ddab9", 32, 32],
+        "_PNG/Anim/Marsh_effect2B.png": ["57ff4bb40b4004aef15951761bbb7bdd8a7a9966d875c783cb3271808e9565b8", 32, 32],
+        "_PNG/Anim/Marsh_effect3A.png": ["9336878b66392ab84c432eb0bee7c169e3e3f47f34861391d13e88be8a1e6f69", 32, 32],
+        "_PNG/Anim/Marsh_effect3B.png": ["3a44a0d6536059fbab27f5ccb9487a7fdef9964dd2ea62c527c78683e1644174", 32, 32],
+        "_PNG/Anim/Marsh_effect4A.png": ["b65e162780340b3e76e446f9a14150bfc18cf5e8001e7979684e550d49b69e44", 32, 32],
+        "_PNG/Anim/Marsh_effect4B.png": ["2a42b9604a4ad86cf113cb7cd5a1b87960d4dda9ecb8ab5e522e462c1f55bae3", 32, 32],
+        "_PNG/Anim/Mushroom1A.png": ["67ac6b7896a63fe8eba6d211049f3a5b6e6aefacd00e355988d0ff3990c1d269", 96, 160],
+        "_PNG/Anim/Mushroom1B.png": ["eaa075eddb5316b7200cbf85b1335afacea3728a853b2a8f1e8ecd474fcf48a0", 96, 160],
+        "_PNG/Anim/Mushroom1C.png": ["84f0f8170c8c12993e8d0ff8fee07c128d0b307b20a37fb58f3263c5df1f65ce", 96, 160],
+        "_PNG/Anim/Mushroom2A.png": ["7cb4ee8ce39fd35c0b80017f818d212913ab6487bd31787e3694b984a82fb767", 128, 128],
+        "_PNG/Anim/Mushroom2B.png": ["dfdb1c82750ea80fb020b69d0d10d134e924537bcacaf2fda6070d5043b6d5aa", 128, 128],
+        "_PNG/Anim/Mushroom2C.png": ["a7939db3b17135411db91cded4a8c8cea012f2fadc5630aef60d70e506a242f9", 96, 160],
+        "_PNG/Anim/Mushroom3A.png": ["d1ce30c819e09f161c5238a982ac8ac2eb94345bb082f17d2ea94f88d013f2a2", 128, 160],
+        "_PNG/Anim/Mushroom3B.png": ["730dd8451491c614295f323941940f40d8b04a2d98f43770ad3e449f9771e411", 128, 160],
+        "_PNG/Anim/Mushroom3C.png": ["87b3baec9877390dd491a978227a80716da028761b18da9c1efe7b949e06ed12", 128, 160],
+        "_PNG/Anim/Mushroom4A.png": ["56b93580d7e4d6be8230b4541342df3cfe9730cdd6b3b9c3dd10383935cbccbe", 128, 160],
+        "_PNG/Anim/Mushroom4B.png": ["ac6a0a71ae5580c4f92a81b2d39b2f0e399d822bf4683b65acb8bbda82337727", 128, 160],
+        "_PNG/Anim/Mushroom4C.png": ["d88efd87950857deeb7386df0f6a5ac05771e61890464f532ad7b2b67dc8e841", 128, 160],
+        "_PNG/Anim/Mushroom5A.png": ["aaf8f069b811fd677bc74473f4eb4f6da000d05f98fbf3dd2bea90e3e476c13d", 96, 160],
+        "_PNG/Anim/Mushroom5B.png": ["f5fe7150e55af5cf1a79a5536fb944593e0f25fd402d1b536cd3681b695a83f6", 96, 160],
+        "_PNG/Anim/Mushroom5C.png": ["e6a54283465f38cdfc12c51f2fe3e1f9a66c28291a4a7c2dbec86e256bdd64a8", 96, 160],
+        "_PNG/Anim/Tree1A.png": ["89e03a428a2e728f9dc3bde0082d0d0b94cd5d247fe962c2181a1f566c3f040f", 192, 256],
+        "_PNG/Anim/Tree1B.png": ["f838cf5f7a5de2e0af2f29ff00dca2d06c4e05d8d5134ff9b20f3ad663d5b987", 192, 256],
+        "_PNG/Anim/Tree1C.png": ["5a37bea86bfa28a548d1d5714dad571e831ae8fe51d386ad7315e662ae8d84a8", 192, 256],
+        "_PNG/Anim/Tree2A.png": ["f167f18471402251f23580da22f2a2eba3f24779ba291f666c2cdc4fb4a34312", 160, 256],
+        "_PNG/Anim/Tree2B.png": ["44388f190bf2227e3f497d1edfff7e9d905c87c513deba06fdf6414d32373973", 160, 256],
+        "_PNG/Anim/Tree2C.png": ["19b07abcfb5e67966c21cc40d30abceca5e4c5c7a3a3cb6c4b43ccbcac132971", 160, 256],
+        "_PNG/Anim/Tree3A.png": ["2d90b87d30c15df8ced31101aa867f4162590d5658d054e32c2bd6f71feca58b", 128, 224],
+        "_PNG/Anim/Tree3B.png": ["2790fd83f6437fd40b125200444a7844dba97c12bb3db3c1956e8333f1b350d9", 128, 224],
+        "_PNG/Anim/Tree3C.png": ["5481c19a3cbe524bf7c4f40293455360bca72ce69840381097588d42cf4c8735", 128, 224],
+        "_PNG/Anim/Tree4A.png": ["9a367cf447ec35b89a00ac5d2c4196c5388856ac19ced1b77063e6d38d205280", 160, 224],
+        "_PNG/Anim/Tree4B.png": ["e38d36a71c3214062c6e200523e0a2e231e8a3c813e6c61cbfd2ee380eec0e7a", 160, 224],
+        "_PNG/Anim/Tree4C.png": ["c76fae657031334b1baed010ed50ed1ebdcdf39f3d3bb7c60281056c587a0887", 160, 224],
+        "_PNG/Decorative.png": ["31c806aefab6a20b32b5c41951457ccda689776c0527e5dc5c6d506f9c77a91e", 32, 32],
+        "_PNG/MainLev.png": ["f3a9c7e1b01d2d6c45dde2cda25a68a93b608390f6af20017126e8073ddaec2c", 32, 32]
+      },
+      "excluded": {
+        "reference-composition": {
+          "Help_SCR1.psd": "190520997d488c999eec33656603abd241b7cf2751ca17f018c802b6aa47de3f",
+          "Help_SCR2.psd": "3a085a290805036373a8291aab7bc11c471ed68ac109d662f1247755f2ff435f"
+        },
+        "layered-source": {
+          "_PSD/Anim/Marsh_effect1A.psd": "16a8fb573f3e39616d6ae785afb00666a2e2d5a90c40fae29d5d3bb522eb0632",
+          "_PSD/Anim/Marsh_effect1B.psd": "f5c05c29a9145ceadeccad4b458f60f2d33f2967524bc3cb06d430cf2875548b",
+          "_PSD/Anim/Marsh_effect2A.psd": "543ce6a156d7d609bdea9ef1df10df8b623427304faafad23dd2b852cc2f29de",
+          "_PSD/Anim/Marsh_effect2B.psd": "97bfce89c87f25a766c8d4471d2c5ddaa6921a36375b0181b057a3016437947b",
+          "_PSD/Anim/Marsh_effect3A.psd": "1a815e72f0b5158c6cd58b732cca263f5067fd1bfce36c891d2f453026dcdf48",
+          "_PSD/Anim/Marsh_effect3B.psd": "bbbfffbe9743682d409b951cc0ce715854324e90763af9d2695c4848c74db4d5",
+          "_PSD/Anim/Marsh_effect4A.psd": "33b2f0680da1d838f271b00766782c1abedd6c0a6480a4fa1c5d4e68399b7132",
+          "_PSD/Anim/Marsh_effect4B.psd": "4a9c9c06467494828b514a7d3ecdf9798df2097765ef8fce856ab95b58ddd0c3",
+          "_PSD/Anim/Mushroom1A.psd": "264bb608928dae69a65505aa4af2fcf48df7f8fb1cfefe302a2cb4592909f926",
+          "_PSD/Anim/Mushroom1B.psd": "de31da8efb293b942519fe17df3f0bc1b591266716dd8e9183d2fe670a74c9bc",
+          "_PSD/Anim/Mushroom1C.psd": "7981be5826464158172f7ad6f7307665c81d982070cc645d4a3786429531c455",
+          "_PSD/Anim/Mushroom2A.psd": "e525224d069677291119de53f74f97cdfdb2acab2d58cd0a1e0d47b1541bdeab",
+          "_PSD/Anim/Mushroom2B.psd": "eafde47d28ddab82fa796fd27141c6edbea99af31d8684203eb399038a91b6c9",
+          "_PSD/Anim/Mushroom2C.psd": "ec9a658455925c205e369080c95350581d8fbb85d75b11435b6e4106e22cd8f4",
+          "_PSD/Anim/Mushroom3A.psd": "a46410d33918e1ef03c2577f06766d60061d131e353c3dfb900006236e2220ba",
+          "_PSD/Anim/Mushroom3B.psd": "774229c9e2722b869bde969a3acaa4140ae0b51e840fb92d7254d70265f872e3",
+          "_PSD/Anim/Mushroom3C.psd": "684cb244a97851de8cffbb2842b9fc3fcd9ef279df7715fea5406b5478b7a884",
+          "_PSD/Anim/Mushroom4A.psd": "024bb29c1e01373d7667ded1416a23edda8857cd1199120dcd32bc952742479f",
+          "_PSD/Anim/Mushroom4B.psd": "90fc6cc1e66032d8929e71528b021522483f32003e6151ff633e8c1d1d00ee51",
+          "_PSD/Anim/Mushroom4C.psd": "de2830f63061e780bad36f3bc7e25af4ae5ed3cd6cffa2dcf1c854813bba0446",
+          "_PSD/Anim/Mushroom5A.psd": "d881bb5db287912f536114142b15e3d606acd187b6823ad83bf3efa0becfb1f7",
+          "_PSD/Anim/Mushroom5B.psd": "3796de75175aaa3081ac0367bb97a1dfb4b0c4fe39b3f2d67ca7f6c4d10f267a",
+          "_PSD/Anim/Mushroom5C.psd": "5fcbb61a3f16511464dd2a126e16ffc9aef56e33ce2cd19db6062c0c0fc62107",
+          "_PSD/Anim/Tree1A.psd": "27a925e86b8ba5013b03b54640d5bf25c76620f3cad2195ced940a2483704de0",
+          "_PSD/Anim/Tree1B.psd": "e0f9991215652388f2b2fd44b8c4cd6836a386c297a118a59b0e9971409088b0",
+          "_PSD/Anim/Tree1C.psd": "2a45f517cd3dd1f24ecc7d28c1e72a8c5120226b52ab21c65f94f18c28882fdc",
+          "_PSD/Anim/Tree2A.psd": "e8905587e1b524fa9b8e37fb6e97757b8296c742d6233e1c6a36adbfd11a7fe5",
+          "_PSD/Anim/Tree2B.psd": "2f4a2e73203d516e3bc6ba8892250a6cd5bf698c8ca000259cecc244db9daf41",
+          "_PSD/Anim/Tree2C.psd": "eb2efb23ae7dd71e1dc179808b5867950b8c6ca8e59e2b2ab6de56852b69282d",
+          "_PSD/Anim/Tree3A.psd": "20ad1a742abfe2a349a7f768f9b2d77d61662078422e903dac15bf049c00461e",
+          "_PSD/Anim/Tree3B.psd": "48d0149db03a6da9bda04c99605ca2ba0cad379969ab02669b06c619a4b80db6",
+          "_PSD/Anim/Tree3C.psd": "41ecf0057b69155513ccd5f87f830cd5cd1daeaac6e823db1c2430f1e1bedf2c",
+          "_PSD/Anim/Tree4A.psd": "baf044c016c11a59b3acc5590d6fdaf12fc84107d7d271c88d0c41ce365d8466",
+          "_PSD/Anim/Tree4B.psd": "bdd27229709336a4f06f374312468bae136fade697f498b4bb011bd195122f56",
+          "_PSD/Anim/Tree4C.psd": "39ad6090feaafe069097731f543a3f68c755b355667df66c7a3bf0600bf73bc7",
+          "_PSD/Decorative.psd": "0ae214b4b283977bdfefc3967e07211e090340e9c8a07bc18d98ec0862f55756",
+          "_PSD/MainLev.psd": "0f6b66617b5db59b67320fcfa12f274818cbf3a9a5a58cfb0f7c91b73914320e"
+        },
+        "license": {
+          "_license.txt": "a2a32655b6f1d54cb5a7b2c1c3a718064b09b98367421b29e04c58caf9e2a9a1"
+        }
+      },
+      "license": [
+        "_license.txt",
+        "a2a32655b6f1d54cb5a7b2c1c3a718064b09b98367421b29e04c58caf9e2a9a1"
+      ]
+    },
+    "RPGW_Wetland_v1.2": {
+      "sheets": {
+        "_PNG/Dec_props1.png": ["084498bcd72ab4445ca26bb816482537d88a9dcd684434f0c85c97d8ef1b784e", 32, 32],
+        "_PNG/Dec_props2.png": ["d67cb96c8992db23f2682d3f75e584a73fdee866b311d1c298b6329f8cbee725", 32, 32],
+        "_PNG/MainLev.png": ["db8cb318a4a91fd306030a475d69391d8c1527cc6591298fe6f39832081c4522", 32, 32],
+        "_PNG/anim/tree1A.png": ["3af12a960fba29f04c671bdd53faec1a4d7cf7a385d8645ffe73ea95b1778614", 160, 224],
+        "_PNG/anim/tree1B.png": ["4313639cb661e489628821bedf9111d8a0a3315605f97a31190c3c74fd4dddfe", 160, 224],
+        "_PNG/anim/tree2A.png": ["f0432502ea247331e1044201c648953dac3870f1ecd61b87b8d7fb1d8e551ebc", 160, 224],
+        "_PNG/anim/tree2B.png": ["5eba85da8f243f7b33cd0f3625e1a227b64eba9e7e52ee5878263fd69951e5f9", 160, 224],
+        "_PNG/anim/water_effA.png": ["892a9f20d072dfc1912f79eaa27215f70b2a40185f467047dd55698963689506", 32, 32],
+        "_PNG/anim/water_effB.png": ["422f2218e01306c8a7214e5d49d0920be56fa324689d0588a76956893e4191d0", 32, 32]
+      },
+      "excluded": {
+        "reference-composition": {
+          "Help_SCR1.psd": "c8fa82cc21181e1343f8320e0ec01741892788d01814c7a55ae0a2a51bdf6711",
+          "Help_SCR2.psd": "8e475ce8d2b6a49518533fe76c732ed874bd1ca04588636f0f33dea67ef362b5"
+        },
+        "layered-source": {
+          "_PSD/Dec_props1.psd": "0956302cc92d7d1622ffa9c6ebca2327e8bd41436bf466e158874211c3c88310",
+          "_PSD/Dec_props2.psd": "8bfdf427416d6cfb8209ab5f6c5ea3fb26afeac7279b641bde4df587499f13ed",
+          "_PSD/MainLev.psd": "ac69abc93a2e2ae6f21bbe805fa965c2222bc44ab7942d61b57440ff0098a7d9",
+          "_PSD/anim/tree1A.psd": "d5d5611b463dbd3eb7abe153480004c3c09c65dcab62fbe0f3f0f11ab94d50d6",
+          "_PSD/anim/tree1B.psd": "52f5f8d0042ce3a9b463aeeec611bd2e6e7f2ddec014f99ca72d3bbabd888e61",
+          "_PSD/anim/tree2A.psd": "9918dd794f9d8d23ac48526688d7f221e0902b295e70f626c2ab976fa674bc73",
+          "_PSD/anim/tree2B.psd": "ffc8b0ffeed7e592e70d38eb5c9f005a1098cfaf283be1edd86dcf937230e560",
+          "_PSD/anim/water_effA.psd": "c3555c2ff431a9a87ffff892ada91169985683abd699522f35089e126258d218",
+          "_PSD/anim/water_effB.psd": "a4609d23c4938550a6d7a81f4cec044dbd672206fabb3247ade12ca30db315b7"
+        },
+        "pack-notes": {
+          "_PSD/anim/info.txt": "d79da1a71b3572b1b01c65bde56d3c5b3256472c49364ed427cac324f2cfb716"
+        },
+        "license": {
+          "_license.txt": "9cb13f5277b58cfe2f7d496a5255ea55ec547a437c94fdd18ada2698e11e373a"
+        }
+      },
+      "license": [
+        "_license.txt",
+        "9cb13f5277b58cfe2f7d496a5255ea55ec547a437c94fdd18ada2698e11e373a"
+      ]
+    },
+    "RPG_Buildings_CASTLE_v1.0": {
+      "sheets": {
+        "Anim/light1a.png": ["3657b4d7be69324ad45fb85acf3ebe36c854bc131cd39966445a53a81058db42", 32, 32],
+        "Anim/light1b.png": ["cfac962f0226d44739db7d21aa56529ab2386f360b7157cbde3c1d94fa81547a", 32, 32],
+        "Anim/light1c.png": ["0f64242b0ce36337f582695c7fbcee83ee33fc8b3aba5d0033f99e220cb7d336", 32, 32],
+        "Anim/light2a.png": ["8765e7ee14a9b98ada90fc8ff36bbc5fc8b76909ba219c056b1ac00c4b0ee340", 32, 64],
+        "Anim/light2b.png": ["2c87647ce653faf394f531d8487d91027399808e3c646493ea9a0755ccf49d07", 32, 64],
+        "Anim/light2c.png": ["18c5f58b984d5dd017441a8fd5315059fdf8d8405ede4b53b89bcc99c9c0ac34", 32, 64],
+        "Anim/torch.png": ["a359edf925ff37eb47e2de0ac4ce42c283d05208b2d73a03d7ba2e5b23eb6629", 32, 32],
+        "castle_decoratives.png": ["2a6860fff83c8a0f5932b294a7cdae6b60b0c66cafe2d8f9478a1b2cb6e3281d", 32, 32],
+        "castle_interriors.png": ["1a090e48bd8d06212f76168fb82947e6a23bd894fcf0f35658460d498d57227d", 32, 32],
+        "castle_outside.png": ["8e6b151d8960c6ca3a00c0ff368e4fedee77d177a7d3435c9030f9a0cb36e630", 32, 32],
+        "castle_outside_shadows.png": ["0c656afcf5c442978f25d12d5a9d53fb9dde069ab45b1babe2fdd52c6f34e072", 32, 32]
+      },
+      "excluded": {
+        "layered-source": {
+          "!PSD/Anim/light1a.psd": "adc9b68143f7bd52d969b0650a79c988af03b43aa8cd45b5ba6c33d866f72d79",
+          "!PSD/Anim/light1b.psd": "13be96c86e59cfa5b8b25bf99680fb6defd903dc3a795d614863aa673154c1fb",
+          "!PSD/Anim/light1c.psd": "64c60d445cf9a15331880165cee7b64c5fc127624d12d29ee518f3d28ad3761f",
+          "!PSD/Anim/light2a.psd": "11538bbd77c4cd382b2843003ab1f89bcd8b524986e6c329a518c7b6a174eaa4",
+          "!PSD/Anim/light2b.psd": "b5427eb2d0c3f894f8b84726040672c3fafa05c941a507585022f3eb64eda51c",
+          "!PSD/Anim/light2c.psd": "d47a4f7a05e4fa2c122e5f043d2ed2f0826e43712def1da6d9c8b7c7f5d1703d",
+          "!PSD/Anim/torch.psd": "668f77ecd2df4c0956d7fe290620607116dff4d64bfc62860d36b6e5c086345a",
+          "!PSD/castle_decoratives.psd": "8ab1e2e5f57c67d6b4c6e2f5ebb504a6848217f362e96b6df8a65ce20d177073",
+          "!PSD/castle_interriors.psd": "90f932c290d0b2c4263da5b136cb8afb89b193965cd6570d64767041da404def",
+          "!PSD/castle_outside.psd": "7d63bc1b6f2766474efe9d41730115f2d08342719ad29eb4ddbf7c5ac076d06b",
+          "!PSD/castle_outside_shadows.psd": "0af60d79fc465ba837dbcb2e731181dd944dbbb5f14c9445be2b8958d5774201"
+        },
+        "license": {
+          "public-license.txt": "c7238cc8586547593400b26f99c75e0e148859d27f18ed0fbdbf31573d2033de"
+        }
+      },
+      "license": [
+        "public-license.txt",
+        "c7238cc8586547593400b26f99c75e0e148859d27f18ed0fbdbf31573d2033de"
+      ]
+    },
+    "RPG_Buildings_Desert_v1.0": {
+      "sheets": {
+        "Anim/candle.png": ["10871ed8888ecc5293de28b02895aef420378b95cc61df82a9a70b81cf781293", 32, 32],
+        "Anim/fire1.png": ["6fa5b80139954e131f80cf0940bb261739cdf2f91ab4dbda040810911b0fd274", 32, 96],
+        "Anim/fire2.png": ["21d26549e849e354838c74be6989207b80a926eef58b0577c3a751bfe48a6195", 32, 96],
+        "Anim/fire3.png": ["5703dcd37321b2b0da7dde12e2d49db1de907edb780ee9fb733542099b317dc3", 32, 64],
+        "Anim/fire4.png": ["18c92253307ee5768de8da11707bdcdb3f75729f68b0aeb64e0a0358df24efc5", 32, 64],
+        "Anim/fireplace.png": ["3c6032735be8f9253b5c29b0dcc358fb13973f7c0910a7cc15063a616a580ddd", 64, 96],
+        "Anim/torch.png": ["997fdfc712496b6d1365a3c8eca25ed8d978c6ade46dc6ee8ca5b48ae74580db", 32, 32],
+        "dec_props_outside1.png": ["cd1e0e717ee7955277a5744c3c1df622ccf2aaa841e4f7981045318cdd6c4402", 32, 32],
+        "furnitures.png": ["1f2d466b09103ee5c5f34a3bcceebd203d589750bfe12ba085f80984ffceefc0", 32, 32],
+        "interriors1.png": ["ebab34ee39b9d3a46d8459dd1c692182b2b1301efb6ce340f5c5f79c0854cbf1", 32, 32],
+        "interriors2.png": ["46a5f722c1e3d6393f259cc51362ec966f1b22d1ae49bb36e57d1b80173504a2", 32, 32],
+        "mainbuildings1.png": ["e9f5582ea785af8f08f86821c6c422f0dacc0d79c47a2cb4c5fc89d6892464c8", 32, 32],
+        "mainbuildings1_shadows.png": ["117cfeb8cfb685deb0d715130a5020d43787b90bb49624bd727352e023e00265", 32, 32],
+        "mainbuildings2.png": ["bc95a4c6fcbd8c64b33ab005ebeefdad518719424ce0767d7fae46f8ebbea500", 32, 32],
+        "mainbuildings2_shadows.png": ["67f6b2e828823821875dac9e5e575abd716554497d70b115de0df37418f3e2be", 32, 32],
+        "mainbuildings3.png": ["d3ee3b330605f1c49810db691fc161460cb27e0286db571c78ba0ef7eb8ede12", 32, 32],
+        "mainbuildings3_shadows.png": ["14108cf98e8b638a053a51ec5e3d5d9862cf95c836b9187ffca655ef21e81cf8", 32, 32],
+        "small_obj1.png": ["8abd081412057fc4b3e7f96f5ddf6b2ce553613f638eb500c25f5386a9b1b9e3", 32, 32]
+      },
+      "excluded": {
+        "layered-source": {
+          "_PSD/Anim/candle.psd": "3ceb956556754f9ffa09116a2db806848888916431216e68cbc3510cc97fba95",
+          "_PSD/Anim/fire1.psd": "528e2cfaa8e1e25cd6a670f25427b18e51c9e32769fb21b479ef6be48f9207ed",
+          "_PSD/Anim/fire2.psd": "854eab65af0eb123cb9db00fb86cad4ad76ab140fc10aabcb30166add636fdfb",
+          "_PSD/Anim/fire3.psd": "fe8a0161d09cb4bc4789417f65a62f49edc1c5285e9427a8bd128dcde7d60981",
+          "_PSD/Anim/fire4.psd": "c7c3629d6ba78fa431051ce6c8107fdcada80f1f72b3283776b8cb6e426efe92",
+          "_PSD/Anim/fireplace.psd": "93d5f5639eac2ce9a3b244fede9d4bea0eec3f241bb33011e59012a764371009",
+          "_PSD/Anim/torch.psd": "699193749e11f5f3407fca3bf03bad3f88c4b671cde2c3018126476a5d4fbb3b",
+          "_PSD/dec_props_outside1.psd": "b3df7556358dea4a3de30f6f084d2e03e664e03ef8e57b77325f941dd42bc506",
+          "_PSD/furnitures.psd": "2b626c05ba4f403761e905212d7927dc029e6b4490c7b99667431dd6d7412ee1",
+          "_PSD/interriors1.psd": "71fe18e0294c72334d52a02f1b30596d423fad909831961d9e047a29723913fe",
+          "_PSD/interriors2.psd": "a05dd562f8a1f6d3cfc708e10734ef65bf07396ff19f99d8538255ce124e2830",
+          "_PSD/mainbuildings1.psd": "87b78ad7b865eb2f3cb750879856ae256f22c3684b04892f16b2b2222403aaca",
+          "_PSD/mainbuildings1_shadows.psd": "436f9ff53aaea5acd7b161206ff5a133632ce0f62bf9592c99046d3dca4073df",
+          "_PSD/mainbuildings2.psd": "819dd81e16fe887f92c3dbe2fcbde3b0381fa4a8bb0e0ee2a94117c7ca89ca2c",
+          "_PSD/mainbuildings2_shadows.psd": "6ba237ba9c2fe9941713c865dde9ca2dee5545da0c3971dea0219169e2f9b0b5",
+          "_PSD/mainbuildings3.psd": "3b5c07d0c4331f086a4c854fcccf106a2b865f744214ff7de16084c081039c5d",
+          "_PSD/mainbuildings3_shadows.psd": "f18da8a47686645c425ec89a037e8dade57613058bbb2186e6c4b46d8d31b7e8",
+          "_PSD/small_obj1.psd": "76713572c176320652ec2fb9cae680d51b2a60e1b70ca1ea09ccdad707a43eb9"
+        },
+        "license": {
+          "public-license.txt": "c7238cc8586547593400b26f99c75e0e148859d27f18ed0fbdbf31573d2033de"
+        }
+      },
+      "license": [
+        "public-license.txt",
+        "c7238cc8586547593400b26f99c75e0e148859d27f18ed0fbdbf31573d2033de"
+      ]
+    },
+    "RPG_Buildings_HOUSES_v1.1": {
+      "sheets": {
+        "furnitures.png": ["f5928f0441f9ac5de2a1812b9f0603d8bd1a2621e5b243fb3758be8be38d9d35", 32, 32],
+        "houses_interriors.png": ["92ad2d1906e9e24159198f9c105364eb523ae6ee62e8625bd750630e1b881871", 32, 32],
+        "houses_outside.png": ["ca7b2653cf98f7191ad7d101a662798e00011590b9c471731cb11c768a2347fa", 32, 32],
+        "houses_outside_shadows.png": ["65dd28de0b3cd683cdc03f63b1184b2660fc634badc8fe90146fe4c93faccaf6", 32, 32],
+        "smallobj.png": ["6579e53a63abc6337560eef97aeb7c957ec81aff86823ce15c1ae511e5a2b9f2", 32, 32]
+      },
+      "excluded": {
+        "layered-source": {
+          "PSD/furnitures.psd": "b9e6610570387c4f555b98ac9765f243d3d8ead11d66aef45ff5207316a2f5f7",
+          "PSD/houses_interriors.psd": "03daafa5db5dc2ffbe79d79f1ee68ea5fab5f5a62cab89fad532f1aac75927bb",
+          "PSD/houses_outside.psd": "c053817026a6ffbebf9bf96e82cfb8f0d941ba39c0cabdba4e39914ab0724ede",
+          "PSD/houses_outside_shadows.psd": "c1227d2c78223540308cdbe5a8d2aa2e7b7521a9a1bda61fea1009608f7e6014",
+          "PSD/smallobj.psd": "592530e4fac3a39e348ea6ddbebf92b5e9a018ed69c8fc1948ed0d01a4c4df53"
+        },
+        "license": {
+          "public-license.txt": "c7238cc8586547593400b26f99c75e0e148859d27f18ed0fbdbf31573d2033de"
+        }
+      },
+      "license": [
+        "public-license.txt",
+        "c7238cc8586547593400b26f99c75e0e148859d27f18ed0fbdbf31573d2033de"
+      ]
+    },
+    "RPG_Buildings_WINDMILL_v1.1": {
+      "sheets": {
+        "Anim/light1a.png": ["404af36a8ca0e905f1d9959b9934c70e072feb0defb9ad31093c004cffc0daf4", 32, 64],
+        "Anim/light1b.png": ["84a3c849a24b0221248bcdab596540a907e7cbf244152b2d4cb9c29db21e10f6", 32, 64],
+        "Anim/light2a.png": ["24f2758f8b486138058def4980ffaa1e397a766f567fad7cb06ae44a20fcce82", 32, 32],
+        "Anim/light2b.png": ["8a369f79b6843f4a59528b73c74a83caf057a33de611c6fe198069a7944a9c57", 32, 32],
+        "Mill_decoratives.png": ["9d8895f7ea8bd6c3cd34126c142118fa5f9d7b860ec1bd729090aa8a1338adc3", 32, 32],
+        "Mill_furnitures.png": ["cf018b483e263be5ef9b2c112f2df5bae7c9bf1893cb4f4bef88c4ba3fe766b1", 32, 32],
+        "Mill_interriors.png": ["11d66cb8b58b5eed7eeea355ae11fce20a90bab219900da1c0c9988213208071", 32, 32],
+        "Mill_outside.png": ["740738e41031e527d9f7942ee2748304a11068daf51098fe8d7557e98b825121", 32, 32],
+        "Mill_outside_shadows.png": ["355a43a0efed8b1db679e59e9dd17ddd77ae9ea58d5ba1ecd6588fb3ab017a09", 32, 32]
+      },
+      "excluded": {
+        "layered-source": {
+          "PSD/Anim/light1a.psd": "9ba86bcc2e79fac6f998264b0380b73901cad1c3bedeff5da9c229ddba088434",
+          "PSD/Anim/light1b.psd": "0065fbe4779f34fb357a84d04a44120ea6041f5d946340983580b1013c1e8d87",
+          "PSD/Anim/light2a.psd": "7c001b83399a1094a760af65f46af29d0f6131fbbcf89a44f0ab7d75d6bf1dc9",
+          "PSD/Anim/light2b.psd": "7a542287d48f647c00f25667ff06f03123e19054f001d6f55ad3296cbc24eacf",
+          "PSD/Mill_decoratives.psd": "1aa54ae0b756e6ce6c0cfa59c109c1e450e35c2dcac8442b593534c4b3664ac7",
+          "PSD/Mill_furnitures.psd": "90d4dffe438cc5604004d8a25f3118e035c298e108b560eaddaf753ecf0e4e37",
+          "PSD/Mill_interriors.psd": "f98ef9b0bf0fe35c4f2056601d13d30d1021aa2f6eb81f9a1c7c30d4b27546d9",
+          "PSD/Mill_outside.psd": "40a16014fedca2a976aab11c343ba9af5cb7563c59907b294f800d867c1b2dd6",
+          "PSD/Mill_outside_shadows.psd": "b7a7791667b152246f77ac3331afaddb662b6f9402e6171e98b23be072dc8480"
+        },
+        "license": {
+          "public-license.txt": "c7238cc8586547593400b26f99c75e0e148859d27f18ed0fbdbf31573d2033de"
+        }
+      },
+      "license": [
+        "public-license.txt",
+        "c7238cc8586547593400b26f99c75e0e148859d27f18ed0fbdbf31573d2033de"
+      ]
+    },
+    "RPGW_DeepCave_v1.0 (2)": {
+      "sheets": {},
+      "excluded": {
+        "duplicate:RPGW_DeepCave_v1.0": {
+          "Help_SCR1.psd": "1295d41738fc61f8c107c9032b299a7ba588000cbea3c5b2b9ebbd5070ce5092",
+          "Help_SCR2.psd": "bd98605dd162292f791fed5e81eae96e544a59d7ffbbaf12f85e7d44c1579119",
+          "_PNG/Anim/light1A.png": "606b86e9c795272ca89326d5e8df74367b33f91a77bf22f1c8ca5d43208041f1",
+          "_PNG/Anim/light1B.png": "55c21481c1181ca09dbd2c4253218d42ab5fddeff7353956f07a2a9c9c9027d2",
+          "_PNG/Anim/light1C.png": "f3081d2282540ab5035b46e94606a30bc6c6c14d2d5f9b46a812550d4e128bbe",
+          "_PNG/Decorative.png": "73030eedbd228de6dd4e74371dc94f2e83fc98bd8eff81c84235d04052f9cd37",
+          "_PNG/MainLev.png": "fb36ec7d8f8ba45d8560b7d6797d9f4856aa8d1e09f9d06ff57e17bd43f40ae4",
+          "_PSD/Anim/light1A.psd": "54d849e770e7320ea298f1e977e9ac7e05d3d08f1e28b9f23a36ef996d79b886",
+          "_PSD/Anim/light1B.psd": "4dd4cc9d0296e582d2c2343138b7eed20d9edce29c077ad810218c3845ba5272",
+          "_PSD/Anim/light1C.psd": "a1264a4bc1fbd2397ed81bc67861e4fa8f95c7699c860311c93433df9fbb042a",
+          "_PSD/Decorative.psd": "ebda3825d618f9f0a2cb00b3f1cbce7864e9ab0a8850e27797e119a412e426d4",
+          "_PSD/MainLev.psd": "0b82cea18908e0b33331d8d74e6a11fb07bf070c77e8e127739039d048463b41",
+          "_license.txt": "9cb13f5277b58cfe2f7d496a5255ea55ec547a437c94fdd18ada2698e11e373a"
+        }
+      },
+      "license": [
+        "_license.txt",
+        "9cb13f5277b58cfe2f7d496a5255ea55ec547a437c94fdd18ada2698e11e373a"
+      ]
+    },
+    "RPGW_Mountains_v1.2(1)": {
+      "sheets": {},
+      "excluded": {
+        "duplicate:RPGW_Mountains_v1.2": {
+          "Help_SCR1.psd": "8f6c9a0cd2a24fe3e6417910bd023d229db763d48ed7ff06097afb9e76e0a882",
+          "Help_SCR2.psd": "7a9d4aeffad00f71da9f458aa4487c16dc9bdb40ef4e49b0097a230e2d6a71a1",
+          "_PNG/Decorative_props.png": "7f82e79e210266f154cc1799b9e0ccb82f730636cfc8b6b3bbb60c144167e992",
+          "_PNG/Mainlev_build.png": "13fd685f96e3013c89b4ae243e9dd16053bea87f5ef08838eed6e9b392ae7e70",
+          "_PNG/anim/tree1A_.png": "1090d75059139a82f0e81552d385d0c9580898892513592d686b5a7cbfc324a9",
+          "_PNG/anim/tree1B_.png": "92e2a5049a592806367c14bc1fb81b0d798321c6a386e788e455b5055996dd55",
+          "_PNG/anim/tree1C_.png": "ec48ed0b41ed8440e9d2af68335bd23da883d1ec4628e0e8a52d7dd72a0888f9",
+          "_PNG/anim/tree2A_.png": "2d490921aa7969a6182473073e1a95562c6bfd3e3b2499ec21064859a98dc9c3",
+          "_PNG/anim/tree2B_.png": "2069d215f979afc81ae3d622f96a4699f765b331c18c8089719c73b60bc592d8",
+          "_PNG/anim/tree2C_.png": "816a49639c4202a8e5dd57fd081cd679bf8fd426e090170e56fbc000867a3eed",
+          "_PSD/Decorative_props.psd": "1831d93f26a25a3ade91be19a35b262cb2db2170461bfbb432698978d8002b74",
+          "_PSD/Mainlev_build.psd": "e0c0dd14fdd8070df738864a4c64fff842de88cc1454d2194a3e9e14e735a96d",
+          "_PSD/_anim/tree1A_.psd": "2d67895d84a27cd2771a6a786b6effbaf836a0abda6c9b43abc2454daa1c189f",
+          "_PSD/_anim/tree1B_.psd": "7899afd71d36cf55cdd5648a21691b6d4c55945da934468ceeb4838acca5ca86",
+          "_PSD/_anim/tree1C_.psd": "a6d7167375d75054789f3b2258fecf1d7e185aba7edc629aee15beb6384faee1",
+          "_PSD/_anim/tree2A_.psd": "c841f196430bb8da58dc607aa42f0bcc3bf54c1e3a4e76392d876889641aa22b",
+          "_PSD/_anim/tree2B_.psd": "80790136ad2aba115dba20a9bd173204b748569a80333368a53fd25e65ce90cd",
+          "_PSD/_anim/tree2C_.psd": "3562daa2bf7c3ce2045f223e119815072d12870333d7e67ebfa11b50bd289be9",
+          "license.txt": "a2a32655b6f1d54cb5a7b2c1c3a718064b09b98367421b29e04c58caf9e2a9a1"
+        }
+      },
+      "license": [
+        "license.txt",
+        "a2a32655b6f1d54cb5a7b2c1c3a718064b09b98367421b29e04c58caf9e2a9a1"
+      ]
+    },
+    "ancient_forest": {
+      "sheets": {},
+      "excluded": {
+        "duplicate:RPGW_AncientForest_v1.0": {
+          "_PNG/Decorative.png": "6ab815bc88d1e2c95e2ad53e1c8c3e5300d321e8ccf6636e7bef6f892eb97a17",
+          "_PNG/MainLev.png": "7c1e377a0aa16485b817c936d889e89507a7e8e10894a09b747fa1dd40b839b3",
+          "_PNG/anim/big_tree.png": "5bdb3e53b495eeeba3cc91206991801305430ac204d53190d7e17b57ebbfff8f",
+          "_PNG/anim/old_tree1.png": "fb0e0eb8893dcab7beadf8a3d22c13a6ce5eae3923772ed1db71e6a02fe6bed1",
+          "_PNG/anim/old_tree2.png": "8812afc15d0f245eb9ad3aa8152c713c30e6bc067f4bcf55319c99a0f1522d5b",
+          "_PNG/anim/old_tree3.png": "5da328c99c59b237bb7e16a91390ddc011c71d12fa85e5dd05217ba823451897",
+          "_PNG/anim/tree1.png": "94a2cc0f356e7c128fa3e25bd6e69757063f65846a76689555719ef0ac5759f4",
+          "_PNG/anim/tree2.png": "9640835549f1013a2759f3a921cc21a870b6ba41228a5b177f398ee787a3e8c0",
+          "_PNG/anim/tree3.png": "d63c1aa9e5c4f6a0bf97c2feebe53f512a38095bb1865e1777572567a8b61bc8"
+        },
+        "editor-reference": {
+          "ancient-forest-main.tsx": "243b0f5281408e6a76d8b688eba9739b0ba099ab2e98826c1701703e7e582fe5"
+        }
+      }
+    }
+  },
+  "identicalSheets": {}
+}

@@ -1,0 +1,48 @@
+plugins { id 'application' }
+
+dependencies {
+  implementation project(':core')
+  implementation 'tools.jackson.core:jackson-databind:3.3.0'
+  implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+  runtimeOnly "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+  constraints {
+    ['lwjgl', 'lwjgl-glfw', 'lwjgl-jemalloc', 'lwjgl-openal', 'lwjgl-opengl', 'lwjgl-stb'].each { module ->
+      implementation "org.lwjgl:$module:$lwjgl3Version"
+    }
+  }
+  testImplementation 'org.junit.jupiter:junit-jupiter:5.14.3'
+  testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.14.3'
+}
+
+def desktopArgs = ['--enable-native-access=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED', '-Xmx1g']
+if (System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('mac')) desktopArgs += '-XstartOnFirstThread'
+application {
+  mainClass = 'io.mindspice.lute.procgenlab.ProcgenLab'
+  applicationDefaultJvmArgs = desktopArgs
+}
+
+tasks.named('run', JavaExec) {
+  workingDir = rootProject.projectDir
+  environment '__GL_THREADED_OPTIMIZATIONS', '0'
+}
+
+tasks.named('test', Test) {
+  useJUnitPlatform { excludeTags 'gl' }
+  workingDir = rootProject.projectDir
+  inputs.dir(rootProject.file('core/src/test/resources/procgen/inputs'))
+  inputs.dir(rootProject.file('core/src/test/resources/data-loader'))
+}
+
+tasks.register('glTest', Test) {
+  group = 'verification'
+  description = 'Drives the standalone lab on a real display with the provisioned catalog; records local evidence.'
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  workingDir = rootProject.projectDir
+  environment '__GL_THREADED_OPTIMIZATIONS', '0'
+  jvmArgs desktopArgs
+  useJUnitPlatform { includeTags 'gl' }
+  // Each desktop test owns one GLFW application; a terminated application's native callbacks are not reusable.
+  forkEvery = 1
+  outputs.upToDateWhen { false }
+}

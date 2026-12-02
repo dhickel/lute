@@ -33,6 +33,8 @@ dependencies {
   implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
   implementation project(':core')
   testImplementation project(':util') // exercise generation and the real TMX loader in the same GL regression
+  testImplementation project(':procgen-lab') // source exporter; never a game runtime dependency
+  testImplementation files(rootProject.project(':core').sourceSets.test.output.classesDirs) // RouteOracle only; no fixture resources
 
   if(enableGraalNative == 'true') {
     implementation "io.github.berstanio:gdx-svmhelper-backend-lwjgl3:$graalHelperVersion"
@@ -77,6 +79,44 @@ tasks.register('mapTileAtlasTest', JavaExec) {
   mainClass = 'io.mindspice.lute.engine.lwjgl3.MapTileAtlasTest'
   environment 'DISPLAY', System.getenv('DISPLAY') ?: ':0'
   jvmArgs '--enable-native-access=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED'
+}
+
+// Provisioned, display-dependent compatibility spike; never put the checkout's game assets on this classpath.
+tasks.register('procgenSpikeTest', JavaExec) {
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath - files(sourceSets.main.output.resourcesDir) + files('src/main/resources')
+  mainClass = 'io.mindspice.lute.engine.lwjgl3.ProcgenSpikeTest'
+  jvmArgs '--enable-native-access=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED'
+  doFirst {
+    def scratch = providers.gradleProperty('procgenSpikeDir').orNull
+    if (!scratch || !new File(scratch, 'preview.png').isFile()) {
+      throw new GradleException('Run python3 test-fixtures/procgen-spike/spike.py to provision scratch inputs')
+    }
+    workingDir = new File(scratch, 'assets')
+  }
+}
+
+// Explicit real-data compatibility checks. The caller supplies a fresh scratch copy (see verify.sh).
+['procgenExportSamples': 'export', 'procgenRuntimeTest': 'runtime'].each { taskName, mode ->
+  tasks.register(taskName, JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath - files(sourceSets.main.output.resourcesDir) + files('src/main/resources')
+    mainClass = 'io.mindspice.lute.engine.lwjgl3.ProcgenExportTest'
+    jvmArgs '--enable-native-access=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED'
+    doFirst {
+      def scratchDir = providers.gradleProperty('procgenScratch').get()
+      def scratch = new File(scratchDir).toPath().toRealPath()
+      if (scratch.startsWith(rootProject.projectDir.toPath().toRealPath())) {
+        throw new GradleException('Provision scratch outside the checkout')
+      }
+      workingDir = scratch.resolve('assets').toFile()
+      systemProperty 'procgenShapeProof', providers.gradleProperty('procgenShapeProof').present
+      args mode, providers.gradleProperty('procgenRevision').get()
+      if (mode == 'runtime' && providers.gradleProperty('procgenCityName').present) {
+        args providers.gradleProperty('procgenCityName').get()
+      }
+    }
+  }
 }
 
 tasks.register('lightingRenderTest', JavaExec) {
