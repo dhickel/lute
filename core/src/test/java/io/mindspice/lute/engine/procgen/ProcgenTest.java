@@ -29,12 +29,14 @@ public final class ProcgenTest {
         var temp = Files.createTempDirectory("lute-procgen-test-");
         try {
             var f = new CatalogFixtures(temp);
-            var path = f.revision(null, null, null);
+            var path = f.revision(null);
             var catalog = ProcgenCatalog.load(path);
             var fixture = Path.of("core/src/test/resources/data-loader");
             var player =
                 MovementProfile.load(fixture.resolve("data/player.json"), fixture.resolve("game.settings.json"));
             polygonSkinClearance(catalog);
+            nativeFootprints(f, catalog, player);
+            ellipseSweeps();
             var probe =
                 catalog.tiles().stream().filter(t -> t.qualifiedId().equals("stone:base-a")).findFirst().orElseThrow();
             check(probe.fixtures().equals(List.of(new Rect(2, 3, 13, 11))), "fixture was not read from native TSX");
@@ -64,19 +66,21 @@ public final class ProcgenTest {
             masks();
             controls();
             stableWeights(f, player);
+            namedKits(f, player);
             f.rejectsBadRevisions();
             if (args.length != 0) {
                 var real = ProcgenCatalog.load(Path.of(args[0]));
                 var movement = MovementProfile.load(Path.of("raw_assets/data/player.json"),
                                                     Path.of("raw_assets/game.settings.json"));
                 matrix(real, movement, true);
+                exerciseKits(real, movement);
                 System.out.println("Verified provisioned kits " + real.revision());
             }
         } finally { CatalogFixtures.erase(temp); }
         System.out.println("ProcgenTest PASS");
     }
     private static void stableWeights(CatalogFixtures f, MovementProfile player) throws Exception {
-        var equal = ProcgenCatalog.load(f.revision(null, null, null));
+        var equal = ProcgenCatalog.load(f.revision(null));
         // Reordering two members must not change generation. Raising the first member's weight must change the mix.
         var file = equal.directory().resolve("catalog.json");
         var root = CatalogLoader.JSON.readTree(Files.readAllBytes(file));
@@ -97,6 +101,82 @@ public final class ProcgenTest {
         var mixed = generate(litter, player, s);
         check(mixed.objects().size() < revised.objects().size() / 2 && decors(mixed) > decors(revised),
               "collection weights ignored");
+    }
+    private static void namedKits(CatalogFixtures f, MovementProfile player) throws Exception {
+        var file = f.revision(null);
+        var source = Files.readString(file);
+        var root = (tools.jackson.databind.node.ObjectNode) CatalogLoader.JSON.readTree(source);
+        root.put("schema", 2);
+        for (var set : root.required("sets")) {
+            if (!set.get("kind").asString().equals("collection")) { continue; }
+            for (var member : set.required("members")) {
+                String use = switch (member.get("role").asString()) {
+                    case "building" -> "front"; case "solid-prop" -> "canopy"; default -> "understory";
+                };
+                ((tools.jackson.databind.node.ObjectNode)member).put("use", use);
+            }
+        }
+        var recipes = (tools.jackson.databind.node.ObjectNode)root.required("recipes");
+        var forms = Map.of("forest", "wild", "city", "mill", "dungeon", "vault", "cave", "cavern");
+        forms.forEach((family, form) -> {
+            var recipe = (tools.jackson.databind.node.ObjectNode)recipes.remove(family);
+            recipe.put("family", family).put("form", form).put("primary", true);
+            recipes.set("primary-" + family, recipe);
+        });
+        var sparse = ((tools.jackson.databind.node.ObjectNode)recipes.get("primary-forest")).deepCopy();
+        sparse.put("primary", false);
+        ((tools.jackson.databind.node.ObjectNode)sparse.required("collections")).remove("things");
+        recipes.set("low-heath", sparse);
+        var kits = ProcgenCatalog.load(f.revision("catalog.json", source, root.toString()));
+        var request = new MapSettings(FOREST, 99, 83, 74, 80, 37);
+        var primary = generate(kits, player, request);
+        var heath = generate(kits, player, request.withBiome("low-heath"));
+        check(primary.settings().biome().equals("primary-forest") && !primary.objects().isEmpty(), "named primary not routed");
+        check(heath.settings().biome().equals("low-heath") && heath.objects().isEmpty() && decors(heath) > 0,
+              "kit selection mixed in a different palette");
+        reject(() -> MapGenerator.generate(kits, player, request.withBiome("primary-city")), "no FOREST recipe");
+        sparse.put("primary", true);
+        reject(() -> ProcgenCatalog.load(f.revision("catalog.json", source, root.toString())), "Duplicate primary");
+    }
+    private static void exerciseKits(ProcgenCatalog catalog, MovementProfile player) {
+        for (var family : MapSettings.Preset.values()) {
+            for (var kit : catalog.biomes(family)) {
+                var seen = new BitSet();
+                for (int[] v : new int[][]{{64,64,100,0}, {64,512,65,100}, {512,64,0,50}, {512,512,100,55}}) {
+                    var settings = new MapSettings(family, -7103, v[0], v[1], v[2], v[3], kit);
+                    long start = System.nanoTime();
+                    var map = generate(catalog, player, settings);
+                    long gen = System.nanoTime() - start;
+                    new RouteOracle(map).verify();
+                    for (var p : map.objects()) { seen.set(p.tile().code()); }
+                    for (var layer : Layer.values()) {
+                        for (int y = 0; y < v[1]; y++) {
+                            for (int x = 0; x < v[0]; x++) {
+                                var tile = map.tile(layer, x, y);
+                                if (tile != null) { seen.set(tile.code()); }
+                            }
+                        }
+                    }
+                    if (v[0] == v[1] && v[0] == 512) {
+                        System.out.printf("%s %dx%d: %.0f ms; %d objects, %d ground details, %d destinations%n",
+                            kit, v[0], v[1], gen / 1e6, map.objects().size(), decors(map), map.landmarks().size());
+                    }
+                }
+                var replay = new MapSettings(family, 3301, 96, 88, 68, 55, kit);
+                check(signature(generate(catalog, player, replay)) == signature(generate(catalog, player, replay)), "replay: " + kit);
+                var allowed = new BitSet();
+                var missed = new ArrayList<String>();
+                for (var tile : catalog.palette(replay)) {
+                    allowed.set(tile.code());
+                    if (!seen.get(tile.code())) { missed.add(tile.qualifiedId()); }
+                }
+                var foreign = (BitSet)seen.clone();
+                foreign.andNot(allowed);
+                check(foreign.isEmpty(), "Placed pieces from outside the selected art kit: " + kit);
+                System.out.printf("%s placed %d/%d eligible IDs across four sizes; not drawn: %s%n",
+                                  kit, seen.cardinality(), allowed.cardinality(), missed);
+            }
+        }
     }
     private static long countNamed(GeneratedMap m, String name) {
         long count = 0;
@@ -166,6 +246,94 @@ public final class ProcgenTest {
             }
             check(!shouldHit, "oracle missed skin contact at " + offset);
         }
+    }
+    private static void nativeFootprints(CatalogFixtures f, ProcgenCatalog catalog, MovementProfile player) throws Exception {
+        var post = catalog.tiles().stream().filter(t -> t.qualifiedId().equals("things:post")).findFirst().orElseThrow();
+        var placement = new Placement(post, 10.5, 32.25, null);
+        check(placement.fixture(0).equals(new Ellipse(14.5, 24.25, 7, 5)), "round base lost at native object anchor");
+
+        // A native circle on terrain becomes an oval under anisotropic game scaling about the bottom-left.
+        var circles = ProcgenCatalog.load(f.revision("stone.tsx", "width=\"13\" height=\"11\"/>",
+                                                    "width=\"8\" height=\"8\"><ellipse/></object>"));
+        var tile = circles.tiles().stream().filter(t -> t.role() == Role.SOLID_TERRAIN).findFirst().orElseThrow();
+        var scales = new MovementProfile(player.collision(), player.unitScale(), 1.5, .75);
+        check(GeneratedMap.terrainFixture(tile, 3, 4, 0, circles.cellSize(), scales).equals(new Ellipse(51, 70.25, 12, 6)),
+              "scaled terrain circle lost its shape or anchor");
+        new RouteOracle(generate(circles, scales, new MapSettings(CAVE, 257, 73, 81, 60, 55))).verify();
+
+        var angular = ProcgenCatalog.load(f.revision("stone.tsx", "<tile id=\"0\">",
+            "<tile id=\"0\"><properties><property name=\"footprintKind\" value=\"rectangle\"/></properties>"));
+        check(angular.tiles().stream().anyMatch(t -> t.role() == Role.SOLID_TERRAIN && t.fixtures().getFirst() instanceof Rect),
+              "classified angular terrain not loaded");
+        reject(() -> ProcgenCatalog.load(f.revision("stone.tsx", "x=\"2\"", "type=\"foundation\" x=\"2\"")),
+               "Unsupported object attribute type");
+        reject(() -> ProcgenCatalog.load(f.revision("litter.tsx", "<properties>",
+                    "<properties><property name=\"footprintKind\" value=\"ellipse\"/>")), "Unsupported properties");
+        reject(() -> ProcgenCatalog.load(f.revision("litter.tsx", "</tile>", "<objectgroup/></tile>")),
+               "Incompatible collision group");
+        placeableContacts(f);
+    }
+    private static void placeableContacts(CatalogFixtures f) throws Exception {
+        String ellipse = "value=\"ellipse\"", rectangle = "value=\"rectangle\"", mixed = "value=\"mixed\"";
+        String pillar = "type=\"pillar\"", end = "</objectgroup>";
+        for (String contact : List.of("tree", "pillar", "round")) {
+            // Removing the native ellipse remains invalid even after correcting the group declaration to rectangle.
+            reject(() -> ProcgenCatalog.load(f.revision("things.tsx", pillar, "type=\"" + contact + "\"",
+                                                         "<ellipse/>", "", ellipse, rectangle)), contact + " requires ellipse");
+        }
+        reject(() -> ProcgenCatalog.load(f.revision("things.tsx", pillar, "type=\"foundation\"")), "foundation requires rectangle");
+        for (var mutation : List.of(new String[]{"<property name=\"footprintKind\" value=\"ellipse\"/>", ""},
+                                    new String[]{ellipse, rectangle}, new String[]{ellipse, mixed},
+                                    new String[]{ellipse, "value=\"unknown\""}, new String[]{ellipse, "type=\"bool\" value=\"true\""})) {
+            reject(() -> ProcgenCatalog.load(f.revision("things.tsx", mutation)), "footprintKind");
+        }
+        String box = "<object id=\"2\" type=\"foundation\" x=\"0\" y=\"0\" width=\"2\" height=\"1\"/>";
+        String circle = "<object id=\"2\" type=\"tree\" x=\"1\" y=\"1\" width=\"2\" height=\"2\"><ellipse/></object>";
+        for (String type : List.of("", "type=\"unknown\"")) {
+            reject(() -> ProcgenCatalog.load(f.revision("things.tsx", end, circle.replace("type=\"tree\"", type) + end)), "contact type");
+        }
+        for (String wrong : List.of(ellipse, rectangle)) {
+            reject(() -> ProcgenCatalog.load(f.revision("things.tsx", ellipse, wrong, end, box + end)), "conflicts with mixed");
+        }
+        var assembly = ProcgenCatalog.load(f.revision("things.tsx", ellipse, mixed, end, box + end));
+        var compound = ProcgenCatalog.load(f.revision("things.tsx", end, circle + end));
+        var oval = new Ellipse(4, 7, 7, 5);
+        check(assembly.tiles().stream().anyMatch(t -> t.fixtures().equals(List.of(oval, new Rect(0, 0, 2, 1)))),
+              "mixed contact assembly lost a native fixture");
+        check(compound.tiles().stream().anyMatch(t -> t.fixtures().equals(List.of(oval, new Ellipse(1, 1, 2, 2)))),
+              "compound oval group lost a native fixture");
+    }
+    private static void ellipseSweeps() throws Exception {
+        var player = new MovementProfile(
+            new CollisionData(CollisionData.Shape.RECT, new CharacterBounds(0, 0, 8, 8), 0f), 1, 1, 1);
+        for (boolean horizontal : new boolean[]{true, false}) {
+            // Both sweeps end at (40,40); even padded feet reach only (44.02,44.02) into the corner.
+            // This is inside the rectangle, outside both ovals. Moving the circle 2px closer DOES hit.
+            checkSweep(new Rect(43, 43, 16, 16), player, horizontal, true);
+            checkSweep(new Ellipse(43, 43, 16, 16), player, horizontal, false);
+            checkSweep(new Ellipse(43, 43, 24, 12), player, horizontal, false);
+            checkSweep(new Ellipse(41, 41, 16, 16), player, horizontal, true);
+            // Only the middle of the moving fixture hits these small obstacles; both endpoint poses miss.
+            int cx = horizontal ? 32 : 40, cy = horizontal ? 40 : 32;
+            checkSweep(new Ellipse(cx - 1, cy - 1, 2, 2), player, horizontal, true);
+            checkSweep(new Ellipse(cx - 1, cy - 2, 2, 4), player, horizontal, true);
+            // The center line misses too: only the player's outer edge grazes this ellipse.
+            checkSweep(horizontal ? new Ellipse(31, 43, 2, 4) : new Ellipse(43, 31, 4, 2), player, horizontal, true);
+        }
+    }
+    private static void checkSweep(Fixture fixture, MovementProfile player, boolean horizontal, boolean hit) throws Exception {
+        var from = horizontal ? new Cell(1, 2) : new Cell(2, 1);
+        var to = new Cell(2, 2);
+        var targets = List.of(new Landmark("a", from), new Landmark("b", to));
+        var walk = new BitSet();
+        walk.set(from.y() * 5 + from.x());
+        walk.set(to.y() * 5 + to.x());
+        var grid = new SweptRoutes(5, 5, 16, player);
+        var route = grid.connect(walk, targets);
+        check(grid.cuts(fixture, route) == hit, "wrong placement clearance for " + fixture + " from " + from);
+        grid.add(fixture);
+        if (hit) { reject(() -> grid.connect(walk, targets), "No swept player-clear route"); }
+        else { check(grid.connect(walk, targets).equals(route), "AABB corner blocked a clear route"); }
     }
     private static void sweepFailures() throws Exception {
         var feet = new MovementProfile(

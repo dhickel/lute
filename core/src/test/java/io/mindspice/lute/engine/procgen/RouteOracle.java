@@ -8,7 +8,13 @@ import java.util.BitSet;
 import java.util.HashSet;
 
 /** Verify the published edge certificate by direct swept-box overlap, independent of the generator's raster/BFS. */
-final class RouteOracle {
+public final class RouteOracle {
+    /** Also run the independent oracle on the exact map sent to the provisioned export test. */
+    public static int verifyEdges(GeneratedMap map) {
+        var oracle = new RouteOracle(map);
+        oracle.verify();
+        return oracle.east.cardinality() + oracle.south.cardinality();
+    }
     private final GeneratedMap map;
     private final int w, h, cell;
     private final double hx, hy;
@@ -69,7 +75,8 @@ final class RouteOracle {
                         close(box.x(), left);
                         close(box.y(), top);
                         close(box.bottom(), bottom);
-                        obstacle(left, top, left + local.width() * movement.terrainScaleX(), bottom);
+                        check(box.getClass() == local.getClass(), "lost terrain fixture kind");
+                        obstacle(local instanceof Ellipse, left, top, left + local.width() * movement.terrainScaleX(), bottom);
                     }
                 }
                 var rim = map.tile(Layer.WALL_EDGE, x, y);
@@ -107,7 +114,8 @@ final class RouteOracle {
                 close(actual.y(), top + r.y());
                 close(actual.width(), r.width());
                 close(actual.height(), r.height());
-                obstacle(p.x() + r.x(), top + r.y(), p.x() + r.right(), top + r.bottom());
+                check(actual.getClass() == r.getClass(), "lost object fixture kind");
+                obstacle(r instanceof Ellipse, p.x() + r.x(), top + r.y(), p.x() + r.right(), top + r.bottom());
             }
             if (t.role() == Role.BUILDING) {
                 check(targets.contains(p.door()), "unreached building door");
@@ -145,6 +153,16 @@ final class RouteOracle {
         }
     }
     private static final Layer[] NON_SOLID = {Layer.FLOOR, Layer.DECOR};
+    // Independent cross-section oracle: restrict the oval to the sweep's Y band, then test its widest chord.
+    private static boolean clear(boolean ellipse, double l, double t, double r, double b,
+                                 double x0, double y0, double x1, double y1) {
+        if (x1 < l || x0 > r || y1 < t || y0 > b) { return true; }
+        if (!ellipse) { return false; }
+        double cx = (l + r) / 2, cy = (t + b) / 2;
+        double s = (Math.clamp(cy, y0, y1) - cy) / ((b - t) / 2);
+        double halfChord = (r - l) / 2 * Math.sqrt(Math.max(0, 1 - s * s));
+        return x1 < cx - halfChord || x0 > cx + halfChord;
+    }
     private static void close(double a, double b) { check(Math.abs(a - b) < .00001, "native transform mismatch"); }
     private int root(int i) {
         while (roots[i] != i) { i = roots[i] = roots[roots[i]]; }
@@ -157,18 +175,18 @@ final class RouteOracle {
               "boundary clearance");
         roots[root(a)] = root(b);
     }
-    private void obstacle(double l, double t, double r, double b) {
+    private void obstacle(boolean ellipse, double l, double t, double r, double b) {
         check(l >= 0 && t >= 0 && r <= w * cell && b <= h * cell, "fixture out of bounds");
         for (int y = Math.max(0, (int) ((t - hy) / cell) - 2); y < h && y <= (b + hy) / cell + 1; y++) {
             for (int x = Math.max(0, (int) ((l - hx) / cell) - 2); x < w && x <= (r + hx) / cell + 1; x++) {
                 int i = x + y * w;
                 double cx = (x + .5) * cell, cy = (y + .5) * cell;
                 if (east.get(i)) {
-                    check(cx + cell + hx < l || cx - hx > r || cy + hy < t || cy - hy > b,
+                    check(clear(ellipse, l, t, r, b, cx - hx, cy - hy, cx + cell + hx, cy + hy),
                           "swept east edge hits fixture");
                 }
                 if (south.get(i)) {
-                    check(cx + hx < l || cx - hx > r || cy + cell + hy < t || cy - hy > b,
+                    check(clear(ellipse, l, t, r, b, cx - hx, cy - hy, cx + hx, cy + cell + hy),
                           "swept south edge hits fixture");
                 }
             }

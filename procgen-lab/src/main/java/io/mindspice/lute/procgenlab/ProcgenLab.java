@@ -86,6 +86,7 @@ public final class ProcgenLab extends ApplicationAdapter {
                 try {
                     view.install(ready.preview());
                     displayed = ready.preview().map;
+                    panel.kits(displayed.catalog());
                     panel.displayed(displayed.settings(), ready.generationMs(), ready.prepareMs());
                     panel.exportEnabled(!exporting);
                 } catch (RuntimeException e) { panel.status("Preview: " + LabSession.message(e)); }

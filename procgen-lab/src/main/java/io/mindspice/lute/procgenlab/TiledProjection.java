@@ -58,8 +58,9 @@ final class TiledProjection {
         tileLayer(root, Layer.FLOOR, "Floor", 1);
         tileLayer(root, Layer.WALL_CORE, "Wall Core", 2);
         tileLayer(root, Layer.WALL_EDGE, "Wall Edge", 3);
+        tileLayer(root, Layer.DECOR, "Decor", 4);
         var group = child(root, "objectgroup");
-        group.setAttribute("id", "4");
+        group.setAttribute("id", "5");
         group.setAttribute("name", "Objects");
         int id = 1;
         for (var placement : map.objects()) {
@@ -70,7 +71,6 @@ final class TiledProjection {
             object.setAttribute("y", Double.toString(placement.bottom()));
             dimensions(object, placement.tile().width(), placement.tile().height());
         }
-        tileLayer(root, Layer.DECOR, "Decor", 5);
         root.setAttribute("nextlayerid", "6");
         root.setAttribute("nextobjectid", Integer.toString(id));
         save(doc, stage.resolve(name + ".tmx"));
@@ -121,6 +121,8 @@ final class TiledProjection {
             var element = (Element)definitions.item(i);
             var tile = members.get(Integer.parseInt(element.getAttribute("id")));
             if (tile == null) { root.removeChild(element); continue; }
+            // Keep the authored tile subtree, including its native <ellipse/> or rectangle objects.
+            // A map-local collection only prunes unused tiles and rebases the surviving images.
             var image = (Element)element.getElementsByTagName("image").item(0);
             String file = Path.of(tile.image()).getFileName().toString(); // authenticated unique atlas-key basename
             image.setAttribute("source", file);

@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.*;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.*;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.SelectBox;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import java.lang.reflect.Proxy;
 import java.nio.file.Path;
@@ -108,6 +109,22 @@ final class DesktopDriver extends ApplicationAdapter {
         input().touchDown(x, y, 0, Input.Buttons.LEFT); input().touchUp(x, y, 0, Input.Buttons.LEFT);
     }
     void click(String id) throws Exception { frame(() -> { press(id); return null; }); }
+    void chooseKit(int index) throws Exception {
+        frame(() -> {
+            press("biome");
+            key(Input.Keys.HOME);
+            for (int i = 0; i < index; i++) { key(Input.Keys.DOWN); }
+            key(Input.Keys.ENTER);
+            assertEquals(index, ((SelectBox<?>)actor("biome")).getSelectedIndex(), "kit menu");
+            return null;
+        });
+        // Scene2D leaves the closing menu in the hit-test tree during its fade-out.
+        long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+        while (frame(() -> ((SelectBox<?>)actor("biome")).getScrollPane().hasParent())) {
+            assertTrue(System.nanoTime() < until, "kit menu didn't dismiss");
+        }
+    }
+    private static void key(int key) { input().keyDown(key); input().keyUp(key); }
     void rejectReplacement() throws Exception { frame(() -> { uploadsBeforeFailure = 2; press("generate"); return null; }); }
     void type(String id, String value) throws Exception {
         frame(() -> {

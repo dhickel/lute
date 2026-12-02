@@ -41,9 +41,10 @@ final class CatalogArt {
         }
     }
 
-    CatalogArt(ProcgenCatalog catalog) throws IOException {
-        var tiles = catalog.tiles();
-        int count = tiles.size() + 1;
+    CatalogArt(ProcgenCatalog catalog, io.mindspice.lute.engine.procgen.MapSettings settings) throws IOException {
+        // Only the selected palette is uploaded. Pack tall silhouettes first to avoid tall nearly-empty shelves.
+        var tiles = catalog.palette(settings).stream().sorted(java.util.Comparator.comparingInt(ProcgenCatalog.Tile::height).reversed()).toList();
+        int count = catalog.tiles().size() + 1;
         mini = new BufferedImage[count];
         regions = new Rectangle[count];
         long area = tiles.stream().mapToLong(t -> (long)t.width() * t.height()).sum();
@@ -56,7 +57,7 @@ final class CatalogArt {
             x += t.width();
             shelf = Math.max(shelf, t.height());
         }
-        // One extra white texel strip in the last row for batched fixture fills.
+        // The fixture shader samples (u=0, v=1): reserve a white corner texel outside every crop.
         var sheet = new BufferedImage(width, y + shelf + 1, BufferedImage.TYPE_INT_ARGB);
         sheet.setRGB(0, sheet.getHeight() - 1, 0xffffffff);
         var g = sheet.createGraphics();

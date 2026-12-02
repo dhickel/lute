@@ -34,6 +34,7 @@ dependencies {
   implementation project(':core')
   testImplementation project(':util') // exercise generation and the real TMX loader in the same GL regression
   testImplementation project(':procgen-lab') // source exporter; never a game runtime dependency
+  testImplementation files(rootProject.project(':core').sourceSets.test.output.classesDirs) // RouteOracle only; no fixture resources
 
   if(enableGraalNative == 'true') {
     implementation "io.github.berstanio:gdx-svmhelper-backend-lwjgl3:$graalHelperVersion"
@@ -109,6 +110,7 @@ tasks.register('procgenSpikeTest', JavaExec) {
         throw new GradleException('Provision scratch outside the checkout')
       }
       workingDir = scratch.resolve('assets').toFile()
+      systemProperty 'procgenShapeProof', providers.gradleProperty('procgenShapeProof').present
       args mode, providers.gradleProperty('procgenRevision').get()
       if (mode == 'runtime' && providers.gradleProperty('procgenCityName').present) {
         args providers.gradleProperty('procgenCityName').get()

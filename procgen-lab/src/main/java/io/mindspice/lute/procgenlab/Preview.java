@@ -6,9 +6,12 @@ import static io.mindspice.lute.procgenlab.CatalogArt.LOD;
 import io.mindspice.lute.engine.procgen.GeneratedMap;
 import io.mindspice.lute.engine.procgen.GeneratedMap.Layer;
 import io.mindspice.lute.engine.procgen.GeneratedMap.Placement;
-import io.mindspice.lute.engine.procgen.ProcgenCatalog.Rect;
+import io.mindspice.lute.engine.procgen.ProcgenCatalog.Ellipse;
+import io.mindspice.lute.engine.procgen.ProcgenCatalog.Fixture;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.geom.Ellipse2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferByte;
 import java.util.Comparator;
@@ -39,12 +42,12 @@ final class Preview {
         var m = solids.createGraphics();
         try {
             m.setColor(Color.WHITE);
-            for (var layer : new Layer[]{FLOOR, WALL_CORE, WALL_EDGE}) { paintLayer(g, m, layer); }
+            m.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            for (var layer : Layer.values()) { paintLayer(g, m, layer); }
             for (var p : sorted) {
                 g.drawImage(art.mini[p.tile().code()], mini(p.x()), mini(p.bottom()) - art.mini[p.tile().code()].getHeight(), null);
                 for (int i = 0; i < p.tile().fixtures().size(); i++) { cover(m, p.fixture(i)); }
             }
-            paintLayer(g, m, DECOR);
         } finally { g.dispose(); m.dispose(); }
         overview = CatalogArt.Pixels.from(image);
         mask = ((DataBufferByte)solids.getRaster().getDataBuffer()).getData();
@@ -78,7 +81,12 @@ final class Preview {
         }
     }
     private int mini(double p) { return (int)Math.round(p * LOD / cell); }
-    private void cover(Graphics2D m, Rect r) {
+    private void cover(Graphics2D m, Fixture r) {
+        if (r instanceof Ellipse) {
+            double scale = (double)LOD / cell;
+            m.fill(new Ellipse2D.Double(r.x() * scale, r.y() * scale, r.width() * scale, r.height() * scale));
+            return;
+        }
         int x = mini(r.x()), y = mini(r.y());
         m.fillRect(x, y, Math.max(1, mini(r.right()) - x), Math.max(1, mini(r.bottom()) - y));
     }

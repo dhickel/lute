@@ -8,11 +8,11 @@ import java.util.concurrent.*;
 
 /** The UI submits immutable requests. Workers return CPU data only; neither worker owns the displayed map. */
 final class LabSession implements AutoCloseable {
-    record Draft(MapSettings.Preset preset, String seed, String width, String height, String decoration, String layout) {
+    record Draft(MapSettings.Preset preset, String seed, String width, String height, String decoration, String layout, String biome) {
         MapSettings settings() {
             try {
                 return new MapSettings(preset, Long.parseLong(seed.trim()), Integer.parseInt(width.trim()),
-                    Integer.parseInt(height.trim()), Integer.parseInt(decoration.trim()), Integer.parseInt(layout.trim()));
+                    Integer.parseInt(height.trim()), Integer.parseInt(decoration.trim()), Integer.parseInt(layout.trim()), biome);
             } catch (NumberFormatException e) {
                 throw new IllegalArgumentException("Enter whole numbers; seed must fit a signed 64-bit integer.");
             }
@@ -31,6 +31,7 @@ final class LabSession implements AutoCloseable {
     private ProcgenCatalog catalog;
     private MovementProfile player;
     private CatalogArt art;
+    private String artBiome;
 
     LabSession(Path raw, Path catalogFile) {
         this.raw = raw.toAbsolutePath().normalize();
@@ -49,9 +50,8 @@ final class LabSession implements AutoCloseable {
     private void generate(long id, MapSettings settings) {
         Ready result;
         try {
-            if (art == null) {
+            if (catalog == null) {
                 catalog = ProcgenCatalog.load(catalogFile == null ? findCatalog(raw) : catalogFile);
-                art = new CatalogArt(catalog);
             }
             if (player == null) { player = MovementProfile.load(raw.resolve("data/player.json"), raw.resolve("game.settings.json")); }
             if (id != latest) { return; }
@@ -59,6 +59,10 @@ final class LabSession implements AutoCloseable {
             var map = MapGenerator.generate(catalog, player, settings);
             long generated = System.nanoTime();
             if (id != latest) { return; }
+            if (!map.settings().biome().equals(artBiome)) {
+                art = new CatalogArt(catalog, map.settings());
+                artBiome = map.settings().biome();
+            }
             var preview = new Preview(map, art);
             result = new Ready(preview, null, millis(generated - start), millis(System.nanoTime() - generated));
         } catch (Exception e) { result = new Ready(null, message(e), 0, 0); }

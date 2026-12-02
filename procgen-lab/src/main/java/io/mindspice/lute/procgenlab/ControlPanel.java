@@ -23,6 +23,8 @@ final class ControlPanel implements Disposable {
     private final TextField seed, width, height, density, layout, name;
     private final TextButton overlay, export;
     private Preset preset = Preset.FOREST;
+    private final SelectBox<String> biomes;
+    private io.mindspice.lute.engine.procgen.ProcgenCatalog catalog;
 
     ControlPanel(MapView view, Runnable generate, Runnable publish) {
         rows.top().left().pad(12);
@@ -35,6 +37,11 @@ final class ControlPanel implements Disposable {
             presets.add(button).expandX().fillX().padRight(2).height(28);
         }
         full(presets);
+        rows.add(new Label("Art kit", skin));
+        biomes = new SelectBox<>(skin);
+        biomes.setName("biome");
+        biomes.setMaxListCount(8);
+        rows.add(biomes).minWidth(0).growX().height(27).row();
         seed = field("Seed", "seed", "1");
         width = field("Width   64-512", "width", "96");
         height = field("Height   64-512", "height", "96");
@@ -76,22 +83,29 @@ final class ControlPanel implements Disposable {
     }
     private void select(Preset p) {
         preset = p;
+        populateBiomes();
         for (var item : Preset.values()) {
             TextButton button = rows.findActor(item.name());
             button.setText(item == p ? "[" + item.name() + "]" : item.name());
             button.setColor(item == p ? Color.valueOf("77e5c6ff") : Color.WHITE);
         }
         layoutLabel.setText(switch (p) {
-            case FOREST -> "Clearing density %"; case CITY -> "Block size %";
+            case FOREST -> "Clearing density %"; case CITY -> "Ward size %";
             case CAVE -> "Openness %"; case DUNGEON -> "Room density %";
         });
     }
+    void kits(io.mindspice.lute.engine.procgen.ProcgenCatalog available) {
+        if (catalog != available) { catalog = available; populateBiomes(); }
+    }
+    private void populateBiomes() {
+        if (catalog != null) { biomes.setItems(catalog.biomes(preset).toArray(String[]::new)); }
+    }
     void toggle(MapView view) { view.collision = !view.collision; overlay.setText("Collision: " + (view.collision ? "on" : "off")); }
-    LabSession.Draft draft() { return new LabSession.Draft(preset, seed.getText(), width.getText(), height.getText(), density.getText(), layout.getText()); }
+    LabSession.Draft draft() { return new LabSession.Draft(preset, seed.getText(), width.getText(), height.getText(), density.getText(), layout.getText(), biomes.getSelected()); }
     String mapName() { return name.getText(); }
     void status(String text) { status.setText(text); }
     void displayed(MapSettings s, long generationMs, long prepareMs) {
-        effective.setText(s.preset() + "    " + s.width() + " x " + s.height() + "\nSeed: " + s.seed() + "\nDecoration: " + s.decoration() + "%    Layout: " + s.layout() + "%");
+        effective.setText(s.preset() + " / " + s.biome() + "    " + s.width() + " x " + s.height() + "\nSeed: " + s.seed() + "\nDecoration: " + s.decoration() + "%    Layout: " + s.layout() + "%");
         status("Validated in " + generationMs + " ms; preview " + prepareMs + " ms");
     }
     void exportStatus(String text) { exportStatus.setText(text); }
@@ -140,7 +154,12 @@ final class ControlPanel implements Disposable {
         f.background.setLeftWidth(5); f.focusedBackground.setLeftWidth(5);
         f.cursor = skin.newDrawable("pixel", Color.WHITE); f.selection = b.over;
         skin.add("default", f);
-        skin.add("default", new ScrollPane.ScrollPaneStyle());
+        var scroll = new ScrollPane.ScrollPaneStyle();
+        scroll.background = f.background;
+        skin.add("default", scroll);
+        var list = new List.ListStyle(font, Color.WHITE, Color.WHITE, b.over);
+        list.background = f.background;
+        skin.add("default", new SelectBox.SelectBoxStyle(font, Color.WHITE, f.background, scroll, list));
         return skin;
     }
     void draw() { stage.getViewport().apply(); stage.act(Gdx.graphics.getDeltaTime()); stage.draw(); }

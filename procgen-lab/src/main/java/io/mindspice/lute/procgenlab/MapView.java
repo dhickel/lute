@@ -6,11 +6,13 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.*;
 import com.badlogic.gdx.graphics.g2d.*;
 import com.badlogic.gdx.graphics.glutils.HdpiUtils;
+import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.BufferUtils;
 import com.badlogic.gdx.utils.Disposable;
 import io.mindspice.lute.engine.procgen.GeneratedMap.Layer;
-import io.mindspice.lute.engine.procgen.ProcgenCatalog.Rect;
+import io.mindspice.lute.engine.procgen.ProcgenCatalog.Ellipse;
+import io.mindspice.lute.engine.procgen.ProcgenCatalog.Fixture;
 
 /** All methods are GL-thread-only. Camera coordinates are Tiled pixels, top-left / Y down. */
 final class MapView implements Disposable {
@@ -19,36 +21,60 @@ final class MapView implements Disposable {
     private Preview current;
     private Texture atlas, overview, mask;
     private TextureRegion[] regions;
-    private TextureRegion white;
+    private final ShaderProgram fixtureShader;
     private int screenX, width = 1, height = 1;
     private double cx, cy, scale = 1;
     private boolean fitted = true;
     boolean collision;
 
+    MapView() {
+        // Fixture quads carry local coordinates, not atlas UVs. Clip ellipses against the unit disk;
+        // rectangles use its center at every vertex. Both sample the atlas's single white corner texel.
+        fixtureShader = new ShaderProgram(batch.getShader().getVertexShaderSource(), """
+            varying vec4 v_color;
+            varying vec2 v_texCoords;
+            uniform sampler2D u_texture;
+            void main() {
+                if (dot(v_texCoords, v_texCoords) > 1.0) discard;
+                gl_FragColor = v_color * texture2D(u_texture, vec2(0.0, 1.0));
+            }
+            """);
+        if (!fixtureShader.isCompiled()) {
+            String log = fixtureShader.getLog();
+            fixtureShader.dispose();
+            batch.dispose();
+            throw new IllegalStateException("Fixture shader: " + log);
+        }
+    }
+
     void install(Preview next) {
         // Do not advance the effective map until every required upload has succeeded.
         Texture newAtlas = null, newOverview = null, newMask = null;
+        TextureRegion[] newRegions = null;
         try {
-            if (atlas == null) {
+            if (current == null || current.art != next.art) {
                 newAtlas = upload(next.art.atlas.w(), next.art.atlas.h(), Pixmap.Format.RGBA8888, next.art.atlas.rgba());
-                regions = new TextureRegion[next.art.regions.length];
-                for (int i = 1; i < regions.length; i++) {
+                newRegions = new TextureRegion[next.art.regions.length];
+                for (int i = 1; i < newRegions.length; i++) {
                     var r = next.art.regions[i];
-                    regions[i] = new TextureRegion(newAtlas, r.x, r.y, r.width, r.height);
+                    if (r != null) { newRegions[i] = new TextureRegion(newAtlas, r.x, r.y, r.width, r.height); }
                 }
-                white = new TextureRegion(newAtlas, 0, newAtlas.getHeight() - 1, 1, 1);
             }
             var image = next.overview;
             newOverview = upload(image.w(), image.h(), Pixmap.Format.RGBA8888, image.rgba());
             newOverview.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
             newMask = upload(image.w(), image.h(), Pixmap.Format.Alpha, next.mask);
         } catch (RuntimeException e) {
-            if (newAtlas != null) { white = null; regions = null; newAtlas.dispose(); }
+            if (newAtlas != null) { newAtlas.dispose(); }
             if (newOverview != null) { newOverview.dispose(); }
             if (newMask != null) { newMask.dispose(); }
             throw e;
         }
-        if (newAtlas != null) { atlas = newAtlas; }
+        if (newAtlas != null) {
+            if (atlas != null) { atlas.dispose(); }
+            atlas = newAtlas;
+            regions = newRegions;
+        }
         if (overview != null) { overview.dispose(); mask.dispose(); }
         overview = newOverview;
         mask = newMask;
@@ -127,9 +153,10 @@ final class MapView implements Disposable {
         tiles(FLOOR, x0, y0, x1, y1);
         tiles(WALL_CORE, x0, y0, x1, y1);
         tiles(WALL_EDGE, x0, y0, x1, y1);
-        objects(l, t, r, b, false);
         tiles(DECOR, Math.max(0, x0 - p.maxWidth / cell), y0, x1, Math.min(p.h, y1 + p.maxHeight / cell));
+        objects(l, t, r, b, false);
         if (!collision) { return; }
+        batch.setShader(fixtureShader);
         tint();
         // Bottom-left anchored terrain fixture scaling can extend left-owned cells rightward or upward.
         int start = Math.max(0, x0 - (int)Math.ceil(p.map.movement().terrainScaleX()));
@@ -143,6 +170,7 @@ final class MapView implements Disposable {
             }
         }
         objects(l, t, r, b, true);
+        batch.setShader(null);
     }
     private void tiles(Layer layer, int x0, int y0, int x1, int y1) {
         for (int y = y0; y < y1; y++) {
@@ -163,10 +191,15 @@ final class MapView implements Disposable {
         }
     }
     private void tint() { batch.setColor(1f, .18f, .36f, .53f); }
-    private void fixture(Rect r) { batch.draw(white, (float)r.x(), -(float)r.bottom(), (float)r.width(), (float)r.height()); }
+    private void fixture(Fixture r) {
+        float radius = r instanceof Ellipse ? 1f : 0f;
+        batch.draw(atlas, (float)r.x(), -(float)r.bottom(), (float)r.width(), (float)r.height(),
+                   -radius, -radius, radius, radius);
+    }
     @Override public void dispose() {
+        fixtureShader.dispose();
         batch.dispose();
-        white = null; regions = null; current = null;
+        regions = null; current = null;
         if (overview != null) { overview.dispose(); mask.dispose(); }
         if (atlas != null) { atlas.dispose(); }
     }

@@ -6,6 +6,7 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.Executors;
 import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.xpath.XPathFactory;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Element;
 import static org.junit.jupiter.api.Assertions.*;
@@ -15,7 +16,12 @@ class MapExporterTest extends LabFixture {
         return MapGenerator.generate(catalog, movement, new MapSettings(MapSettings.Preset.FOREST, seed, 64, 70, density, 50));
     }
     private static Element xml(Path file) throws Exception {
-        return DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file.toFile()).getDocumentElement();
+        var doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file.toFile());
+        // Ignore serializer indentation when comparing elements with native shape children.
+        var blanks = XPathFactory.newInstance().newXPath().evaluateExpression("//text()[normalize-space(.)='']", doc,
+            javax.xml.xpath.XPathNodes.class);
+        for (var node : blanks) { node.getParentNode().removeChild(node); }
+        return doc.getDocumentElement();
     }
 
     @Test void snapshotProjectsOnlyUsedSparseMembersAndCarriesNativeCollision() throws Exception {
@@ -47,11 +53,8 @@ class MapExporterTest extends LabFixture {
         // Compare the native definition, allowing only the intentionally rebased PNG source to change.
         ((Element)post.getElementsByTagName("image").item(0)).setAttribute("source", ".art/test/post.png");
         var source = (Element)xml(revision.resolve("things.tsx")).getElementsByTagName("tile").item(0);
-        assertEquals(source.getElementsByTagName("property").getLength(), post.getElementsByTagName("property").getLength());
-        for (String tag : List.of("property", "image", "object")) {
-            var elements = source.getElementsByTagName(tag);
-            for (int i = 0; i < elements.getLength(); i++) { assertTrue(elements.item(i).isEqualNode(post.getElementsByTagName(tag).item(i))); }
-        }
+        assertEquals(1, post.getElementsByTagName("ellipse").getLength(), "post must carry a native Tiled ellipse");
+        assertTrue(source.isEqualNode(post), "projection changed the native tile definition");
         assertEquals(-1, Files.mismatch(local.resolve("post.png"), revision.resolve(".art/test/post.png")));
         var tmx = xml(file);
         var refs = tmx.getElementsByTagName("tileset");

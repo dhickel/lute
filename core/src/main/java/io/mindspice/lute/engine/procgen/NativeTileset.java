@@ -60,7 +60,7 @@ final class NativeTileset {
             require(definitions.put(integer(tile, "id", 0), tile) == null, "Duplicate TSX local ID");
         }
     }
-    Tile member(int code, String name, int local, Role role, String edge, int weight) {
+    Tile member(int code, String name, int local, Role role, String edge, int weight, String use) {
         boolean prop = role == Role.SOLID_PROP || role == Role.BUILDING;
         boolean solid = prop || role == Role.SOLID_TERRAIN;
         var tile = definitions.remove(local);
@@ -84,26 +84,47 @@ final class NativeTileset {
             maxW = Math.max(maxW, width);
             maxH = Math.max(maxH, height);
         }
-        var fixtures = new ArrayList<Rect>();
+        var properties = properties(tile);
+        String kind = null;
+        if (prop || (solid && properties.containsKey("footprintKind"))) {
+            kind = take(properties, "footprintKind", "string");
+            require(kind.equals("rectangle") || kind.equals("ellipse") || (prop && kind.equals("mixed")),
+                    "Invalid footprintKind: " + kind);
+        }
+        var fixtures = new ArrayList<Fixture>();
         var group = tile == null ? null : one(tile, "objectgroup", false);
         require(solid == (group != null), "Incompatible collision group for " + role);
         if (group != null) {
             node(group, "id draworder", "object");
             Set<Integer> ids = new HashSet<>();
+            Set<String> shapes = new HashSet<>();
             for (var o : children(group, "object")) {
-                node(o, "id name x y width height rotation visible", "");
+                node(o, "id name x y width height rotation visible" + (prop ? " type" : ""), "ellipse");
                 require(ids.add(integer(o, "id", 1)) && zero(o, "rotation")
                             && (!o.hasAttribute("visible") || o.getAttribute("visible").equals("1")),
-                        "Duplicate, rotated or hidden rectangle");
-                var r = new Rect(coord(o, "x"), coord(o, "y"), coord(o, "width"), coord(o, "height"));
-                require(r.x() >= 0 && r.y() >= 0 && r.width() > 0 && r.height() > 0 && r.right() <= width
-                            && r.bottom() <= height,
+                        "Duplicate, rotated or hidden fixture");
+                var ellipse = one(o, "ellipse", false);
+                if (ellipse != null) { node(ellipse, "", ""); }
+                String shape = ellipse == null ? "rectangle" : "ellipse";
+                if (prop) {
+                    String contact = o.getAttribute("type");
+                    String expected = switch (contact) {
+                        case "tree", "pillar", "round" -> "ellipse";
+                        case "foundation" -> "rectangle";
+                        default -> throw new IllegalArgumentException("Missing/invalid contact type: '" + contact + "'");
+                    };
+                    require(expected.equals(shape), "Object " + o.getAttribute("id") + ": " + contact + " requires " + expected);
+                }
+                shapes.add(shape);
+                double x = coord(o, "x"), y = coord(o, "y"), w = coord(o, "width"), h = coord(o, "height");
+                require(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= width && y + h <= height,
                         "Fixture outside native image");
-                fixtures.add(r);
+                fixtures.add(ellipse == null ? new Rect(x, y, w, h) : new Ellipse(x, y, w, h));
             }
             require(!fixtures.isEmpty(), "Empty solid fixture group");
+            String actual = shapes.size() > 1 ? "mixed" : shapes.iterator().next();
+            require(kind == null || kind.equals(actual), "footprintKind=" + kind + " conflicts with " + actual + " group");
         }
-        var properties = properties(tile);
         String key = null, side = null;
         int spacing = 0, offset = 0;
         boolean reserve = false;
@@ -127,7 +148,7 @@ final class NativeTileset {
         }
         require(properties.isEmpty(), "Unsupported properties " + properties.keySet());
         return new Tile(code, set, name, local, role, edge, weight, path, srcX, srcY, width, height, key, reserve,
-                        spacing, side, offset, fixtures);
+                        spacing, side, offset, fixtures, use);
     }
     int gidSpan() { return count; } // For a grid sheet. Collections use max localId + 1 instead.
     void finish() {

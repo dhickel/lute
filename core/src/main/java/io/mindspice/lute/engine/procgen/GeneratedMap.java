@@ -7,15 +7,14 @@ import java.util.List;
 
 /** One validated snapshot. Cell rows, fixture bounds, and native object anchors all use Tiled's Y-down pixels. */
 public final class GeneratedMap {
-    /** FLOOR, WALL_CORE and WALL_EDGE precede visible Objects; DECOR is a foreground tile layer. */
+    /** Tile layers precede depth-sorted Objects so understory and street clutter stay below roofs/crowns. */
     public enum Layer { FLOOR, WALL_CORE, WALL_EDGE, DECOR }
     public record Cell(int x, int y) {}
     public record Landmark(String kind, Cell cell) {}
     /** x/bottom is Tiled's bottom-left anchor. Only buildings have a non-null door approach. */
     public record Placement(Tile tile, double x, double bottom, Cell door) {
-        public Rect fixture(int index) {
-            var r = tile.fixtures().get(index);
-            return new Rect(x + r.x(), bottom - tile.height() + r.y(), r.width(), r.height());
+        public Fixture fixture(int index) {
+            return atAnchor(tile.fixtures().get(index), x, bottom, tile.height(), 1, 1);
         }
     }
     private final ProcgenCatalog catalog;
@@ -51,13 +50,19 @@ public final class GeneratedMap {
         return java.util.Objects.checkIndex(x, settings.width())
             + settings.width() * java.util.Objects.checkIndex(y, settings.height());
     }
-    public Rect terrainFixture(int x, int y, int index) {
+    public Fixture terrainFixture(int x, int y, int index) {
         return terrainFixture(tile(Layer.WALL_CORE, x, y), x, y, index, catalog.cellSize(), movement);
     }
-    static Rect terrainFixture(Tile tile, int x, int y, int index, int cell, MovementProfile movement) {
-        var r = tile.fixtures().get(index);
-        return new Rect(x * cell + r.x() * movement.terrainScaleX(),
-                        (y + 1) * cell - (cell - r.y()) * movement.terrainScaleY(),
-                        r.width() * movement.terrainScaleX(), r.height() * movement.terrainScaleY());
+    static Fixture terrainFixture(Tile tile, int x, int y, int index, int cell, MovementProfile movement) {
+        return atAnchor(tile.fixtures().get(index), x * cell, (y + 1) * cell, cell,
+                        movement.terrainScaleX(), movement.terrainScaleY());
+    }
+    private static Fixture atAnchor(Fixture f, double left, double bottom, int imageHeight, double sx, double sy) {
+        double x = left + f.x() * sx, y = bottom - (imageHeight - f.y()) * sy;
+        double w = f.width() * sx, h = f.height() * sy;
+        return switch (f) {
+            case Rect ignored -> new Rect(x, y, w, h);
+            case Ellipse ignored -> new Ellipse(x, y, w, h);
+        };
     }
 }

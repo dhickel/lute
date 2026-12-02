@@ -23,12 +23,15 @@ final class CatalogFixtures {
             }
         }
     }
-    Path revision(String file, String before, String after) throws Exception {
+    Path revision(String file, String... replacements) throws Exception {
         var payload = new TreeMap<>(inputs);
         if (file != null) {
-            String original = new String(payload.get(file), java.nio.charset.StandardCharsets.UTF_8);
-            check(original.contains(before), "bad fixture mutation: " + before);
-            payload.put(file, original.replace(before, after).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String text = new String(payload.get(file), java.nio.charset.StandardCharsets.UTF_8);
+            for (int i = 0; i < replacements.length; i += 2) {
+                check(text.contains(replacements[i]), "bad fixture mutation: " + replacements[i]);
+                text = text.replace(replacements[i], replacements[i + 1]);
+            }
+            payload.put(file, text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         }
         var receipt = new TreeMap<String, String>();
         for (var e : payload.entrySet()) { receipt.put(e.getKey(), sha(e.getValue())); }
@@ -51,8 +54,8 @@ final class CatalogFixtures {
              List.of(new String[] {"things.tsx", "type=\"PhysicObject\"", "type=\"AnimatedPhysicObject\""},
                      new String[] {"things.tsx", "id=\"1\" name=\"foot\"", "id=\"1\" rotation=\"45\""},
                      new String[] {"things.tsx", "value=\"post\"", "value=\"unknown\""},
-                     new String[] {"things.tsx", "width=\"7\" height=\"5\"/>",
-                                   "width=\"7\" height=\"5\"><ellipse/></object>"},
+                     new String[] {"things.tsx", "<ellipse/>", "<polygon points=\"0,0 1,0 1,1\"/>"},
+                     new String[] {"things.tsx", "<ellipse/>", "<ellipse/><ellipse/>"},
                      new String[] {"things.tsx", ".art/test/speck.png", "../../escape.png"},
                      new String[] {"things.tsx", "speck.png\" width=\"12\"", "speck.png\" width=\"11\""},
                      new String[] {"catalog.json", "\"weight\": 3", "\"weight\": 0"},
@@ -62,7 +65,7 @@ final class CatalogFixtures {
             Path bad = revision(change[0], change[1], change[2]);
             reject(() -> ProcgenCatalog.load(bad), change[0]);
         }
-        Path path = revision(null, null, null);
+        Path path = revision(null);
         Files.writeString(path.getParent().resolve("stone.tsx"), "changed");
         reject(() -> ProcgenCatalog.load(path), "SHA-256 mismatch");
         Files.delete(path.getParent().resolve("stone.tsx"));

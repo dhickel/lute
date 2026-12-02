@@ -42,5 +42,7 @@ tasks.register('glTest', Test) {
   environment '__GL_THREADED_OPTIMIZATIONS', '0'
   jvmArgs desktopArgs
   useJUnitPlatform { includeTags 'gl' }
+  // Each desktop test owns one GLFW application; a terminated application's native callbacks are not reusable.
+  forkEvery = 1
   outputs.upToDateWhen { false }
 }

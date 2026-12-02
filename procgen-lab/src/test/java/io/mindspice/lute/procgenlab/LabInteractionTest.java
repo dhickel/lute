@@ -28,7 +28,7 @@ class LabInteractionTest {
     @Test void interactiveLab() throws Throwable {
         Files.createDirectories(evidence);
         // No publication to the user's real raw maps; copy only the lab inputs, no game runtime assets.
-        Path source = Path.of("raw_assets").toAbsolutePath();
+        Path source = Path.of(System.getenv().getOrDefault("PROCGEN_LAB_TEST_RAW", "raw_assets")).toAbsolutePath();
         var dir = LabSession.findCatalog(source).getParent();
         raw = Files.createDirectory(temp.resolve("raw"));
         Files.createDirectories(raw.resolve("maps")); Files.createDirectory(raw.resolve("data"));
@@ -46,7 +46,7 @@ class LabInteractionTest {
         catalog = ProcgenCatalog.load(installed.resolve("catalog.json"));
         movement = MovementProfile.load(raw.resolve("data/player.json"), raw.resolve("game.settings.json"));
         var driver = new DesktopDriver(new ProcgenLab(raw, installed.resolve("catalog.json")), d -> {
-            try { controls(d); measure(d); } catch (Exception e) { throw new RuntimeException(e); }
+            try { controls(d); measure(d); paletteTour(d); } catch (Exception e) { throw new RuntimeException(e); }
         });
         var config = ProcgenLab.window(); config.useVsync(false); config.setForegroundFPS(120); config.setIdleFPS(120);
         new Lwjgl3Application(driver, config);
@@ -61,7 +61,7 @@ class LabInteractionTest {
         var previous = d.live();
         d.type("seed", "-4404"); d.rejectReplacement(); d.waitLabel("status", "GL texture upload");
         assertEquals(original, d.label("effective")); assertEquals(previous, d.live());
-        d.click("CITY"); d.waitLabel("knob", "Block size");
+        d.click("CITY"); d.waitLabel("knob", "Ward size");
         d.type("width", "63"); d.click("generate"); d.waitLabel("status", "[64,512]");
         assertEquals(original, d.label("effective"));
         d.type("width", "97"); d.type("height", "80"); d.type("density", "72"); d.type("layout", "61");
@@ -139,6 +139,38 @@ class LabInteractionTest {
         }
         assertTrue(exteriors.size() >= 3, "Three different city exteriors shown: " + exteriors);
         Files.writeString(evidence.resolve("host.txt"), "live after replacements=" + baseline + "\npeak=" + d.peaks() + "\ncity exteriors=" + exteriors + "\n", StandardOpenOption.APPEND);
+    }
+    private void paletteTour(DesktopDriver d) throws Exception {
+        var dir = Files.createDirectories(evidence.resolve("kits"));
+        int w = d.frame(() -> Gdx.graphics.getWidth()) - ControlPanel.WIDTH, h = d.frame(() -> Gdx.graphics.getHeight());
+        int mapW = 96 * catalog.cellSize(), mapH = 88 * catalog.cellSize();
+        d.type("width", "96"); d.type("height", "88");
+        for (var family : Preset.values()) {
+            d.click(family.name());
+            var kits = catalog.biomes(family);
+            for (int i = 0; i < kits.size(); i++) {
+                String id = kits.get(i);
+                d.chooseKit(i);
+                for (int seed : new int[]{1103, 2207, 3301}) {
+                    d.type("seed", Integer.toString(seed)); d.click("generate"); d.waitLabel("status", "Validated");
+                    assertTrue(d.label("effective").contains("/ " + id + " "), "kit selection: " + d.label("effective"));
+                    String prefix = id + "-" + seed;
+                    d.capture(dir.resolve(prefix + "-overview.png"));
+                    var map = MapGenerator.generate(catalog, movement, new MapSettings(family, seed, 96, 88, 68, 55, id));
+                    // Review an actual berth, encampment, front or glade rather than the arbitrary center cell.
+                    var focus = map.objects().stream().filter(p -> Set.of("berth", "ship", "camp", "grave").contains(p.tile().use()))
+                        .min(Comparator.comparingDouble(p -> Math.hypot(p.x() - mapW / 2., p.bottom() - mapH / 2.)));
+                    int[] xy = focus.map(p -> new int[]{(int)p.x() + p.tile().width() / 2, (int)p.bottom() - p.tile().height() / 2})
+                        .orElseGet(() -> target(map, mapW / 2));
+                    int cx = Math.clamp(xy[0], (w + 1) / 2, mapW - (w + 1) / 2);
+                    int cy = Math.clamp(xy[1], (h + 1) / 2, mapH - (h + 1) / 2);
+                    d.click("native"); d.drag(mapW / 2 - cx, mapH / 2 - cy);
+                    var image = dir.resolve(prefix + "-native.png");
+                    d.capture(image);
+                    new NativeFrameOracle(map, (int)Math.rint(cx - w * .5), (int)Math.rint(cy - h * .5), w, h, false).compare(image);
+                }
+            }
+        }
     }
     private static void record(DesktopDriver d, Path file, String row, String view) throws Exception {
         double[] draw = new double[48], interval = new double[48];

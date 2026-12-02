@@ -1,7 +1,7 @@
 package io.mindspice.lute.engine.procgen;
 
 import static io.mindspice.lute.engine.procgen.GeneratedMap.*;
-import static io.mindspice.lute.engine.procgen.ProcgenCatalog.Rect;
+import static io.mindspice.lute.engine.procgen.ProcgenCatalog.*;
 
 import java.util.Arrays;
 import java.util.BitSet;
@@ -24,29 +24,40 @@ final class SweptRoutes {
         add(new Rect(0, 0, 0, h * cell));
         add(new Rect(w * cell, 0, 0, h * cell));
     }
-    void add(Rect r) { edges(r, east, south, true); }
-    boolean cuts(Rect r, Certificate keep) { return edges(r, keep.east, keep.south, false); }
-    private boolean edges(Rect r, BitSet horizontal, BitSet vertical, boolean write) {
-        // A horizontal segment intersects the expanded fixture iff its left endpoint is in
-        // [left-rx-cell,right+rx] x [top-ry,bottom+ry]. Analogous for its vertical counterpart.
-        double left = (r.x() - rx) / cell - .5, top = (r.y() - ry) / cell - .5;
-        int x = (int) Math.ceil(left), y = (int) Math.ceil(top);
-        int lastX = (int) Math.floor((r.right() + rx) / cell - .5),
-            lastY = (int) Math.floor((r.bottom() + ry) / cell - .5);
-        boolean hit = ranges(horizontal, x - 1, y, lastX, lastY, write);
-        return ranges(vertical, x, y - 1, lastX, lastY, write) || hit;
+    void add(Fixture f) {
+        edges(f, east, 1, 0, true);
+        edges(f, south, 0, 1, true);
     }
-    private boolean ranges(BitSet bits, int x, int y, int right, int bottom, boolean write) {
-        x = Math.max(0, x);
-        right = Math.min(w - 1, right);
-        if (right < x) { return false; }
-        for (int j = Math.max(0, y); j <= Math.min(h - 1, bottom); j++) {
-            int from = j * w + x, to = j * w + right + 1;
-            if (write) {
-                bits.set(from, to);
+    boolean cuts(Fixture f, Certificate keep) {
+        return edges(f, keep.east, 1, 0, false) || edges(f, keep.south, 0, 1, false);
+    }
+    private boolean edges(Fixture f, BitSet bits, int dx, int dy, boolean write) {
+        // Candidate starting cells whose entire east/south player sweep touches the fixture's bounds.
+        int left = Math.max(0, (int)Math.ceil((f.x() - rx) / cell - .5) - dx);
+        int top = Math.max(0, (int)Math.ceil((f.y() - ry) / cell - .5) - dy);
+        int right = Math.min(w - 1, (int)Math.floor((f.right() + rx) / cell - .5));
+        int bottom = Math.min(h - 1, (int)Math.floor((f.bottom() + ry) / cell - .5));
+        if (right < left) { return false; }
+        for (int y = top; y <= bottom; y++) {
+            int from = y * w + left, end = y * w + right + 1;
+            if (f instanceof Ellipse ellipse) {
+                // A cardinal sweep of the padded player box is itself a box. Test it against the oval,
+                // not the AABB corners. The authored oval also encloses the runtime's inscribed octagon.
+                double cy = (y + .5) * cell;
+                for (int x = left; x <= right; x++) {
+                    int i = y * w + x;
+                    if (!write && !bits.get(i)) { continue; }
+                    double cx = (x + .5) * cell;
+                    if (ellipse.touchesBox(cx - rx, cy - ry, cx + dx * cell + rx, cy + dy * cell + ry)) {
+                        if (!write) { return true; }
+                        bits.set(i);
+                    }
+                }
+            } else if (write) {
+                bits.set(from, end);
             } else {
                 int i = bits.nextSetBit(from);
-                if (i >= 0 && i < to) { return true; }
+                if (i >= 0 && i < end) { return true; }
             }
         }
         return false;

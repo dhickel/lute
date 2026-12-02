@@ -14,7 +14,8 @@ trap 'manifest procgen/authoring raw_assets assets > "$work/checkout.after"; cmp
 if [[ -n $(find raw_assets -type l -print -quit) ]]; then echo 'Symlink in raw baseline' >&2; exit 1; fi
 # Start the authoring/provisioner from tracked inputs only. Copy the ignored game baseline separately,
 # not an installed revision, editor session, or built game. Never provision in the real checkout.
-git archive HEAD procgen/authoring util/procgen assets/input.setting.json | tar -x -C "$work"
+tar --exclude='.art' --exclude='__pycache__' --exclude='*.tiled-session' -cf - \
+  procgen/authoring procgen/library util/procgen assets/input.setting.json | tar -xf - -C "$work"
 tar --exclude='raw_assets/tilesets/lute-procgen' --exclude='*.tiled-session' -cf - raw_assets | tar -xf - -C "$work"
 project=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["projectPath"])' "$raw/game.settings.json")
 ext=$work/config/tiled/extensions
@@ -77,7 +78,9 @@ def check(phase, catalog):
     refs = json.loads((work / (name + '.json')).read_bytes())['tilesets']
     terrain = catalog.parent / 'village-lanes.tsx'
     objects = work / 'raw_assets/maps' / name / 'objects/village-yards.tsx'
-    assert {(work / ref['source']).resolve(strict=True) for ref in refs} == {terrain, objects}
+    resolved = {(work / ref['source']).resolve(strict=True) for ref in refs}
+    assert terrain in resolved and objects in resolved
+    assert all(path.parent in (catalog.parent, objects.parent) for path in resolved)
     tile = ET.parse(objects).find("tile[@id='3']")
     rect = tile.find("objectgroup/object[@name='foundation']")
     local = tuple(float(rect.get(k)) for k in ('x','y','width','height'))

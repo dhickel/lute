@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 class LabSessionTest extends LabFixture {
     private static LabSession.Draft draft(String seed, String w, String h) {
-        return new LabSession.Draft(FOREST, seed, w, h, "45", "75");
+        return new LabSession.Draft(FOREST, seed, w, h, "45", "75", null);
     }
     private static <T> T await(Supplier<T> poll) {
         return assertTimeoutPreemptively(Duration.ofSeconds(30), () -> {
@@ -42,7 +42,7 @@ class LabSessionTest extends LabFixture {
         try (var session = new LabSession(raw, null)) {
             session.regenerate(draft("-9223372036854775808", "64", "512"));
             for (var invalid : new LabSession.Draft[]{ draft("overflow", "64", "64"), draft("7", "63", "64"),
-                draft("7", "64", "513"), new LabSession.Draft(FOREST, "7", "64", "64", "-1", "50") }) {
+                draft("7", "64", "513"), new LabSession.Draft(FOREST, "7", "64", "64", "-1", "50", null) }) {
                 assertThrows(IllegalArgumentException.class, () -> session.regenerate(invalid));
                 assertNull(session.pollReady());
             }
