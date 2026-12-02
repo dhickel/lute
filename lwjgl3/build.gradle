@@ -79,6 +79,21 @@ tasks.register('mapTileAtlasTest', JavaExec) {
   jvmArgs '--enable-native-access=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED'
 }
 
+// Provisioned, display-dependent compatibility spike; never put the checkout's game assets on this classpath.
+tasks.register('procgenSpikeTest', JavaExec) {
+  dependsOn testClasses
+  classpath = sourceSets.test.runtimeClasspath - files(sourceSets.main.output.resourcesDir) + files('src/main/resources')
+  mainClass = 'io.mindspice.lute.engine.lwjgl3.ProcgenSpikeTest'
+  jvmArgs '--enable-native-access=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED'
+  doFirst {
+    def scratch = providers.gradleProperty('procgenSpikeDir').orNull
+    if (!scratch || !new File(scratch, 'preview.png').isFile()) {
+      throw new GradleException('Run python3 test-fixtures/procgen-spike/spike.py to provision scratch inputs')
+    }
+    workingDir = new File(scratch, 'assets')
+  }
+}
+
 tasks.register('lightingRenderTest', JavaExec) {
   dependsOn testClasses
   // Do not allow the synthetic test to resolve generated game art/settings from the classpath.
