@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" orientation="orthogonal" renderorder="right-down" width="8" height="7" tilewidth="32" tileheight="32" infinite="0" nextlayerid="3" nextobjectid="4">
+ <tileset firstgid="1" source="vault-reliquary.tsx" />
+ <objectgroup id="1" name="Objects">
+  <object id="1" name="pillar" gid="3" x="32" y="128" width="48" height="88" />
+  <object id="2" name="brazier" gid="6" x="128" y="128" width="32" height="64" />
+  <object id="3" name="lectern" gid="9" x="192" y="128" width="32" height="52" />
+ </objectgroup>
+ <layer id="2" name="Floor details" width="8" height="7">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,
+0,12,0,15,0,0,0,0,
+0,0,0,0,0,0,0,0
+ </data>
+ </layer>
+</map>

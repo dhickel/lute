@@ -6,34 +6,206 @@
       "kind": "terrain",
       "biomes": ["city"],
       "members": {
-        "grass": {"localId": 42, "role": "ground", "weight": 3},
-        "meadow": {"localId": 43, "role": "ground", "weight": 1},
-        "dirt": {"localId": 4, "role": "route", "weight": 1},
+        "grass": {"localId": 84, "role": "ground", "weight": 3},
+        "meadow": {"localId": 85, "role": "ground", "weight": 1},
+        "dirt": {"localId": 7, "role": "route", "weight": 1},
         "upper-left": {"localId": 0, "role": "transition", "edge": "nw", "weight": 1},
         "top": {"localId": 1, "role": "transition", "edge": "n", "weight": 1},
         "upper-right": {"localId": 2, "role": "transition", "edge": "ne", "weight": 1},
-        "left": {"localId": 3, "role": "transition", "edge": "w", "weight": 1},
-        "right": {"localId": 5, "role": "transition", "edge": "e", "weight": 1},
-        "lower-left": {"localId": 6, "role": "transition", "edge": "sw", "weight": 1},
-        "bottom": {"localId": 7, "role": "transition", "edge": "s", "weight": 1},
-        "lower-right": {"localId": 8, "role": "transition", "edge": "se", "weight": 1}
+        "left": {"localId": 6, "role": "transition", "edge": "w", "weight": 1},
+        "right": {"localId": 8, "role": "transition", "edge": "e", "weight": 1},
+        "lower-left": {"localId": 12, "role": "transition", "edge": "sw", "weight": 1},
+        "bottom": {"localId": 13, "role": "transition", "edge": "s", "weight": 1},
+        "lower-right": {"localId": 14, "role": "transition", "edge": "se", "weight": 1},
+        "notch-nw": {"localId": 17, "role": "transition", "edge": "inner-nw", "weight": 1},
+        "notch-ne": {"localId": 15, "role": "transition", "edge": "inner-ne", "weight": 1},
+        "notch-sw": {"localId": 5, "role": "transition", "edge": "inner-sw", "weight": 1},
+        "notch-se": {"localId": 3, "role": "transition", "edge": "inner-se", "weight": 1}
+      }
+    },
+    "woodland-trails": {
+      "kind": "terrain",
+      "biomes": ["forest"],
+      "members": {
+        "moss": {"localId": 136, "role": "ground", "weight": 8},
+        "grass-stems": {"localId": 8, "role": "ground", "weight": 2},
+        "pebble": {"localId": 11, "role": "ground", "weight": 1},
+        "loam": {"localId": 131, "role": "route", "weight": 4},
+        "swept-loam": {"localId": 159, "role": "route", "weight": 1},
+        "upper-left": {"localId": 117, "role": "transition", "edge": "nw", "weight": 1},
+        "top": {"localId": 118, "role": "transition", "edge": "n", "weight": 1},
+        "upper-right": {"localId": 121, "role": "transition", "edge": "ne", "weight": 1},
+        "left": {"localId": 130, "role": "transition", "edge": "w", "weight": 1},
+        "right": {"localId": 134, "role": "transition", "edge": "e", "weight": 1},
+        "lower-left": {"localId": 169, "role": "transition", "edge": "sw", "weight": 1},
+        "bottom": {"localId": 170, "role": "transition", "edge": "s", "weight": 1},
+        "lower-right": {"localId": 173, "role": "transition", "edge": "se", "weight": 1},
+        "notch-nw": {"localId": 109, "role": "transition", "edge": "inner-nw", "weight": 1},
+        "notch-ne": {"localId": 108, "role": "transition", "edge": "inner-ne", "weight": 1},
+        "notch-sw": {"localId": 96, "role": "transition", "edge": "inner-sw", "weight": 1},
+        "notch-se": {"localId": 95, "role": "transition", "edge": "inner-se", "weight": 1},
+        "frayed-top": {"localId": 120, "role": "transition", "edge": "n", "weight": 1},
+        "ragged-bottom": {"localId": 172, "role": "transition", "edge": "s", "weight": 1}
+      }
+    },
+    "grotto-paths": {
+      "kind": "terrain",
+      "biomes": ["cave"],
+      "members": {
+        "moss-stone": {"localId": 36, "role": "ground", "weight": 3},
+        "cracked-moss": {"localId": 58, "role": "ground", "weight": 1},
+        "tuff": {"localId": 31, "role": "route", "weight": 3},
+        "pebbled-tuff": {"localId": 53, "role": "route", "weight": 1},
+        "upper-left": {"localId": 20, "role": "transition", "edge": "nw", "weight": 1},
+        "top": {"localId": 21, "role": "transition", "edge": "n", "weight": 1},
+        "upper-right": {"localId": 24, "role": "transition", "edge": "ne", "weight": 1},
+        "left": {"localId": 30, "role": "transition", "edge": "w", "weight": 1},
+        "right": {"localId": 34, "role": "transition", "edge": "e", "weight": 1},
+        "lower-left": {"localId": 60, "role": "transition", "edge": "sw", "weight": 1},
+        "bottom": {"localId": 61, "role": "transition", "edge": "s", "weight": 1},
+        "lower-right": {"localId": 64, "role": "transition", "edge": "se", "weight": 1},
+        "notch-nw": {"localId": 15, "role": "transition", "edge": "inner-nw", "weight": 1},
+        "notch-ne": {"localId": 14, "role": "transition", "edge": "inner-ne", "weight": 1},
+        "notch-sw": {"localId": 5, "role": "transition", "edge": "inner-sw", "weight": 1},
+        "notch-se": {"localId": 4, "role": "transition", "edge": "inner-se", "weight": 1},
+        "rocky-top": {"localId": 23, "role": "transition", "edge": "n", "weight": 1},
+        "rocky-left": {"localId": 50, "role": "transition", "edge": "w", "weight": 1}
+      }
+    },
+    "grotto-ledges": {
+      "kind": "terrain",
+      "biomes": ["cave"],
+      "members": {
+        "bedrock": {"localId": 13, "role": "solid-terrain", "weight": 1},
+        "upper-left": {"localId": 0, "role": "transition", "edge": "nw", "weight": 1},
+        "top": {"localId": 1, "role": "transition", "edge": "n", "weight": 1},
+        "upper-right": {"localId": 5, "role": "transition", "edge": "ne", "weight": 1},
+        "left": {"localId": 12, "role": "transition", "edge": "w", "weight": 1},
+        "right": {"localId": 17, "role": "transition", "edge": "e", "weight": 1},
+        "lower-left": {"localId": 30, "role": "transition", "edge": "sw", "weight": 1},
+        "bottom": {"localId": 31, "role": "transition", "edge": "s", "weight": 1},
+        "lower-right": {"localId": 35, "role": "transition", "edge": "se", "weight": 1},
+        "notch-nw": {"localId": 47, "role": "transition", "edge": "inner-nw", "weight": 1},
+        "notch-ne": {"localId": 42, "role": "transition", "edge": "inner-ne", "weight": 1},
+        "notch-sw": {"localId": 48, "role": "transition", "edge": "inner-sw", "weight": 1},
+        "notch-se": {"localId": 53, "role": "transition", "edge": "inner-se", "weight": 1},
+        "split-face": {"localId": 33, "role": "transition", "edge": "s", "weight": 1},
+        "split-rim": {"localId": 3, "role": "transition", "edge": "n", "weight": 1}
+      }
+    },
+    "vault-paving": {
+      "kind": "terrain",
+      "biomes": ["dungeon"],
+      "members": {
+        "cobbles": {"localId": 91, "role": "ground", "weight": 3},
+        "weathered-cobbles": {"localId": 102, "role": "ground", "weight": 1},
+        "slate": {"localId": 15, "role": "route", "weight": 1},
+        "upper-left": {"localId": 4, "role": "transition", "edge": "nw", "weight": 1},
+        "top": {"localId": 5, "role": "transition", "edge": "n", "weight": 1},
+        "upper-right": {"localId": 7, "role": "transition", "edge": "ne", "weight": 1},
+        "left": {"localId": 14, "role": "transition", "edge": "w", "weight": 1},
+        "right": {"localId": 17, "role": "transition", "edge": "e", "weight": 1},
+        "lower-left": {"localId": 34, "role": "transition", "edge": "sw", "weight": 1},
+        "bottom": {"localId": 35, "role": "transition", "edge": "s", "weight": 1},
+        "lower-right": {"localId": 37, "role": "transition", "edge": "se", "weight": 1},
+        "notch-nw": {"localId": 8, "role": "transition", "edge": "inner-nw", "weight": 1},
+        "notch-ne": {"localId": 9, "role": "transition", "edge": "inner-ne", "weight": 1},
+        "notch-sw": {"localId": 18, "role": "transition", "edge": "inner-sw", "weight": 1},
+        "notch-se": {"localId": 19, "role": "transition", "edge": "inner-se", "weight": 1}
+      }
+    },
+    "vault-walls": {
+      "kind": "terrain",
+      "biomes": ["dungeon"],
+      "members": {
+        "wall-core": {"localId": 16, "role": "solid-terrain", "weight": 1},
+        "upper-left": {"localId": 0, "role": "transition", "edge": "nw", "weight": 1},
+        "top": {"localId": 2, "role": "transition", "edge": "n", "weight": 1},
+        "upper-right": {"localId": 4, "role": "transition", "edge": "ne", "weight": 1},
+        "left": {"localId": 14, "role": "transition", "edge": "w", "weight": 1},
+        "right": {"localId": 18, "role": "transition", "edge": "e", "weight": 1},
+        "lower-left": {"localId": 28, "role": "transition", "edge": "sw", "weight": 1},
+        "bottom": {"localId": 30, "role": "transition", "edge": "s", "weight": 1},
+        "lower-right": {"localId": 32, "role": "transition", "edge": "se", "weight": 1},
+        "notch-nw": {"localId": 34, "role": "transition", "edge": "inner-nw", "weight": 1},
+        "notch-ne": {"localId": 33, "role": "transition", "edge": "inner-ne", "weight": 1},
+        "notch-sw": {"localId": 27, "role": "transition", "edge": "inner-sw", "weight": 1},
+        "notch-se": {"localId": 26, "role": "transition", "edge": "inner-se", "weight": 1},
+        "upper-buttress": {"localId": 1, "role": "transition", "edge": "n", "weight": 1},
+        "lower-buttress": {"localId": 29, "role": "transition", "edge": "s", "weight": 1},
+        "left-buttress": {"localId": 7, "role": "transition", "edge": "w", "weight": 1},
+        "right-buttress": {"localId": 11, "role": "transition", "edge": "e", "weight": 1}
       }
     },
     "village-yards": {
       "kind": "collection",
       "biomes": ["city"],
       "members": {
-        "cottage": {"localId": 3, "role": "building", "weight": 1},
+        "cottage": {"localId": 3, "role": "building", "weight": 3},
         "flowers": {"localId": 7, "role": "decor", "weight": 2},
-        "blooms": {"localId": 11, "role": "decor", "weight": 1}
+        "blooms": {"localId": 11, "role": "decor", "weight": 1},
+        "guildhall": {"localId": 15, "role": "building", "weight": 1},
+        "timber-loft": {"localId": 19, "role": "building", "weight": 2},
+        "handcart": {"localId": 23, "role": "solid-prop", "weight": 1},
+        "laden-cart": {"localId": 27, "role": "solid-prop", "weight": 1}
+      }
+    },
+    "woodland-understory": {
+      "kind": "collection",
+      "biomes": ["forest"],
+      "members": {
+        "ash": {"localId": 1, "role": "solid-prop", "weight": 6},
+        "snag": {"localId": 4, "role": "solid-prop", "weight": 2},
+        "beech": {"localId": 6, "role": "solid-prop", "weight": 4},
+        "stump": {"localId": 7, "role": "solid-prop", "weight": 2},
+        "wood-sorrel": {"localId": 9, "role": "decor", "weight": 3},
+        "fiddleheads": {"localId": 12, "role": "decor", "weight": 2},
+        "berry-sprig": {"localId": 14, "role": "decor", "weight": 1}
+      }
+    },
+    "grotto-outcrops": {
+      "kind": "collection",
+      "biomes": ["cave"],
+      "members": {
+        "spire": {"localId": 2, "role": "solid-prop", "weight": 3},
+        "reed-organ": {"localId": 5, "role": "solid-prop", "weight": 1},
+        "cap-pair": {"localId": 8, "role": "decor", "weight": 3},
+        "sulphur-cap": {"localId": 11, "role": "decor", "weight": 2},
+        "pale-tuft": {"localId": 14, "role": "decor", "weight": 1}
+      }
+    },
+    "vault-reliquary": {
+      "kind": "collection",
+      "biomes": ["dungeon"],
+      "members": {
+        "pillar": {"localId": 2, "role": "solid-prop", "weight": 4},
+        "brazier": {"localId": 5, "role": "solid-prop", "weight": 2},
+        "lectern": {"localId": 8, "role": "solid-prop", "weight": 1},
+        "discarded-books": {"localId": 11, "role": "decor", "weight": 2},
+        "earthenware": {"localId": 14, "role": "decor", "weight": 1}
       }
     }
   },
   "recipes": {
+    "forest": {
+      "terrain": {"woodland-trails": 1},
+      "collections": {"woodland-understory": 1},
+      "landmarkTerrain": {"woodland-trails:moss": 6, "woodland-trails:grass-stems": 2, "woodland-trails:pebble": 1}
+    },
     "city": {
       "terrain": {"village-lanes": 1},
       "collections": {"village-yards": 1},
       "landmarkTerrain": {"village-lanes:grass": 2, "village-lanes:meadow": 1}
+    },
+    "cave": {
+      "terrain": {"grotto-paths": 1, "grotto-ledges": 1},
+      "collections": {"grotto-outcrops": 1},
+      "landmarkTerrain": {"grotto-paths:tuff": 3, "grotto-paths:pebbled-tuff": 1}
+    },
+    "dungeon": {
+      "terrain": {"vault-paving": 1, "vault-walls": 1},
+      "collections": {"vault-reliquary": 1},
+      "landmarkTerrain": {"vault-paving:cobbles": 3, "vault-paving:weathered-cobbles": 1}
     }
   }
 }

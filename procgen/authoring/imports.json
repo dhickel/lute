@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "artEdition": "village-v1",
+  "artEdition": "four-realms-v2",
   "packs": {
     "FLSET1_v1.1": {
       "license": "license.txt",
@@ -9,7 +9,9 @@
         "_PNG/FLSET1_ground.png": {
           "sha256": "8894982a069a33caa0d946943c8b7a1de3b376f2cefc0ada428f82ac3311c266",
           "size": [1024, 1056],
-          "cropsXYWH": {"village-lanes": [0, 224, 96, 480]}
+          "cropsXYWH": {
+            "village-lanes": [0, 224, 192, 480]
+          }
         },
         "_PNG/FLSET1_ground_dec_props.png": {
           "sha256": "f033649bd997342c50eaf7aabb3d971fd85195bf7895a64667fa1783c4d7c38f",
@@ -18,14 +20,92 @@
         }
       }
     },
+    "RPGW_AncientForest_v1.0": {
+      "license": "_license.txt",
+      "licenseSha256": "9cb13f5277b58cfe2f7d496a5255ea55ec547a437c94fdd18ada2698e11e373a",
+      "sheets": {
+        "_PNG/MainLev.png": {
+          "sha256": "7c1e377a0aa16485b817c936d889e89507a7e8e10894a09b747fa1dd40b839b3",
+          "size": [1728, 1568],
+          "cropsXYWH": {
+            "woodland-trails": [320, 448, 416, 448]
+          }
+        },
+        "_PNG/Decorative.png": {
+          "sha256": "6ab815bc88d1e2c95e2ad53e1c8c3e5300d321e8ccf6636e7bef6f892eb97a17",
+          "size": [1664, 736],
+          "cropsXYWH": {"woodland-ash": [480, 0, 160, 256], "woodland-snag": [0, 0, 160, 288], "woodland-beech": [800, 0, 160, 224], "woodland-stump": [1288, 0, 176, 160], "woodland-wood-sorrel": [448, 448, 32, 32], "woodland-fiddleheads": [416, 512, 32, 32], "woodland-berry-sprig": [544, 288, 32, 32]}
+        }
+      }
+    },
+    "RPGW_DeepCave_v1.0": {
+      "license": "_license.txt",
+      "licenseSha256": "9cb13f5277b58cfe2f7d496a5255ea55ec547a437c94fdd18ada2698e11e373a",
+      "sheets": {
+        "_PNG/MainLev.png": {
+          "sha256": "fb36ec7d8f8ba45d8560b7d6797d9f4856aa8d1e09f9d06ff57e17bd43f40ae4",
+          "size": [1216, 1344],
+          "cropsXYWH": {
+            "grotto-paths": [320, 448, 320, 224],
+            "grotto-ledges": [1024, 352, 192, 288]
+          }
+        },
+        "_PNG/Decorative.png": {
+          "sha256": "73030eedbd228de6dd4e74371dc94f2e83fc98bd8eff81c84235d04052f9cd37",
+          "size": [640, 1024],
+          "cropsXYWH": {"grotto-spire": [0, 0, 64, 64], "grotto-reed-organ": [192, 330, 120, 148], "grotto-cap-pair": [448, 480, 32, 32], "grotto-sulphur-cap": [320, 992, 32, 32], "grotto-pale-tuft": [320, 192, 32, 32]}
+        }
+      }
+    },
     "FL_Houses_v1.0": {
       "license": "license.txt",
       "licenseSha256": "ddf1580957a27c87d650ff08445b5c055eebb3a5b5234691fe0c02824d411103",
       "sheets": {
+        "_PNG/Interriors/Floors/FL_Houses_int_Floors.png": {
+          "sha256": "ddb5b44c423a9115be4fe94a67a1527e7621c5c92eb7739d32de3fda32770e79",
+          "size": [896, 1024],
+          "cropsXYWH": {
+            "vault-paving": [320, 0, 320, 384]
+          }
+        },
         "_PNG/FL_Houses_Houses.png": {
           "sha256": "dd5c2afdf06e97f36d2ec2afb62d22848efd88803fbc8610a7973b1411315305",
           "size": [1920, 1120],
-          "cropsXYWH": {"village-cottage": [0, 0, 160, 192]}
+          "cropsXYWH": {"village-cottage": [0, 0, 160, 192], "village-guildhall": [424, 512, 280, 320], "village-timber-loft": [992, 224, 192, 320]}
+        },
+        "_PNG/FL_Houses_decoratives.png": {
+          "sha256": "1227d287edcec545e313d6e2170d7f48d7bcc57128810fd6eabf2f4aea596a10",
+          "size": [928, 1152],
+          "cropsXYWH": {"village-handcart": [0, 864, 96, 64], "village-laden-cart": [96, 864, 96, 64]}
+        }
+      }
+    },
+    "RPG_Buildings_CASTLE_v1.0": {
+      "license": "public-license.txt",
+      "licenseSha256": "c7238cc8586547593400b26f99c75e0e148859d27f18ed0fbdbf31573d2033de",
+      "sheets": {
+        "castle_interriors.png": {
+          "sha256": "1a090e48bd8d06212f76168fb82947e6a23bd894fcf0f35658460d498d57227d",
+          "size": [1056, 1280],
+          "cropsXYWH": {
+            "vault-walls": [0, 0, 224, 160]
+          }
+        }
+      }
+    },
+    "MP_Dungeon1_v1.0": {
+      "license": "public-license.txt",
+      "licenseSha256": "c32e9dc1db370aca5eb9794fd4d39e8e1c2b0da2f5aa49a321cd90fdc71d8de9",
+      "sheets": {
+        "mainlevbuild1.png": {
+          "sha256": "cfae98a28a7263c9721c5876ef809b60e28adeb3cbd3478204bcb76915a38855",
+          "size": [1024, 1024],
+          "cropsXYWH": {"vault-pillar": [736, 920, 48, 88]}
+        },
+        "decorative.png": {
+          "sha256": "b6a1fb341d97333ccf0686b5afc771f2ad4f62445892bf01fe48472c6125ec3b",
+          "size": [256, 256],
+          "cropsXYWH": {"vault-brazier": [8, 0, 32, 64], "vault-lectern": [48, 72, 32, 52], "vault-discarded-books": [188, 55, 32, 32], "vault-earthenware": [30, 217, 32, 32]}
         }
       }
     }

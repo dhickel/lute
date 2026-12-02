@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" orientation="orthogonal" renderorder="right-down" width="14" height="5" tilewidth="32" tileheight="32" infinite="0" nextlayerid="2" nextobjectid="1">
+ <tileset firstgid="1" source="woodland-trails.tsx" />
+ <layer id="1" name="Outer bank, inset and material variants" width="14" height="5">
+  <data encoding="csv">
+118,119,119,122,0,0,96,171,97,0,0,137,0,9,
+131,132,132,135,0,0,135,137,131,0,0,12,0,132,
+131,132,132,135,0,0,109,119,110,0,0,160,0,121,
+170,171,171,174,0,0,0,0,0,0,0,173,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0
+ </data>
+ </layer>
+</map>
