@@ -49,6 +49,8 @@ public final class ProcgenExportTest {
             }
             return;
         }
+        String cottageName = args.length == 3 ? args[2] : null;
+        if (cottageName != null) { check(cottageName.matches("cottage_(old|new)"), "unknown cottage verification export"); }
         var config = new Lwjgl3ApplicationConfiguration();
         config.setInitialVisible(false);
         config.disableAudio(true);
@@ -59,7 +61,11 @@ public final class ProcgenExportTest {
                 game.create(); // Normal menu startup, no direct-map switch or modified settings.
                 try {
                     DataLoader.loadGameData();
-                    for (var settings : SAMPLES) { prepare(game, MapGenerator.generate(catalog, movement, settings)); }
+                    for (var settings : SAMPLES) {
+                        if (cottageName == null || settings.preset() == CITY) {
+                            prepare(game, MapGenerator.generate(catalog, movement, settings), cottageName);
+                        }
+                    }
                 } finally { game.dispose(); Gdx.app.exit(); }
             }
         }, config);
@@ -67,7 +73,7 @@ public final class ProcgenExportTest {
 
     private static String name(MapSettings s) { return "lab_check_" + s.preset().name().toLowerCase(Locale.ROOT); }
 
-    private static void prepare(GameCore game, GeneratedMap expected) {
+    private static void prepare(GameCore game, GeneratedMap expected, String cottageName) {
         var engine = game.getEngine();
         var service = game.getAssetService();
         var world = new World(Vector2.Zero, true);
@@ -82,7 +88,7 @@ public final class ProcgenExportTest {
         engine.addSystem(new PhysicSystem(world, GameConsts.PHYSIC_INTERVAL));
         engine.addSystem(render);
         engine.addSystem(tiled);
-        String name = name(expected.settings());
+        String name = cottageName == null ? name(expected.settings()) : cottageName;
         try {
             tiled.showMap(ManifestLoader.parseMapManifest(name));
             var triggers = tiled.getMapTriggers();
@@ -107,6 +113,7 @@ public final class ProcgenExportTest {
             checkObjects(game, expected, map, first, atlas, used, bodySet);
             check(atlas.getRegions().size == used.size(), "unused definitions packed");
             checkTerrain(expected, world, bodySet, solids);
+            if (cottageName != null) { checkCottagePixels(game, expected, cottageName); }
             render.update(0);
             System.out.printf(Locale.ROOT, "%s %dx%d: %d regions, %d terrain bodies, %d static objects, %d Box2D fixtures%n",
                 name, expected.settings().width(), expected.settings().height(), used.size(), solids, bodySet.size(), world.getFixtureCount());
@@ -174,6 +181,25 @@ public final class ProcgenExportTest {
             for (int j = 0; j < t.fixtures().size(); j++) { checkBox(body.getFixtureList().get(j), p.fixture(j), mapH); }
             check(bodies.add(body), "reused object body");
         }
+    }
+
+    /** Same corner oracle as ordinary runtime parity, but expected bounds come from GL on/off pixel differences. */
+    private static void checkCottagePixels(GameCore game, GeneratedMap map, String name) {
+        var rows = new FileHandle(SCRATCH.resolve(name).resolve("preview.xywh").toFile()).readString().lines().toList();
+        check(rows.size() >= 2, "expected repeated preview foundations");
+        int n = 0;
+        for (int i = 0; i < map.objects().size(); i++) {
+            var p = map.objects().get(i);
+            if (!"village-cottage".equals(p.tile().atlasKey())) { continue; }
+            var row = Arrays.stream(rows.get(n++).split(" ")).mapToInt(Integer::parseInt).toArray();
+            check(row.length == 6 && p.x() == row[0] && p.bottom() == row[1], "wrong preview placement");
+            var rect = new ProcgenCatalog.Rect(row[2], row[3], row[4], row[5]);
+            var body = Physic.MAPPER.get(game.getEngine().getEntities().get(i)).getBody();
+            check(body.getFixtureList().size == 1, "expected one shared cottage foundation");
+            checkBox(body.getFixtureList().first(), rect, map.settings().height() * map.catalog().cellSize());
+            System.out.printf("%s anchor=(%d,%d): Box2D matches GL XYWH=(%d,%d,%d,%d)%n", name, row[0], row[1], row[2], row[3], row[4], row[5]);
+        }
+        check(n == rows.size(), "unmatched preview foundations");
     }
 
     private static void checkTerrain(GeneratedMap map, World world, Set<Body> objects, int solids) {

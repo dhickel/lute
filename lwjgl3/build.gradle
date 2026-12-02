@@ -110,6 +110,9 @@ tasks.register('procgenSpikeTest', JavaExec) {
       }
       workingDir = scratch.resolve('assets').toFile()
       args mode, providers.gradleProperty('procgenRevision').get()
+      if (mode == 'runtime' && providers.gradleProperty('procgenCityName').present) {
+        args providers.gradleProperty('procgenCityName').get()
+      }
     }
   }
 }

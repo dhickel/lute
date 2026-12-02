@@ -17,6 +17,7 @@ Tiled tile-object physics configuration and embedded collision shapes.
 - Both classes create static bodies from embedded tile collision shapes and require at least one shape. They do not use the former `isPhysics` or `physicBodyType` flags. `TiledPhysics.fixtureDefOf` reads shape friction, restitution, density and sensor properties.
 - Animated scenery uses nested `animation` properties parsed as `AnimationData`: `atlasKey`, `speed`, `frameInterval` and `soundFrame`. It does not use legacy `keyFrames`. `PhysicObject` uses `atlasKey` directly. Both resolve regions through the map atlas.
 - Map GIDs resolve to external tilesets using `local tile ID = gid - firstgid`. In the saved map, five GID 2666 trees resolve to tile 7 in `raw_assets/maps/test_tiled/objects/objects.tsx`; that tile is an `AnimatedPhysicObject` with an embedded ellipse. The separate `Collisions` layer is empty.
+- For procgen cottages, edit the shared `foundation` rectangle on the canonical tile in `procgen/authoring/village-yards.tsx`, not a gallery placement. Reprovision to a new revision, regenerate, and export under a new name; existing exports and their referenced revisions remain unchanged. `reserveImage` and `spacingPx` control placement reservation and spacing, not fixture geometry. See [the lab workflow](../../docs/procgen-lab.md).
 - Standalone non-graphics Box2D checks need both `GdxNativesLoader.load()` and `Box2D.init()`. A parser-only harness constructing a `TiledMapTileMapObject` also needs a texture fixture rather than an empty region.
 
 ## Historical Flag Diagnosis
