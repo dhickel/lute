@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "artEdition": "test",
+  "packs": {
+    "Test Shapes": {
+      "license": "license.txt",
+      "licenseSha256": "376488aa4c4b83285f12b17b379f85222788b6e29972d4d34a93d180ea4643b0",
+      "sheets": {
+        "bed.png": {
+          "sha256": "a6c36acb8ed003cbcf223ec4175bb0c9135133bd3cbaf352b18883d040e6ae53",
+          "size": [
+            240,
+            16
+          ],
+          "cropsXYWH": {
+            "bed": [
+              0,
+              0,
+              240,
+              16
+            ]
+          }
+        },
+        "porch-e.png": {
+          "sha256": "20617185d5d5a1ca80c063e013e5cfa29f0704991c1b22f0b2155f8d868a1bdd",
+          "size": [
+            31,
+            35
+          ],
+          "cropsXYWH": {
+            "porch-e": [
+              0,
+              0,
+              31,
+              35
+            ]
+          }
+        },
+        "porch-n.png": {
+          "sha256": "20617185d5d5a1ca80c063e013e5cfa29f0704991c1b22f0b2155f8d868a1bdd",
+          "size": [
+            31,
+            35
+          ],
+          "cropsXYWH": {
+            "porch-n": [
+              0,
+              0,
+              31,
+              35
+            ]
+          }
+        },
+        "porch-s.png": {
+          "sha256": "20617185d5d5a1ca80c063e013e5cfa29f0704991c1b22f0b2155f8d868a1bdd",
+          "size": [
+            31,
+            35
+          ],
+          "cropsXYWH": {
+            "porch-s": [
+              0,
+              0,
+              31,
+              35
+            ]
+          }
+        },
+        "porch-w.png": {
+          "sha256": "20617185d5d5a1ca80c063e013e5cfa29f0704991c1b22f0b2155f8d868a1bdd",
+          "size": [
+            31,
+            35
+          ],
+          "cropsXYWH": {
+            "porch-w": [
+              0,
+              0,
+              31,
+              35
+            ]
+          }
+        },
+        "post.png": {
+          "sha256": "e0217e796d21e5c60c1d661a4cde8f9d013476ae097d37f7d92a94cc7f9fbc61",
+          "size": [
+            12,
+            15
+          ],
+          "cropsXYWH": {
+            "post": [
+              0,
+              0,
+              12,
+              15
+            ]
+          }
+        },
+        "speck.png": {
+          "sha256": "e0217e796d21e5c60c1d661a4cde8f9d013476ae097d37f7d92a94cc7f9fbc61",
+          "size": [
+            12,
+            15
+          ],
+          "cropsXYWH": {
+            "speck": [
+              0,
+              0,
+              12,
+              15
+            ]
+          }
+        },
+        "stone.png": {
+          "sha256": "003c73ef8344f7eb96bfd5738a81de6ddf9c2adfa433c106b9198698051c3e32",
+          "size": [
+            208,
+            16
+          ],
+          "cropsXYWH": {
+            "stone": [
+              0,
+              0,
+              208,
+              16
+            ]
+          }
+        },
+        "litter.png": {
+          "sha256": "9e9eb00aaedef26868f0c961ed36064d5b05662f3408894c487ccf5577498283",
+          "size": [
+            8,
+            5
+          ],
+          "cropsXYWH": {
+            "litter": [
+              0,
+              0,
+              8,
+              5
+            ]
+          }
+        }
+      }
+    }
+  }
+}
