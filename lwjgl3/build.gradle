@@ -33,6 +33,7 @@ dependencies {
   implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
   implementation project(':core')
   testImplementation project(':util') // exercise generation and the real TMX loader in the same GL regression
+  testImplementation project(':procgen-lab') // source exporter; never a game runtime dependency
 
   if(enableGraalNative == 'true') {
     implementation "io.github.berstanio:gdx-svmhelper-backend-lwjgl3:$graalHelperVersion"
@@ -91,6 +92,25 @@ tasks.register('procgenSpikeTest', JavaExec) {
       throw new GradleException('Run python3 test-fixtures/procgen-spike/spike.py to provision scratch inputs')
     }
     workingDir = new File(scratch, 'assets')
+  }
+}
+
+// Explicit real-data compatibility checks. The caller supplies a fresh scratch copy (see verify.sh).
+['procgenExportSamples': 'export', 'procgenRuntimeTest': 'runtime'].each { taskName, mode ->
+  tasks.register(taskName, JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath - files(sourceSets.main.output.resourcesDir) + files('src/main/resources')
+    mainClass = 'io.mindspice.lute.engine.lwjgl3.ProcgenExportTest'
+    jvmArgs '--enable-native-access=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED'
+    doFirst {
+      def scratchDir = providers.gradleProperty('procgenScratch').get()
+      def scratch = new File(scratchDir).toPath().toRealPath()
+      if (scratch.startsWith(rootProject.projectDir.toPath().toRealPath())) {
+        throw new GradleException('Provision scratch outside the checkout')
+      }
+      workingDir = scratch.resolve('assets').toFile()
+      args mode, providers.gradleProperty('procgenRevision').get()
+    }
   }
 }
 

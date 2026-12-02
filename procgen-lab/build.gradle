@@ -1,0 +1,13 @@
+dependencies {
+  implementation project(':core')
+  implementation 'tools.jackson.core:jackson-databind:3.3.0'
+  testImplementation 'org.junit.jupiter:junit-jupiter:5.14.3'
+  testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.14.3'
+}
+
+tasks.named('test', Test) {
+  useJUnitPlatform()
+  workingDir = rootProject.projectDir
+  inputs.dir(rootProject.file('core/src/test/resources/procgen/inputs'))
+  inputs.dir(rootProject.file('core/src/test/resources/data-loader'))
+}
