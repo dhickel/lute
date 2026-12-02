@@ -1,0 +1,23 @@
+<map version="1.10" orientation="orthogonal" renderorder="right-down" infinite="0" width="12" height="8" tilewidth="32" tileheight="32">
+  <tileset firstgid="1" source="mill-hamlet-workyards.tsx" />
+  <layer id="1" name="Pieces" width="12" height="8">
+    <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="2" name="Objects">
+    <object id="1" gid="1" x="0" y="96" width="85" height="79" />
+    <object id="2" gid="2" x="128" y="96" width="64" height="75" />
+    <object id="3" gid="3" x="256" y="96" width="90" height="67" />
+    <object id="4" gid="4" x="0" y="224" width="93" height="51" />
+    <object id="5" gid="5" x="128" y="224" width="96" height="78" />
+    <object id="6" gid="6" x="256" y="224" width="74" height="47" />
+  </objectgroup>
+</map>

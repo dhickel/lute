@@ -1,0 +1,21 @@
+<map version="1.10" orientation="orthogonal" renderorder="right-down" infinite="0" width="10" height="8" tilewidth="32" tileheight="32">
+  <tileset firstgid="1" source="harbor-settlement-wares.tsx" />
+  <layer id="1" name="Pieces" width="10" height="8">
+    <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="2" name="Objects">
+    <object id="1" gid="1" x="0" y="96" width="39" height="52" />
+    <object id="2" gid="2" x="160" y="96" width="128" height="62" />
+    <object id="3" gid="3" x="0" y="224" width="113" height="65" />
+    <object id="4" gid="4" x="160" y="224" width="49" height="72" />
+  </objectgroup>
+</map>

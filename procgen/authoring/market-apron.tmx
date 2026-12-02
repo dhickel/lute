@@ -1,0 +1,10 @@
+<map version="1.10" orientation="orthogonal" renderorder="right-down" infinite="0" width="4" height="2" tilewidth="32" tileheight="32">
+  <tileset firstgid="1" source="market-apron.tsx" />
+  <layer id="1" name="Pieces" width="4" height="2">
+    <data encoding="csv">
+1,0,2,0,
+0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="2" name="Objects" />
+</map>

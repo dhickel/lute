@@ -1,0 +1,11 @@
+<map version="1.10" orientation="orthogonal" renderorder="right-down" infinite="0" width="8" height="3" tilewidth="32" tileheight="32">
+  <tileset firstgid="1" source="timber-market-details.tsx" />
+  <layer id="1" name="Pieces" width="8" height="3">
+    <data encoding="csv">
+0,0,0,0,0,0,0,0,
+1,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="2" name="Objects" />
+</map>

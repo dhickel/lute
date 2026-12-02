@@ -1,0 +1,19 @@
+<map version="1.10" orientation="orthogonal" renderorder="right-down" infinite="0" width="20" height="8" tilewidth="32" tileheight="32">
+  <tileset firstgid="1" source="harbor-settlement-slips.tsx" />
+  <layer id="1" name="Pieces" width="20" height="8">
+    <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="2" name="Objects">
+    <object id="1" gid="1" x="0" y="224" width="104" height="113" />
+    <object id="2" gid="2" x="320" y="224" width="277" height="201" />
+  </objectgroup>
+</map>

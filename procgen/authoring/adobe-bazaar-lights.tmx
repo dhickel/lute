@@ -1,0 +1,15 @@
+<map version="1.10" orientation="orthogonal" renderorder="right-down" infinite="0" width="4" height="4" tilewidth="32" tileheight="32">
+  <tileset firstgid="1" source="adobe-bazaar-lights.tsx" />
+  <layer id="1" name="Pieces" width="4" height="4">
+    <data encoding="csv">
+0,0,0,0,
+0,0,0,0,
+0,0,0,0,
+0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="2" name="Objects">
+    <object id="1" gid="1" x="0" y="96" width="28" height="88" />
+    <object id="2" gid="2" x="64" y="96" width="29" height="66" />
+  </objectgroup>
+</map>

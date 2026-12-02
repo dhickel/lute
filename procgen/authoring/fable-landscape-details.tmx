@@ -1,0 +1,22 @@
+<map version="1.10" orientation="orthogonal" renderorder="right-down" infinite="0" width="12" height="12" tilewidth="32" tileheight="32">
+  <tileset firstgid="1" source="fable-landscape-details.tsx" />
+  <layer id="1" name="Pieces" width="12" height="12">
+    <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,
+1,0,0,0,2,0,0,0,3,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+4,0,0,0,5,0,0,0,6,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+7,0,0,0,8,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+10,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="2" name="Objects">
+    <object id="1" gid="9" x="256" y="256" width="76" height="35" />
+  </objectgroup>
+</map>

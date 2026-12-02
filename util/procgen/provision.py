@@ -22,7 +22,7 @@ def safe_path(path):
 
 
 def relative_path(value):
-    require(isinstance(value, str) and all(re.fullmatch(r'[\w ()-][\w ().-]*', p) and p == p.strip()
+    require(isinstance(value, str) and all(re.fullmatch(r'[\w !()-][\w (),.!-]*', p) and p == p.strip()
             for p in value.split('/')), f'unsafe pack path {value!r}')
     return value
 
@@ -51,13 +51,14 @@ def int_list(value, length, low):
 
 def import_images(recipe, packs):
     fields(recipe, 'schema artEdition packs')
-    integer(recipe['schema'], 1, 1)
+    version = integer(recipe['schema'], 1, 2)
     prefix = f'.art/{slug(recipe["artEdition"])}/'
     images = {}
     for pack, source in mapping(recipe['packs'], 'packs'):
         with context(pack):
             require('/' not in relative_path(pack), 'expected a single versioned pack directory')
-            fields(source, 'license licenseSha256 sheets')
+            fields(source, 'license licenseSha256 sheets' + (' assemblies' if version == 2 else ''))
+            sheets = {}
             require(authenticated(packs / pack, source['license'], source['licenseSha256']).strip(), 'empty license')
             for name, spec in mapping(source['sheets'], 'sheets'):
                 with context(name):
@@ -65,7 +66,11 @@ def import_images(recipe, packs):
                     data = authenticated(packs / pack, name, spec['sha256'])
                     with Image.open(io.BytesIO(data), formats=['PNG']) as sheet:
                         require(list(sheet.size) == int_list(spec['size'], 2, 1), f'unexpected PNG dimensions {sheet.size}')
-                        for key, rect in mapping(spec['cropsXYWH'], 'cropsXYWH'):
+                        if version == 2:
+                            sheets[name] = sheet.convert('RGBA')
+                        crops = spec['cropsXYWH']
+                        require(isinstance(crops, dict), 'expected cropsXYWH object')
+                        for key, rect in crops.items():
                             with context(key):
                                 path = prefix + slug(key) + '.png'
                                 require(path not in images, 'duplicate crop key')
@@ -74,6 +79,33 @@ def import_images(recipe, packs):
                                 crop = sheet.crop((x, y, x+w, y+h)).convert('RGBA')
                                 require(crop.getchannel('A').getbbox(), 'blank crop')
                                 images[path] = crop
+            if version == 2:
+                assemblies = source['assemblies']
+                require(isinstance(assemblies, dict), 'expected assemblies object')
+                used = {name for name, spec in source['sheets'].items() if spec['cropsXYWH']}
+                for key, piece in assemblies.items():
+                    with context(slug(key)):
+                        fields(piece, 'size layers')
+                        w, h = int_list(piece['size'], 2, 1)
+                        require(w <= 2048 and h <= 2048, 'assembly exceeds native pack page')
+                        path = prefix + key + '.png'
+                        require(path not in images, 'duplicate piece key')
+                        require(isinstance(piece['layers'], list) and piece['layers'], 'empty assembly')
+                        result = Image.new('RGBA', (w, h))
+                        for layer in piece['layers']:
+                            fields(layer, 'sheet rect at')
+                            name = layer['sheet']
+                            require(name in sheets, f'unknown assembly sheet {name}')
+                            used.add(name)
+                            sheet = sheets[name]
+                            x, y, sw, sh = int_list(layer['rect'], 4, 0)
+                            dx, dy = int_list(layer['at'], 2, 0)
+                            require(0 < sw <= min(w - dx, sheet.width - x) and
+                                    0 < sh <= min(h - dy, sheet.height - y), 'assembly layer outside native bounds')
+                            result.alpha_composite(sheet.crop((x, y, x + sw, y + sh)), (dx, dy))
+                        require(result.getchannel('A').getbbox(), 'blank assembly')
+                        images[path] = result
+                require(used == sheets.keys(), 'unreferenced assembly sheet')
     return images
 
 
@@ -184,6 +216,10 @@ def main():
     parser.add_argument('--packs', type=Path, default=Path.home() / 'Assets/tilesets')
     args = parser.parse_args()
     try:
+        library = REPO / 'procgen/library/sources.json'
+        if library.exists():
+            from library import build
+            build(REPO, args.packs)
         print(provision(REPO, args.packs) / 'catalog.json')
     except (ValueError, OSError, Image.DecompressionBombError) as error:
         parser.exit(1, f'provision: {error}\n')

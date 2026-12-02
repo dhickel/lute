@@ -1,4 +1,6 @@
+from contextlib import redirect_stdout
 import hashlib
+import io
 import json
 from pathlib import Path
 import shutil
@@ -13,6 +15,7 @@ from PIL import Image
 
 TOOL = Path(__file__).resolve().parents[3] / 'procgen'
 sys.path.insert(0, str(TOOL))
+import library
 import provision
 
 
@@ -75,9 +78,10 @@ class ProvisionTest(unittest.TestCase):
         self.yards.write_text('''<tileset name="yards" tilewidth="5" tileheight="4" columns="0" tilecount="2">
         <tile id="2" type="PhysicObject"><properties><property name="atlasKey" value="shed"/>
         <property name="reserveImage" type="bool" value="true"/><property name="spacingPx" type="int" value="3"/>
+        <property name="footprintKind" value="rectangle"/>
         <property name="streetSide" value="w"/><property name="doorOffsetPx" type="int" value="2"/></properties>
         <image source=".art/test/shed.png" width="5" height="4"/>
-        <objectgroup><object id="1" x="2" y="1" width="2" height="3"/></objectgroup></tile>
+        <objectgroup><object id="1" type="foundation" x="2" y="1" width="2" height="3"/></objectgroup></tile>
         <tile id="8"><properties><property name="reserveImage" type="bool" value="false"/>
         <property name="spacingPx" type="int" value="1"/></properties><image source=".art/test/moss.png" width="3" height="3"/></tile></tileset>''')
         (self.author / 'lanes.tmx').write_text(tmx('lanes', '1,2,3,4'))
@@ -112,6 +116,57 @@ class ProvisionTest(unittest.TestCase):
             self.assertEqual(crop.size, (5, 4))
             self.assertEqual(crop.getpixel((0, 0)), (255, 165, 0, 255))
 
+    def test_local_full_sheet_board_and_audit(self):
+        ledger = self.repo / 'procgen/library/sources.json'
+        ledger.parent.mkdir()
+        license_hash = digest(self.pack / 'license.txt')
+        notes = self.pack / 'notes.txt'
+        notes.write_text('Not a tile')
+        record = dict(license=['license.txt', license_hash], sheets={'shapes.png': [self.source['sha256'], 6, 4]},
+                      excluded={'license': {'license.txt': license_hash}, 'pack-notes': {notes.name: digest(notes)}})
+        dump(ledger, dict(packs={self.pack.name: record}, identicalSheets={}))
+        with redirect_stdout(io.StringIO()):
+            output = library.build(self.repo, self.packs, True)
+            self.assertEqual(output, library.build(self.repo, self.packs, True))
+            alien = self.pack / 'not-reviewed.png'
+            alien.write_bytes((self.pack / 'shapes.png').read_bytes())
+            with self.assertRaisesRegex(ValueError, 'unclassified'):
+                library.build(self.repo, self.packs, True)
+            alien.unlink()
+        board = next(output.glob('*/palette.tmx'))
+        xml = ET.parse(board)
+        selectable = ET.parse(board.parent / xml.find('tileset').get('source'))
+        self.assertEqual(selectable.getroot().get('tilecount'), '4')
+        for image in (xml.find('imagelayer/image'), selectable.find('image')):
+            self.assertEqual(digest(board.parent / image.get('source')), self.source['sha256'])
+        self.assertFalse(list(output.rglob('notes.txt')))
+        record['sheets']['shapes.png'][2] = 3  # A partial final frame contains real pixels, not transparent padding.
+        dump(ledger, dict(packs={self.pack.name: record}, identicalSheets={}))
+        with self.assertRaisesRegex(ValueError, 'artwork below last native frame'):
+            library.build(self.repo, self.packs)
+
+    def test_native_assembly_alpha_front_and_schema_two_contract(self):
+        # A two-part front cut from the same native sheet, with a smaller inset over the base.
+        self.imports['schema'] = self.catalog['schema'] = 2
+        del self.crops['shed']
+        assembly = dict(size=[5, 4], layers=[dict(sheet='shapes.png', rect=[0, 0, 5, 4], at=[0, 0]),
+                                               dict(sheet='shapes.png', rect=[16, 0, 2, 2], at=[1, 2])])
+        self.imports['packs'][self.pack.name]['assemblies'] = {'shed': assembly}
+        self.props['members']['workshop']['use'] = 'front'
+        self.props['members']['leaf']['use'] = 'garden'
+        self.recipe.update(family='city', primary=True, form='mill')
+        self.catalog['recipes'] = {'mill-yard': self.recipe}
+        dump(self.author / 'catalog.json', self.catalog)
+        dump(self.author / 'imports.json', self.imports)
+        image = self.run_tool() / '.art/test/shed.png'
+        with Image.open(image) as piece:
+            self.assertEqual(piece.getpixel((1, 2)), (255, 165, 0, 255))
+            self.assertEqual(piece.getpixel((3, 2)), (0, 128, 128, 255))
+        assembly['layers'][1]['at'] = [4, 2]
+        dump(self.author / 'imports.json', self.imports)
+        with self.assertRaisesRegex(ValueError, 'outside native bounds'):
+            self.run_tool()
+
     def test_recipe_combines_two_sheets_and_shares_a_solid_collection(self):
         # Landmark/route and transition choices need not be on the ground sheet.
         flat = self.paving['members'].pop('flat')
@@ -129,8 +184,8 @@ class ProvisionTest(unittest.TestCase):
         (self.author / 'grove.tsx').write_text('''<tileset name="grove" tilewidth="4" tileheight="4" columns="0" tilecount="1">
             <tile id="33" type="PhysicObject"><properties><property name="atlasKey" value="stump"/>
             <property name="reserveImage" type="bool" value="true"/><property name="spacingPx" type="int" value="2"/>
-            </properties><image source=".art/test/stump.png" width="4" height="4"/>
-            <objectgroup><object id="1" x="1" y="1" width="2" height="2"/></objectgroup></tile></tileset>''')
+            <property name="footprintKind" value="ellipse"/></properties><image source=".art/test/stump.png" width="4" height="4"/>
+            <objectgroup><object id="1" type="tree" x="1" y="1" width="2" height="2"><ellipse/></object></objectgroup></tile></tileset>''')
         (self.author / 'grove.tmx').write_text(tmx('grove', '0,0,0,0', '<objectgroup id="2" name="Objects"><object id="1" '
                                                   'gid="34" x="3" y="4" width="4" height="4"/></objectgroup>'))
         self.recipe['collections']['grove'] = 2
@@ -207,7 +262,7 @@ class ProvisionTest(unittest.TestCase):
                 (self.recipe, 'collections', {'yards': 0}, 'integer'),
                 (self.recipe, 'landmarkTerrain', {'lanes:wall': 1}, 'landmark terrain'),
                 (self.props, 'biomes', ['cave'], 'city-only'),
-                (self.catalog, 'schema', 2, 'integer')]:
+                (self.catalog, 'schema', 3, 'integer')]:
             with self.subTest(key=key, bad=bad):
                 original = obj[key]
                 obj[key] = bad
@@ -244,10 +299,19 @@ class ProvisionTest(unittest.TestCase):
                 (self.yards, 'type="PhysicObject"', 'type="AnimatedPhysicObject"', 'incompatible tile type'),
                 (self.yards, 'value="shed"', 'value="other"', 'atlasKey'),
                 (self.yards, '<property name="atlasKey" value="shed"/>', '', 'expected properties'),
+                (self.yards, '<property name="footprintKind" value="rectangle"/>', '', 'footprintKind'),
+                (self.yards, 'value="rectangle"', 'type="bool" value="true"', 'invalid footprintKind'),
+                (self.yards, 'value="rectangle"', 'value="unknown"', 'invalid footprintKind'),
+                (self.yards, 'type="foundation"', 'name="foundation"', 'missing type'),
+                (self.yards, 'type="foundation"', 'type="wall"', 'invalid contact type'),
                 (self.yards, 'type="int" value="2"', 'type="int" value="5"', 'doorOffsetPx'),
                 (self.yards, 'x="2"', 'x="6"', 'collision outside'),
-                (self.yards, 'height="3"/></objectgroup>', 'height="3"><ellipse/></object></objectgroup>', 'ellipse'),
+                (self.yards, 'height="3"/></objectgroup>', 'height="3"><polygon/></object></objectgroup>', 'polygon'),
+                (self.yards, 'height="3"/></objectgroup>', 'height="3"><ellipse/><ellipse/></object></objectgroup>', 'expected one <ellipse>'),
                 (self.yards, 'name="spacingPx" type="int" value="1"', 'name="spacingPx" type="int" value="-1"', 'spacingPx'),
+                (self.yards, '<tile id="8"><properties>', '<tile id="8"><properties><property name="footprintKind" value="rectangle"/>', 'decor: expected properties'),
+                (self.yards, '<tile id="8">', '<tile id="8"><objectgroup/>', 'decor: incompatible collision group'),
+                (self.lanes, 'x="2.5"', 'type="foundation" x="2.5"', 'unsupported attributes'),
                 (self.lanes, '<tile id="3">', '<tile id="2">', 'incompatible collision group'),
                 (self.lanes, 'columns="4"', 'columns="3"', 'grid geometry'),
                 (self.gallery, '0,0,0,9', '0,0,0,0_9', 'decimal integer'),
@@ -268,6 +332,71 @@ class ProvisionTest(unittest.TestCase):
                     self.reject(message)
                 finally:
                     path.write_text(original)
+
+    def test_grid_footprint_declaration_remains_optional(self):
+        tileset = ET.parse(self.lanes)
+        tile = tileset.find('tile')
+        prop = ET.SubElement(tile, 'properties')
+        kind = ET.SubElement(prop, 'property', name='footprintKind', value='mixed')
+        part = ET.SubElement(tile.find('objectgroup'), 'object', id='2', x='0', y='0', width='1', height='1')
+        ET.SubElement(part, 'ellipse')
+        tileset.write(self.lanes)
+        self.reject('invalid footprintKind')  # The new mixed declaration is for placeables only.
+        kind.set('value', 'rectangle')
+        tileset.write(self.lanes)
+        self.reject('footprintKind=rectangle conflicts with mixed')
+        tile.remove(prop)
+        tileset.write(self.lanes)
+        self.run_tool()  # An undeclared heterogeneous grid group remains valid, without contact types.
+
+    def test_contact_type_is_independent_of_footprint_kind(self):
+        tileset = ET.parse(self.yards)
+        tile = tileset.find('tile')
+        foot = tile.find('objectgroup/object')
+        kind = tile.find("properties/property[@name='footprintKind']")
+        # Matching the declared group to a boxed base cannot legalize a boxed tree or pillar.
+        for contact in ('tree', 'pillar', 'round'):
+            with self.subTest(contact=contact):
+                foot.set('type', contact)
+                tileset.write(self.yards)
+                self.reject(f'{contact} requires ellipse')
+        foot.set('type', 'foundation')
+        ET.SubElement(foot, 'ellipse')
+        kind.set('value', 'ellipse')
+        tileset.write(self.yards)
+        self.reject('foundation requires rectangle')
+
+    def test_compound_contact_groups_publish_only_with_exact_kind(self):
+        tileset = ET.parse(self.yards)
+        tile = tileset.find('tile')
+        kind = tile.find("properties/property[@name='footprintKind']")
+        pier = ET.SubElement(tile.find('objectgroup'), 'object', id='2', x='0', y='0', width='1', height='1')
+        ET.SubElement(pier, 'ellipse')
+        kind.set('value', 'mixed')
+        tileset.write(self.yards)
+        self.reject('missing type')  # Even the second part must be classified.
+        pier.set('type', 'pillar')
+        for wrong in ('rectangle', 'ellipse'):
+            kind.set('value', wrong)
+            tileset.write(self.yards)
+            self.reject(f'footprintKind={wrong} conflicts with mixed')
+        kind.set('value', 'mixed')
+        tileset.write(self.yards)
+        mixed = self.run_tool()
+        foot = tile.find('objectgroup/object')
+        foot.set('type', 'round')
+        ET.SubElement(foot, 'ellipse')
+        tileset.write(self.yards)
+        with self.assertRaisesRegex(ValueError, 'footprintKind=mixed conflicts with ellipse'):
+            self.run_tool()
+        kind.set('value', 'ellipse')
+        tileset.write(self.yards)
+        compound = self.run_tool()
+        self.assertNotEqual(mixed, compound)
+        self.assertEqual((compound / 'yards.tsx').read_bytes(), self.yards.read_bytes())
+        parts = ET.parse(mixed / 'yards.tsx').findall('tile/objectgroup/object')
+        self.assertEqual([(o.get('type'), o.find('ellipse') is not None) for o in parts],
+                         [('foundation', False), ('pillar', True)])
 
     def test_existing_outputs_never_repaired_or_adopted_partially(self):
         target = self.run_tool()

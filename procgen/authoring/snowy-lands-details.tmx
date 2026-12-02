@@ -1,0 +1,17 @@
+<map version="1.10" orientation="orthogonal" renderorder="right-down" infinite="0" width="9" height="6" tilewidth="32" tileheight="32">
+  <tileset firstgid="1" source="snowy-lands-details.tsx" />
+  <layer id="1" name="Pieces" width="9" height="6">
+    <data encoding="csv">
+0,0,0,0,0,0,0,0,0,
+1,0,0,2,0,0,3,0,0,
+0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="2" name="Objects">
+    <object id="1" gid="4" x="0" y="160" width="64" height="64" />
+    <object id="2" gid="5" x="96" y="160" width="31" height="55" />
+  </objectgroup>
+</map>

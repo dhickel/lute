@@ -1,0 +1,24 @@
+<map version="1.10" orientation="orthogonal" renderorder="right-down" infinite="0" width="12" height="8" tilewidth="32" tileheight="32">
+  <tileset firstgid="1" source="fable-village-lights.tsx" />
+  <layer id="1" name="Pieces" width="12" height="8">
+    <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="2" name="Objects">
+    <object id="1" gid="1" x="0" y="96" width="43" height="74" />
+    <object id="2" gid="2" x="96" y="96" width="43" height="74" />
+    <object id="3" gid="3" x="192" y="96" width="43" height="74" />
+    <object id="4" gid="4" x="288" y="96" width="43" height="74" />
+    <object id="5" gid="5" x="0" y="224" width="43" height="74" />
+    <object id="6" gid="6" x="96" y="224" width="43" height="74" />
+    <object id="7" gid="7" x="192" y="224" width="50" height="63" />
+  </objectgroup>
+</map>

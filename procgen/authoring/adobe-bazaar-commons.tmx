@@ -1,0 +1,23 @@
+<map version="1.10" orientation="orthogonal" renderorder="right-down" infinite="0" width="14" height="10" tilewidth="32" tileheight="32">
+  <tileset firstgid="1" source="adobe-bazaar-commons.tsx" />
+  <layer id="1" name="Pieces" width="14" height="10">
+    <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="2" name="Objects">
+    <object id="1" gid="1" x="0" y="128" width="67" height="70" />
+    <object id="2" gid="2" x="224" y="128" width="89" height="89" />
+    <object id="3" gid="3" x="0" y="288" width="167" height="110" />
+    <object id="4" gid="4" x="224" y="288" width="143" height="38" />
+  </objectgroup>
+</map>

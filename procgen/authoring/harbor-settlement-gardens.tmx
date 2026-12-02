@@ -1,0 +1,13 @@
+<map version="1.10" orientation="orthogonal" renderorder="right-down" infinite="0" width="8" height="3" tilewidth="32" tileheight="32">
+  <tileset firstgid="1" source="harbor-settlement-gardens.tsx" />
+  <layer id="1" name="Pieces" width="8" height="3">
+    <data encoding="csv">
+0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="2" name="Objects">
+    <object id="1" gid="1" x="0" y="64" width="91" height="38" />
+  </objectgroup>
+</map>

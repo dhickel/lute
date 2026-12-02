@@ -5,6 +5,9 @@ import xml.etree.ElementTree as ET
 from catalog import context, integer, require
 
 
+CONTACT_SHAPES = {'tree': 'ellipse', 'pillar': 'ellipse', 'round': 'ellipse', 'foundation': 'rectangle'}
+
+
 def parse(data, tag):
     # Only native, static Tiled XML; never expand authored declarations.
     text = data.decode('utf-8-sig')
@@ -54,8 +57,8 @@ def single(element, tag, needed=True):
     return children[0] if children else None
 
 
-def native_object(obj, attrs):
-    node(obj, 'id name x y width height rotation visible ' + attrs)
+def native_object(obj, attrs, children=''):
+    node(obj, 'id name x y width height rotation visible ' + attrs, children)
     require(obj.get('visible', '1') == '1' and ('rotation' not in obj.attrib or coord(obj, 'rotation') == 0),
             'hidden or rotated object')
     return coord(obj, 'x'), coord(obj, 'y'), coord(obj, 'width'), coord(obj, 'height')
@@ -87,10 +90,17 @@ def validate_tile(tile, role, key, size):
     dressing = prop or role == 'decor'
     expected = {'reserveImage', 'spacingPx'} if dressing else set()
     if prop:
-        expected.add('atlasKey')
+        expected.update(('atlasKey', 'footprintKind'))
+    elif solid and 'footprintKind' in values:
+        expected.add('footprintKind')
     if role == 'building':
         expected.update(('streetSide', 'doorOffsetPx'))
     require(set(values) == expected, f'{role}: expected properties {sorted(expected)}')
+    footprint = None
+    if 'footprintKind' in values:
+        kind, footprint = values['footprintKind']
+        require(kind == 'string' and (footprint in ('rectangle', 'ellipse') or (prop and footprint == 'mixed')),
+                'invalid footprintKind')
     if dressing:
         require(values['reserveImage'] in (('bool', 'true'), ('bool', 'false')), 'invalid reserveImage')
         kind, spacing = values['spacingPx']
@@ -107,13 +117,24 @@ def validate_tile(tile, role, key, size):
     if solid:
         node(group, 'id draworder', 'object')
         require(len(group) > 0, f'{role}: empty collision')
-        ids = set()
+        ids, shapes = set(), set()
         for obj in group:
             oid = number(obj, 'id')
             require(oid not in ids, f'duplicate collision ID {oid}')
             ids.add(oid)
-            x, y, w, h = native_object(obj, '')
+            x, y, w, h = native_object(obj, 'type' if prop else '', 'ellipse')
+            ellipse = single(obj, 'ellipse', False)
+            if ellipse is not None:
+                node(ellipse, '')
+            shape = 'ellipse' if ellipse is not None else 'rectangle'
+            if prop:
+                contact = attr(obj, 'type')
+                require(contact in CONTACT_SHAPES, f'object {oid}: invalid contact type {contact!r}')
+                require(CONTACT_SHAPES[contact] == shape, f'object {oid}: {contact} requires {CONTACT_SHAPES[contact]}')
+            shapes.add(shape)
             require(0 <= x < x + w <= size[0] and 0 <= y < y + h <= size[1], 'collision outside native image')
+        actual = 'mixed' if len(shapes) > 1 else shapes.pop()
+        require(footprint is None or footprint == actual, f'footprintKind={footprint} conflicts with {actual} group')
 
 
 def tileset(data, name, spec, cell, images, used):
