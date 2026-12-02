@@ -13,6 +13,20 @@ tasks.register('generateRuntimeAssets', JavaExec) {
   jvmArgs '-Djava.awt.headless=true'
 }
 
+tasks.register('provisionProcgen', Exec) {
+  workingDir = rootProject.projectDir
+  commandLine 'python3', '-B', 'util/procgen/provision.py'
+  if (providers.gradleProperty('procgenPacks').isPresent()) {
+    args '--packs', providers.gradleProperty('procgenPacks').get()
+  }
+}
+
+tasks.register('procgenProvisionTest', Exec) {
+  workingDir = rootProject.projectDir
+  commandLine 'python3', '-B', 'util/src/test/python/test_procgen_provision.py'
+}
+check.dependsOn procgenProvisionTest
+
 tasks.named('test') {
   failOnNoDiscoveredTests = false
 }

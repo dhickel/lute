@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "cellSize": 32,
+  "sets": {
+    "village-lanes": {
+      "kind": "terrain",
+      "biomes": ["city"],
+      "members": {
+        "grass": {"localId": 42, "role": "ground", "weight": 3},
+        "meadow": {"localId": 43, "role": "ground", "weight": 1},
+        "dirt": {"localId": 4, "role": "route", "weight": 1},
+        "upper-left": {"localId": 0, "role": "transition", "edge": "nw", "weight": 1},
+        "top": {"localId": 1, "role": "transition", "edge": "n", "weight": 1},
+        "upper-right": {"localId": 2, "role": "transition", "edge": "ne", "weight": 1},
+        "left": {"localId": 3, "role": "transition", "edge": "w", "weight": 1},
+        "right": {"localId": 5, "role": "transition", "edge": "e", "weight": 1},
+        "lower-left": {"localId": 6, "role": "transition", "edge": "sw", "weight": 1},
+        "bottom": {"localId": 7, "role": "transition", "edge": "s", "weight": 1},
+        "lower-right": {"localId": 8, "role": "transition", "edge": "se", "weight": 1}
+      }
+    },
+    "village-yards": {
+      "kind": "collection",
+      "biomes": ["city"],
+      "members": {
+        "cottage": {"localId": 3, "role": "building", "weight": 1},
+        "flowers": {"localId": 7, "role": "decor", "weight": 2},
+        "blooms": {"localId": 11, "role": "decor", "weight": 1}
+      }
+    }
+  },
+  "recipes": {
+    "city": {
+      "terrain": {"village-lanes": 1},
+      "collections": {"village-yards": 1},
+      "landmarkTerrain": {"village-lanes:grass": 2, "village-lanes:meadow": 1}
+    }
+  }
+}

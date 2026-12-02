@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" orientation="orthogonal" renderorder="right-down" width="9" height="8" tilewidth="32" tileheight="32" infinite="0" nextlayerid="3" nextobjectid="2">
+ <tileset firstgid="1" source="village-yards.tsx"/>
+ <objectgroup id="1" name="Objects">
+  <object id="1" name="Cottage" gid="4" x="32" y="224" width="160" height="192"/>
+ </objectgroup>
+ <layer id="2" name="Garden" width="9" height="8"><data encoding="csv">
+0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,8,0,
+0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,12,0,
+0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0
+ </data></layer>
+</map>

@@ -157,6 +157,9 @@ Thumbs.db
 /assets/*
 !/assets/input.setting.json
 /raw_assets/
+/procgen/authoring/.art/
+/procgen-lab/build/
+/util/procgen/__pycache__/
 
 ## Special cases:
 

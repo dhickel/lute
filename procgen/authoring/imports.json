@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "artEdition": "village-v1",
+  "packs": {
+    "FLSET1_v1.1": {
+      "license": "license.txt",
+      "licenseSha256": "a2a32655b6f1d54cb5a7b2c1c3a718064b09b98367421b29e04c58caf9e2a9a1",
+      "sheets": {
+        "_PNG/FLSET1_ground.png": {
+          "sha256": "8894982a069a33caa0d946943c8b7a1de3b376f2cefc0ada428f82ac3311c266",
+          "size": [1024, 1056],
+          "cropsXYWH": {"village-lanes": [0, 224, 96, 480]}
+        },
+        "_PNG/FLSET1_ground_dec_props.png": {
+          "sha256": "f033649bd997342c50eaf7aabb3d971fd85195bf7895a64667fa1783c4d7c38f",
+          "size": [384, 960],
+          "cropsXYWH": {"village-flowers": [160, 736, 32, 32], "village-blooms": [32, 736, 32, 32]}
+        }
+      }
+    },
+    "FL_Houses_v1.0": {
+      "license": "license.txt",
+      "licenseSha256": "ddf1580957a27c87d650ff08445b5c055eebb3a5b5234691fe0c02824d411103",
+      "sheets": {
+        "_PNG/FL_Houses_Houses.png": {
+          "sha256": "dd5c2afdf06e97f36d2ec2afb62d22848efd88803fbc8610a7973b1411315305",
+          "size": [1920, 1120],
+          "cropsXYWH": {"village-cottage": [0, 0, 160, 192]}
+        }
+      }
+    }
+  }
+}
